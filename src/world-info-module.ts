@@ -15,7 +15,7 @@ const DETAIL_OPEN_CLASS = 'th-modern-wi-detail-open';
 const ROOT_DETAIL_OPEN_CLASS = 'th-modern-wi-mobile-detail-open';
 const NATIVE_EDITOR_LOADING_CLASS = 'th-modern-wi-native-editor-loading';
 const TABS_READY_FLAG = 'thModernTabsReady';
-const SUMMARY_LAYOUT_VERSION = '2026-07-18-compact-v2';
+const SUMMARY_LAYOUT_VERSION = '2026-12-07-title-order-v4';
 const CONDITIONAL_READY_FLAG = 'thModernConditionalReady';
 const SHORTCUT_SYNC_READY_FLAG = 'thModernShortcutSyncReady';
 const ENTRY_LAYOUT_VERSION = '2026-07-08-tabs-v4';
@@ -237,6 +237,31 @@ function createIconButton(document: Document, className: string, title: string, 
     button.setAttribute('aria-label', title);
     button.innerHTML = `<i class="${icon}" aria-hidden="true"></i>`;
     return button;
+}
+
+function createLabeledButton(document: Document, className: string, title: string, icon: string, label: string): HTMLButtonElement {
+    const button = makeElement(document, 'button', className);
+    button.type = 'button';
+    button.title = title;
+    button.setAttribute('aria-label', title);
+    button.innerHTML = `<i class="${icon}" aria-hidden="true"></i><span class="th-modern-wi-button-label"></span>`;
+    const labelNode = button.querySelector<HTMLElement>('.th-modern-wi-button-label');
+    if (labelNode) {
+        labelNode.textContent = label;
+    }
+    return button;
+}
+
+function setButtonLabel(button: HTMLButtonElement | undefined, label: string, title = label): void {
+    if (!button) {
+        return;
+    }
+    button.title = title;
+    button.setAttribute('aria-label', title);
+    const labelNode = button.querySelector<HTMLElement>('.th-modern-wi-button-label');
+    if (labelNode && labelNode.textContent !== label) {
+        labelNode.textContent = label;
+    }
 }
 
 function wrapField(document: Document, target: HTMLElement, label: string, wide = false): HTMLElement {
@@ -699,27 +724,6 @@ function isDepthPosition(position: HTMLSelectElement | null): boolean {
         || positionText.includes('深度');
 }
 
-function getEntryPosition(entry: HTMLElement, source: ParentNode = entry): string {
-    const isSelected = entry.classList.contains(SELECTED_ENTRY_CLASS);
-    const editor = isSelected ? entry.ownerDocument.querySelector<HTMLElement>('.th-modern-wi-native-editor') : null;
-
-    const position = source.querySelector<HTMLSelectElement>('select[name="position"]')
-        ?? (entry !== source ? entry.querySelector<HTMLSelectElement>('select[name="position"]') : null)
-        ?? editor?.querySelector<HTMLSelectElement>('select[name="position"]');
-
-    const depthInput = source.querySelector<HTMLInputElement>('input[name="depth"]')
-        ?? (entry !== source ? entry.querySelector<HTMLInputElement>('input[name="depth"]') : null)
-        ?? editor?.querySelector<HTMLInputElement>('input[name="depth"]');
-
-    const positionText = position?.selectedOptions[0]?.textContent?.trim() || '';
-    const depth = depthInput?.value.trim();
-    const result = isDepthPosition(position) && depth ? `${positionText} ${depth}` : positionText;
-    if (result) {
-        entry.dataset.thModernPosition = result;
-    }
-    return result || entry.dataset.thModernPosition || '';
-}
-
 function updateEntrySummary(entry: HTMLElement, source: ParentNode = entry): void {
     const summary = entry.querySelector<HTMLElement>('.th-modern-wi-row-summary');
     if (!summary) {
@@ -745,14 +749,11 @@ function updateEntrySummary(entry: HTMLElement, source: ParentNode = entry): voi
         entry.dataset.thModernEntryState = stateInput.value;
     }
 
+    // 摘要只保留「标题/备注 + 顺序」，其余字段留给条目编辑面板。
     const title = summary.querySelector<HTMLElement>('.th-modern-wi-row-title');
-    const meta = summary.querySelector<HTMLElement>('.th-modern-wi-row-meta');
     const stats = summary.querySelector<HTMLElement>('.th-modern-wi-row-stats');
     if (title) {
         title.textContent = getEntryTitle(entry, source);
-    }
-    if (meta) {
-        meta.textContent = getEntryPosition(entry, source);
     }
     if (stats) {
         stats.textContent = order ? `#${order}` : '';
@@ -783,11 +784,8 @@ function ensureEntrySummary(document: Document, entry: HTMLElement): void {
             '<span class="th-modern-wi-entry-state-icon"></span>',
             '</span>',
             '<span class="th-modern-wi-row-text">',
-            '<span class="th-modern-wi-row-primary">',
             '<strong class="th-modern-wi-row-title"></strong>',
             '<span class="th-modern-wi-row-stats"></span>',
-            '</span>',
-            '<small class="th-modern-wi-row-meta"></small>',
             '</span>',
         ].join('');
         summary.dataset.layoutVersion = SUMMARY_LAYOUT_VERSION;
@@ -1060,8 +1058,17 @@ class NativeWorldInfoEnhancer {
     private observedPopup?: HTMLElement;
     private pendingReconcileFrame = 0;
     private multiButton?: HTMLButtonElement;
+    private selectionBar?: HTMLElement;
+    private selectPageButton?: HTMLButtonElement;
+    private clearSelectionButton?: HTMLButtonElement;
     private deleteSelectedButton?: HTMLButtonElement;
     private moreMenu?: HTMLDetailsElement;
+    private listFooter?: HTMLElement;
+    private pageJump?: HTMLElement;
+    private pageJumpInput?: HTMLInputElement;
+    private pageJumpTotal?: HTMLElement;
+    private paginationObserver?: MutationObserver;
+    private observedPagination?: HTMLElement;
     private selectedUids = new Set<number>();
     private selectedEntry?: HTMLElement;
     private selectedWorldName = '';
@@ -1152,6 +1159,13 @@ class NativeWorldInfoEnhancer {
         this.selectedWorldName = '';
         this.multiSelect = false;
         this.mounted = false;
+        this.paginationObserver?.disconnect();
+        this.paginationObserver = undefined;
+        this.observedPagination = undefined;
+        this.listFooter = undefined;
+        this.pageJump = undefined;
+        this.pageJumpInput = undefined;
+        this.pageJumpTotal = undefined;
         if (this.pendingEnhance) {
             this.window.cancelAnimationFrame(this.pendingEnhance);
             this.pendingEnhance = 0;
@@ -1200,6 +1214,10 @@ class NativeWorldInfoEnhancer {
         this.listPane = undefined;
         this.editorPane = undefined;
         this.moreMenu = undefined;
+        this.selectionBar = undefined;
+        this.selectPageButton = undefined;
+        this.clearSelectionButton = undefined;
+        this.deleteSelectedButton = undefined;
         return wasMounted;
     }
 
@@ -1270,10 +1288,21 @@ class NativeWorldInfoEnhancer {
             this.multiButton = createIconButton(this.document, 'menu_button th-modern-wi-multi-toggle', '多选条目', 'fa-regular fa-square-check');
             this.multiButton.addEventListener('click', () => this.toggleMultiSelect());
         }
-        if (!this.deleteSelectedButton || !this.deleteSelectedButton.isConnected) {
-            this.deleteSelectedButton = createIconButton(this.document, 'menu_button th-modern-wi-delete-selected danger', '删除选中条目', 'fa-regular fa-trash-can');
-            this.deleteSelectedButton.hidden = this.selectedUids.size === 0;
-            this.deleteSelectedButton.addEventListener('click', () => void this.deleteSelectedEntries());
+        if (!this.selectionBar || !this.selectionBar.isConnected) {
+            const bar = makeElement(this.document, 'div', 'th-modern-wi-selection-bar');
+            bar.hidden = true;
+            const selectPage = createLabeledButton(this.document, 'menu_button th-modern-wi-select-page', '全选当前页', 'fa-solid fa-check-double', '全选当前页');
+            selectPage.addEventListener('click', () => this.selectCurrentPage());
+            const clearSelection = createLabeledButton(this.document, 'menu_button th-modern-wi-clear-selection', '清空选择', 'fa-solid fa-xmark', '清空选择');
+            clearSelection.addEventListener('click', () => this.clearSelectedEntries());
+            const remove = createLabeledButton(this.document, 'menu_button th-modern-wi-delete-selected danger', '删除选中条目', 'fa-regular fa-trash-can', '删除选中');
+            remove.hidden = true;
+            remove.addEventListener('click', () => void this.deleteSelectedEntries());
+            bar.append(selectPage, clearSelection, remove);
+            this.selectionBar = bar;
+            this.selectPageButton = selectPage;
+            this.clearSelectionButton = clearSelection;
+            this.deleteSelectedButton = remove;
         }
         if (!this.moreMenu || !this.moreMenu.isConnected) {
             const moreMenu = makeElement(this.document, 'details', 'th-modern-wi-more-menu');
@@ -1310,12 +1339,162 @@ class NativeWorldInfoEnhancer {
         if (this.multiButton.parentElement !== toolbar) {
             toolbar.append(this.multiButton);
         }
-        if (this.deleteSelectedButton.parentElement !== toolbar) {
-            toolbar.append(this.deleteSelectedButton);
+        if (this.selectionBar.parentElement !== toolbar) {
+            toolbar.append(this.selectionBar);
         }
         if (this.moreMenu.parentElement !== toolbar) {
             toolbar.append(this.moreMenu);
         }
+        this.updateDeleteSelectedButton();
+    }
+
+    /** 分页条放到列表脚下（sticky），顶部工具条因此可以保持单行。 */
+    private ensureListFooter(listPane: HTMLElement, popup: HTMLElement): void {
+        let footer = this.listFooter;
+        if (!footer || !footer.isConnected || footer.parentElement !== listPane) {
+            footer = listPane.querySelector<HTMLElement>(':scope > .th-modern-wi-list-footer')
+                ?? makeElement(this.document, 'div', 'th-modern-wi-list-footer');
+            if (footer.parentElement !== listPane) {
+                listPane.append(footer);
+            }
+            this.listFooter = footer;
+        }
+
+        const pagination = popup.querySelector<HTMLElement>('#world_info_pagination')
+            ?? this.document.querySelector<HTMLElement>('#world_info_pagination');
+        if (pagination && pagination.parentElement !== footer) {
+            moveNode(pagination, footer, this.moved);
+        }
+
+        if (!this.pageJump) {
+            const jump = makeElement(this.document, 'label', 'th-modern-wi-page-jump');
+            const hint = makeElement(this.document, 'span', 'th-modern-wi-page-jump-label', '跳至');
+            const input = makeElement(this.document, 'input', 'th-modern-wi-page-jump-input');
+            input.type = 'number';
+            input.min = '1';
+            input.step = '1';
+            input.inputMode = 'numeric';
+            input.placeholder = '页码';
+            input.setAttribute('aria-label', '跳至第 N 页');
+            const total = makeElement(this.document, 'span', 'th-modern-wi-page-jump-total');
+            const submit = () => {
+                const page = Number(input.value);
+                input.value = '';
+                if (Number.isSafeInteger(page) && page >= 1) {
+                    this.jumpToPage(page);
+                }
+            };
+            input.addEventListener('keydown', event => {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    submit();
+                }
+            });
+            input.addEventListener('change', submit);
+            jump.append(hint, input, total);
+            this.pageJump = jump;
+            this.pageJumpInput = input;
+            this.pageJumpTotal = total;
+        }
+        if (this.pageJump.parentElement !== footer) {
+            footer.append(this.pageJump);
+        }
+        this.observePagination(pagination);
+    }
+
+    private observePagination(pagination: HTMLElement | null): void {
+        if (pagination === this.observedPagination) {
+            this.syncPaginationState(pagination);
+            return;
+        }
+        this.paginationObserver?.disconnect();
+        this.observedPagination = pagination ?? undefined;
+        if (pagination) {
+            this.paginationObserver = new this.window.MutationObserver(() => {
+                if (this.mounted) {
+                    this.syncPaginationState(this.observedPagination ?? null);
+                }
+            });
+            this.paginationObserver.observe(pagination, { childList: true, subtree: true });
+        } else {
+            this.paginationObserver = undefined;
+        }
+        this.syncPaginationState(pagination);
+    }
+
+    private getPaginationPages(pagination: HTMLElement): { pages: HTMLElement[]; total: number; current: number } {
+        const pages = Array.from(pagination.querySelectorAll<HTMLElement>('.paginationjs-pages li[data-num]'));
+        const numbers = pages.map(item => Number(item.dataset.num)).filter(value => Number.isSafeInteger(value) && value > 0);
+        const active = pages.find(item => item.classList.contains('active'));
+        const total = numbers.length ? Math.max(...numbers) : numbers.length;
+        const current = active ? Number(active.dataset.num) : 1;
+        return { pages, total, current: Number.isSafeInteger(current) && current > 0 ? current : 1 };
+    }
+
+    private syncPaginationState(pagination: HTMLElement | null): void {
+        if (!pagination) {
+            if (this.pageJump) {
+                this.pageJump.hidden = true;
+            }
+            return;
+        }
+
+        const { pages, total, current } = this.getPaginationPages(pagination);
+        // 页码超过 7 个时省略中间页，首末页与当前页附近始终保留；被隐藏的页码仍可由「跳至」直接触发。
+        const keep = new Set<number>([1, total, current, current - 1, current + 1]);
+        for (const item of pages) {
+            const num = Number(item.dataset.num);
+            item.classList.toggle('is-elided', total > 7 && !keep.has(num));
+        }
+        if (this.pageJump) {
+            this.pageJump.hidden = total <= 1;
+        }
+        if (this.pageJumpInput) {
+            this.pageJumpInput.max = String(Math.max(total, 1));
+            if (this.document.activeElement !== this.pageJumpInput) {
+                this.pageJumpInput.value = '';
+            }
+        }
+        if (this.pageJumpTotal) {
+            this.pageJumpTotal.textContent = total > 0 ? `/ ${total} 页` : '';
+        }
+    }
+
+    private jumpToPage(page: number): void {
+        const pagination = this.observedPagination ?? this.document.querySelector<HTMLElement>('#world_info_pagination');
+        if (!pagination) {
+            return;
+        }
+        const { total, current } = this.getPaginationPages(pagination);
+        if (total > 0 && page > total) {
+            this.window.toastr?.info?.(`这本世界书只有 ${total} 页`);
+            return;
+        }
+        const direct = pagination.querySelector<HTMLElement>(`.paginationjs-pages li[data-num="${page}"] a`)
+            ?? pagination.querySelector<HTMLElement>(`.paginationjs-pages li[data-num="${page}"]`);
+        if (direct) {
+            // 被省略的页码仍然在 DOM 里，click() 对隐藏元素同样有效。
+            direct.click();
+            return;
+        }
+        // 宿主把中间页整个省略掉时，只能逐页前进/后退。
+        const direction = page > current ? 1 : -1;
+        const selector = direction > 0 ? '.paginationjs-next a' : '.paginationjs-prev a';
+        let remaining = Math.abs(page - current);
+        const step = () => {
+            if (!this.mounted || remaining <= 0) {
+                return;
+            }
+            const link = pagination.querySelector<HTMLElement>(selector);
+            const { current: now } = this.getPaginationPages(pagination);
+            if (!link || now === page || (direction > 0 ? now < current : now > current)) {
+                return;
+            }
+            remaining -= 1;
+            link.click();
+            this.window.requestAnimationFrame(step);
+        };
+        step();
     }
 
     public ensureLayout(targetPopup?: HTMLElement): boolean {
@@ -1434,6 +1613,9 @@ class NativeWorldInfoEnhancer {
 
         // 9. 确保工具栏操作按钮存在并挂载
         this.ensureToolbarButtons(toolbar, popup);
+
+        // 10. 分页条移到列表底部，避免顶部工具条被挤成两行
+        this.ensureListFooter(listPane, popup);
 
         // 10. 提升图钉与帮助文档链接至顶栏操作区
         const titlebarActions = this.findWorldInfo()?.querySelector<HTMLElement>(':scope > .th-modern-drawer-titlebar .th-modern-drawer-actions');
@@ -1967,10 +2149,45 @@ class NativeWorldInfoEnhancer {
         this.findWorldInfo()?.classList.toggle(MULTI_SELECT_CLASS, this.multiSelect);
         this.multiButton?.classList.toggle('active', this.multiSelect);
         if (!this.multiSelect) {
-            this.selectedUids.clear();
-            for (const entry of this.document.querySelectorAll<HTMLElement>('.world_entry')) {
-                entry.classList.remove(SELECTED_ROW_CLASS);
+            this.clearSelectedEntries();
+        }
+        this.updateDeleteSelectedButton();
+    }
+
+    /** 当前页（DOM 里可见）的条目，选择规则与点击勾选保持一致。 */
+    private getPageEntries(): HTMLElement[] {
+        const list = this.findEntriesList();
+        const worldName = this.selectedWorldName;
+        if (!list || !worldName) {
+            return [];
+        }
+        return Array.from(list.querySelectorAll<HTMLElement>(':scope > .world_entry'))
+            .filter(entry => getEntryWorldName(entry) === worldName);
+    }
+
+    private selectCurrentPage(): void {
+        if (this.deleteBusy) {
+            return;
+        }
+        this.syncSelectedWorld();
+        if (!this.selectedWorldName) {
+            return;
+        }
+        for (const entry of this.getPageEntries()) {
+            const uid = getEntryUid(entry);
+            if (uid === undefined) {
+                continue;
             }
+            this.selectedUids.add(uid);
+            entry.classList.add(SELECTED_ROW_CLASS);
+        }
+        this.updateDeleteSelectedButton();
+    }
+
+    private clearSelectedEntries(): void {
+        this.selectedUids.clear();
+        for (const entry of this.document.querySelectorAll<HTMLElement>('.world_entry')) {
+            entry.classList.remove(SELECTED_ROW_CLASS);
         }
         this.updateDeleteSelectedButton();
     }
@@ -1993,14 +2210,77 @@ class NativeWorldInfoEnhancer {
     }
 
     private updateDeleteSelectedButton(): void {
-        if (!this.deleteSelectedButton) {
+        if (!this.selectionBar) {
             return;
         }
 
         const count = this.selectedUids.size;
-        this.deleteSelectedButton.hidden = !this.multiSelect || count === 0;
-        this.deleteSelectedButton.title = `删除选中条目 (${count})`;
-        this.deleteSelectedButton.setAttribute('aria-label', this.deleteSelectedButton.title);
+        const pageCount = this.multiSelect ? this.getPageEntries().length : 0;
+        this.selectionBar.hidden = !this.multiSelect;
+        if (this.selectPageButton) {
+            this.selectPageButton.disabled = pageCount === 0 || this.deleteBusy;
+            setButtonLabel(this.selectPageButton, `全选当前页 ${pageCount} 条`, `全选当前页的 ${pageCount} 条条目（不会影响其他分页）`);
+        }
+        if (this.clearSelectionButton) {
+            this.clearSelectionButton.disabled = count === 0 || this.deleteBusy;
+            setButtonLabel(this.clearSelectionButton, '清空选择', count ? `清空已选的 ${count} 条（含其他分页）` : '清空选择');
+        }
+        if (this.deleteSelectedButton) {
+            this.deleteSelectedButton.hidden = count === 0;
+            this.deleteSelectedButton.disabled = this.deleteBusy;
+            setButtonLabel(
+                this.deleteSelectedButton,
+                `删除已选 ${count} 条（全书）`,
+                `删除全书已选的 ${count} 条条目（跨页累计，不是仅当前页）`,
+            );
+        }
+    }
+
+    /**
+     * 跨页选中的条目不在当前页 DOM 里，直接从世界书数据取 comment，
+     * 避免确认文案退化成「UID n」；当前页能查到的条目不发额外请求。
+     */
+    private async resolveSelectedEntryNames(uids: number[], worldName: string, list: HTMLElement | null): Promise<string[]> {
+        const names: string[] = [];
+        const missing: number[] = [];
+        for (const uid of uids) {
+            const entry = list?.querySelector<HTMLElement>(`.world_entry[uid="${uid}"]`);
+            if (entry && getEntryWorldName(entry) === worldName) {
+                names.push(getEntryTitle(entry));
+            } else {
+                names.push('');
+                missing.push(uid);
+            }
+        }
+
+        if (missing.length) {
+            try {
+                const world = await this.window.SillyTavern.getContext().loadWorldInfo(worldName);
+                const entries = isRecord(world) && isRecord(world.entries) ? world.entries : null;
+                const titles = new Map<number, string>();
+                if (entries) {
+                    for (const [key, value] of Object.entries(entries)) {
+                        if (!isRecord(value)) {
+                            continue;
+                        }
+                        const uid = parseEntryUid(value.uid !== undefined ? value.uid : key);
+                        const comment = typeof value.comment === 'string' ? value.comment.trim() : '';
+                        if (uid !== undefined && comment) {
+                            titles.set(uid, comment);
+                        }
+                    }
+                }
+                uids.forEach((uid, index) => {
+                    if (!names[index]) {
+                        names[index] = titles.get(uid) ?? '';
+                    }
+                });
+            } catch (error) {
+                console.warn('[现代化界面] 读取世界书条目标题失败，确认文案将回退为 UID', error);
+            }
+        }
+
+        return names.map((name, index) => name || `UID ${uids[index]}`);
     }
 
     private async deleteSelectedEntries(): Promise<void> {
@@ -2025,12 +2305,14 @@ class NativeWorldInfoEnhancer {
             getSelectedWorldName(this.document) === worldName && this.findWorldPopup() === popup;
 
         const list = this.findEntriesList();
-        const names = selected.slice(0, 5).map(uid => {
-            const entry = list?.querySelector<HTMLElement>(`.world_entry[uid="${uid}"]`);
-            return entry && getEntryWorldName(entry) === worldName ? getEntryTitle(entry) : `UID ${uid}`;
-        });
+        const pageUids = new Set(this.getPageEntries().map(getEntryUid).filter((uid): uid is number => uid !== undefined));
+        const offPageCount = selected.filter(uid => !pageUids.has(uid)).length;
+        const names = await this.resolveSelectedEntryNames(selected.slice(0, 5), worldName, list);
         const suffix = selected.length > names.length ? ` 等 ${selected.length} 项` : '';
-        const message = `确认从「${worldName}」删除 ${selected.length} 个世界书条目？\n${names.join('、')}${suffix}`;
+        const crossPageNote = offPageCount > 0
+            ? `\n其中 ${offPageCount} 条不在当前页（跨页累计选择）。`
+            : '';
+        const message = `确认从「${worldName}」删除 ${selected.length} 个世界书条目？\n${names.join('、')}${suffix}${crossPageNote}`;
         const confirmed = this.window.confirm(message);
         if (!confirmed) {
             return;
@@ -2100,11 +2382,7 @@ class NativeWorldInfoEnhancer {
             return;
         }
         this.clearSelection();
-        this.selectedUids.clear();
-        for (const entry of this.document.querySelectorAll<HTMLElement>('.world_entry')) {
-            entry.classList.remove(SELECTED_ROW_CLASS);
-        }
-        this.updateDeleteSelectedButton();
+        this.clearSelectedEntries();
         try {
             await this.window.SillyTavern.getContext().reloadWorldInfoEditor(worldName);
         } catch (error) {

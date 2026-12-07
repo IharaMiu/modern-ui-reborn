@@ -165,6 +165,9 @@ desktop.ini
 tmp/
 temp/
 
+# Local agent workspace (memory, scratch)
+.workbuddy-ai/
+
 # SillyTavern extension entry files to ALWAYS keep
 !index.js
 !style.css

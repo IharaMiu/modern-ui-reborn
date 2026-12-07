@@ -40,6 +40,17 @@ body.th-modern-enabled {
   --th-modern-layout-z: 20;
   --th-modern-layout-nav-z: 21;
   --th-modern-overlay-z: 3000;
+  /* 层级令牌：弹层 / toast / 抽屉标题栏 / 输入框 / 拖拽幽灵统一从这里取，
+     避免各处硬编码在 Tauri 窗口下互相盖住时无从定位。 */
+  --th-modern-z-base: 1;
+  --th-modern-z-raised: 2;
+  --th-modern-z-sticky: 4;
+  --th-modern-z-drawer-bar: 5;
+  --th-modern-z-popover: 12;
+  --th-modern-z-input-pinned: 30;
+  --th-modern-z-input: 45;
+  --th-modern-z-toast: 10120;
+  --th-modern-z-drag-ghost: 2147483647;
   --th-modern-input-bottom-gap: 15px;
   --th-modern-effective-input-bottom-gap: var(--th-modern-input-bottom-gap);
   --th-modern-input-side-gap: 16px;
@@ -65,6 +76,7 @@ body.th-modern-enabled {
   --th-modern-input-shadow: 0 8px 24px color-mix(in srgb, var(--SmartThemeShadowColor) 14%, transparent);
   --th-modern-soft-shadow: 0 4px 12px color-mix(in srgb, var(--SmartThemeShadowColor) 12%, transparent);
   --th-modern-glass-shadow: none;
+  background: linear-gradient(135deg, var(--SmartThemeBlurTintColor), transparent 46%), var(--SmartThemeBlurTintColor);
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--SmartThemeBlurTintColor) 92%, black 8%), transparent 46%),
     var(--SmartThemeBlurTintColor);
@@ -114,6 +126,7 @@ body.th-modern-enabled.th-modern-reduce-advanced-effects {
 :where(body.th-modern-enabled #top-settings-holder > .drawer > .drawer-content),
 :where(body.th-modern-enabled .th-modern-recent-list),
 :where(body.th-modern-enabled .th-modern-failsafe-dialog) {
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 90%, black 10%);
   box-shadow: var(--th-modern-glass-shadow);
 }
@@ -122,6 +135,7 @@ body.th-modern-enabled.th-modern-reduce-advanced-effects {
 :where(body.th-modern-enabled #send_form #file_form:not(.displayNone)),
 :where(body.th-modern-enabled #qr--bar > .qr--buttons .qr--button),
 :where(body.th-modern-enabled #th-modern-quick-reply-toggle) {
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 92%, black 8%);
   box-shadow: var(--th-modern-glass-shadow);
 }
@@ -157,6 +171,7 @@ body.th-modern-enabled .menu_button:hover,
 body.th-modern-enabled .right_menu_button:hover,
 body.th-modern-enabled .mes_button:hover,
 body.th-modern-enabled .interactable:hover {
+  background-color: var(--SmartThemeBlurTintColor);
   background-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 18%, transparent);
   color: var(--SmartThemeEmColor);
 }
@@ -172,6 +187,7 @@ body.th-modern-enabled .select2-container--default .select2-selection--single,
 body.th-modern-enabled .select2-container--default .select2-selection--multiple {
   border: 1px solid var(--th-modern-line);
   border-radius: var(--th-modern-radius-sm);
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 78%, transparent);
   color: var(--SmartThemeBodyColor);
   box-shadow: none;
@@ -184,7 +200,9 @@ body.th-modern-enabled input[type='search']:focus,
 body.th-modern-enabled input[type='password']:focus,
 body.th-modern-enabled textarea:focus,
 body.th-modern-enabled select:focus {
+  border-color: var(--SmartThemeBorderColor);
   border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 70%, var(--SmartThemeBorderColor));
+  outline: 1px solid var(--SmartThemeBorderColor);
   outline: 1px solid color-mix(in srgb, var(--SmartThemeQuoteColor) 32%, transparent);
 }
 
@@ -205,6 +223,7 @@ body.th-modern-enabled .inline-drawer-toggle.inline-drawer-header {
   padding: 6px 12px !important;
   border: 1px solid var(--th-modern-line) !important;
   border-radius: var(--th-modern-radius-xs, 6px) !important;
+  background: var(--SmartThemeBlurTintColor) !important;
   background: color-mix(in srgb, var(--SmartThemeBodyColor) 4%, var(--SmartThemeBlurTintColor)) !important;
   color: var(--SmartThemeBodyColor) !important;
   font-weight: 600 !important;
@@ -218,6 +237,7 @@ body.th-modern-enabled .inline-drawer-toggle.inline-drawer-header {
 }
 
 body.th-modern-enabled .inline-drawer-toggle.inline-drawer-header:hover {
+  background: var(--SmartThemeBlurTintColor) !important;
   background: color-mix(in srgb, var(--SmartThemeBodyColor) 7%, var(--SmartThemeBlurTintColor)) !important;
   border-color: var(--th-modern-line) !important;
   box-shadow: none !important;
@@ -225,8 +245,10 @@ body.th-modern-enabled .inline-drawer-toggle.inline-drawer-header:hover {
 
 body.th-modern-enabled .inline-drawer > .inline-drawer-content {
   box-sizing: border-box;
+  border: 1px solid var(--SmartThemeBorderColor);
   border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 45%, transparent);
   border-radius: var(--th-modern-radius-sm, 8px);
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 65%, transparent);
   margin-top: 4px;
   margin-bottom: 6px;
@@ -248,9 +270,11 @@ body.th-modern-enabled .tab {
 
 body.th-modern-enabled #chat {
   border-color: var(--th-modern-line);
+  background: linear-gradient(180deg, var(--SmartThemeBlurTintColor), transparent 45%), var(--SmartThemeChatTintColor);
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--SmartThemeChatTintColor) 86%, transparent), transparent 45%),
     var(--SmartThemeChatTintColor);
+  scrollbar-color: var(--SmartThemeBorderColor) var(--SmartThemeBlurTintColor) transparent;
   scrollbar-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 40%, transparent) transparent;
 }
 
@@ -291,7 +315,7 @@ body.th-modern-enabled:not(.th-modern-floating-input) #chat {
 
 /* 悬浮输入框模式 - 基础层 */
 body.th-modern-enabled.th-modern-floating-input #form_sheld {
-  z-index: 45;
+  z-index: var(--th-modern-z-input);
   pointer-events: none;
   border: none !important;
   background: transparent !important;
@@ -333,7 +357,9 @@ body.th-modern-enabled.th-modern-floating-input #send_form #file_form:not(.displ
   margin-bottom: 8px;
   border: 1px solid var(--th-modern-line);
   border-radius: var(--th-modern-radius-sm);
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 90%, black 10%);
+  box-shadow: none;
   box-shadow: 0 10px 24px color-mix(in srgb, var(--SmartThemeShadowColor) 24%, transparent);
 }
 
@@ -347,6 +373,7 @@ body.th-modern-enabled.th-modern-floating-input #nonQRFormItems {
   padding: 14px 14px 12px;
   border: 1px solid var(--th-modern-line);
   border-radius: 18px;
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 97%, var(--SmartThemeBodyColor) 3%);
   box-shadow: var(--th-modern-input-shadow);
   transition:
@@ -356,7 +383,9 @@ body.th-modern-enabled.th-modern-floating-input #nonQRFormItems {
 }
 
 body.th-modern-enabled.th-modern-floating-input #nonQRFormItems:focus-within {
+  border-color: var(--SmartThemeBorderColor);
   border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 48%, var(--th-modern-line));
+  box-shadow: none;
   box-shadow:
     var(--th-modern-input-shadow),
     0 0 0 1px color-mix(in srgb, var(--SmartThemeQuoteColor) 24%, transparent);
@@ -368,7 +397,7 @@ body.th-modern-enabled:not(.th-modern-floating-input) #form_sheld {
   right: auto !important;
   bottom: auto !important;
   left: auto !important;
-  z-index: 30 !important;
+  z-index: var(--th-modern-z-input-pinned) !important;
   width: 100% !important;
   max-width: 100% !important;
   margin: 0 auto !important;
@@ -398,6 +427,7 @@ body.th-modern-enabled:not(.th-modern-floating-input) #send_form {
   border-bottom: none !important;
   border-left: none !important;
   border-radius: 0 !important;
+  background: var(--SmartThemeBlurTintColor) !important;
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 92%, black 8%) !important;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -418,7 +448,9 @@ body.th-modern-enabled:not(.th-modern-floating-input) #send_form #file_form:not(
   margin: 0 auto 8px auto;
   border: 1px solid var(--th-modern-line);
   border-radius: var(--th-modern-radius-sm);
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 88%, black 12%);
+  box-shadow: none;
   box-shadow: 0 4px 14px color-mix(in srgb, var(--SmartThemeShadowColor) 20%, transparent);
 }
 
@@ -437,6 +469,7 @@ body.th-modern-enabled:not(.th-modern-floating-input) #nonQRFormItems {
   padding: 10px 14px 10px;
   border: 1px solid var(--th-modern-line) !important;
   border-radius: 18px !important;
+  background: var(--SmartThemeBlurTintColor) !important;
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 97%, var(--SmartThemeBodyColor) 3%) !important;
   box-shadow: var(--th-modern-input-shadow) !important;
   transition:
@@ -446,11 +479,14 @@ body.th-modern-enabled:not(.th-modern-floating-input) #nonQRFormItems {
 }
 
 body.th-modern-enabled:not(.th-modern-floating-input) #nonQRFormItems:hover {
+  border-color: var(--SmartThemeBorderColor) !important;
   border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 32%, var(--th-modern-line)) !important;
 }
 
 body.th-modern-enabled:not(.th-modern-floating-input) #nonQRFormItems:focus-within {
+  border-color: var(--SmartThemeBorderColor) !important;
   border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 52%, var(--th-modern-line)) !important;
+  box-shadow: none;
   box-shadow:
     var(--th-modern-input-shadow),
     0 0 0 1px color-mix(in srgb, var(--SmartThemeQuoteColor) 24%, transparent) !important;
@@ -528,6 +564,7 @@ body.th-modern-enabled:not(.th-modern-single-line-input) #send_textarea {
 }
 
 body.th-modern-enabled #send_textarea::placeholder {
+  color: var(--SmartThemeBodyColor);
   color: color-mix(in srgb, var(--SmartThemeBodyColor) 48%, transparent);
 }
 
@@ -547,6 +584,7 @@ body.th-modern-enabled #send_form .mes_stop {
   border: 1px solid transparent;
   border-radius: 999px;
   background-color: transparent;
+  color: var(--SmartThemeBodyColor);
   color: color-mix(in srgb, var(--SmartThemeBodyColor) 82%, transparent);
   opacity: 0.9;
 }
@@ -554,7 +592,9 @@ body.th-modern-enabled #send_form .mes_stop {
 body.th-modern-enabled #leftSendForm > div:hover,
 body.th-modern-enabled #rightSendForm > div:not(.mes_stop):hover,
 body.th-modern-enabled #send_form .mes_stop:hover {
+  border-color: var(--SmartThemeBorderColor);
   border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 24%, transparent);
+  background-color: var(--SmartThemeBlurTintColor);
   background-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 16%, transparent);
   color: var(--SmartThemeEmColor);
   filter: none;
@@ -564,6 +604,7 @@ body.th-modern-enabled #send_form .mes_stop:hover {
 body.th-modern-enabled #send_but {
   min-width: 0;
   border-radius: 999px;
+  background-color: var(--SmartThemeBlurTintColor);
   background-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 34%, transparent);
   color: var(--SmartThemeEmColor);
 }
@@ -572,14 +613,17 @@ body.th-modern-enabled #rightSendForm > #send_but {
   width: 38px !important;
   height: 38px !important;
   margin-left: 4px;
+  border: 1px solid var(--SmartThemeBorderColor) !important;
   border: 1px solid color-mix(in srgb, var(--SmartThemeQuoteColor) 36%, transparent) !important;
   border-radius: 999px !important;
+  background-color: var(--SmartThemeBlurTintColor) !important;
   background-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 42%, transparent) !important;
   color: var(--SmartThemeEmColor) !important;
   box-shadow: var(--th-modern-soft-shadow) !important;
 }
 
 body.th-modern-enabled #rightSendForm > #send_but:hover {
+  background-color: var(--SmartThemeBlurTintColor) !important;
   background-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 58%, transparent) !important;
 }
 
@@ -699,6 +743,7 @@ body.th-modern-enabled #th-modern-quick-reply-toggle {
   padding: 0;
   border: 1px solid var(--th-modern-line);
   border-radius: 999px;
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 92%, black 8%);
   box-shadow: var(--th-modern-soft-shadow);
   color: var(--SmartThemeBodyColor);
@@ -714,7 +759,9 @@ body.th-modern-enabled #th-modern-quick-reply-toggle {
 
 body.th-modern-enabled #th-modern-quick-reply-toggle:hover,
 body.th-modern-enabled #th-modern-quick-reply-toggle:focus-visible {
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 86%, black 14%);
+  border-color: var(--SmartThemeBorderColor);
   border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 34%, transparent);
   color: var(--SmartThemeEmColor);
   opacity: 1;
@@ -757,10 +804,12 @@ body.th-modern-enabled #qr--bar > .qr--buttons .qr--button {
   padding: 4px 9px;
   border: 1px solid var(--th-modern-line);
   border-radius: 999px;
+  background-color: var(--SmartThemeBlurTintColor);
   background-color: color-mix(in srgb, var(--SmartThemeBlurTintColor) 92%, black 8%);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow: var(--th-modern-soft-shadow);
+  color: var(--SmartThemeBodyColor);
   color: color-mix(in srgb, var(--SmartThemeBodyColor) 82%, transparent);
   overflow: hidden;
   white-space: nowrap;
@@ -773,7 +822,9 @@ body.th-modern-enabled #qr--bar > .qr--buttons .qr--button {
 }
 
 body.th-modern-enabled #qr--bar > .qr--buttons .qr--button:hover {
+  border-color: var(--SmartThemeBorderColor);
   border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 34%, transparent);
+  background-color: var(--SmartThemeBlurTintColor);
   background-color: color-mix(in srgb, var(--SmartThemeBlurTintColor) 86%, black 14%);
   color: var(--SmartThemeEmColor);
   filter: none;
@@ -797,6 +848,7 @@ body.th-modern-enabled #qr--bar > .qr--buttons .qr--button > .qr--button-expande
 }
 
 body.th-modern-enabled #qr--bar > .qr--buttons > .qr--buttons.qr--color .qr--button {
+  border-color: var(--SmartThemeBorderColor);
   border-color: color-mix(in srgb, var(--qr--color) 42%, var(--th-modern-line));
 }
 
@@ -811,8 +863,10 @@ body.th-modern-enabled .list-group {
   z-index: calc(var(--th-modern-overlay-z) + 30);
   border: 1px solid var(--th-modern-line);
   border-radius: var(--th-modern-radius-sm);
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 94%, black 6%);
   color: var(--SmartThemeBodyColor);
+  box-shadow: none;
   box-shadow: 0 14px 32px color-mix(in srgb, var(--SmartThemeShadowColor) 28%, transparent);
   overflow: auto;
 }
@@ -825,17 +879,21 @@ body.th-modern-enabled .select2-container--open:has(> .select2-dropdown) {
 
 body.th-modern-enabled .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable,
 body.th-modern-enabled .ui-menu-item-wrapper.ui-state-active {
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeQuoteColor) 24%, transparent);
   color: var(--SmartThemeEmColor);
 }
 
 body.th-modern-enabled .th-modern-failsafe-shortcut {
   display: inline-flex !important;
+  border-color: var(--SmartThemeBorderColor);
   border-color: color-mix(in srgb, crimson 38%, var(--th-modern-line));
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, crimson 14%, var(--SmartThemeBlurTintColor) 72%);
 }
 
 body.th-modern-enabled .welcomePanel .welcomeShortcuts .th-modern-failsafe-shortcut:hover {
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, crimson 24%, var(--SmartThemeBlurTintColor) 68%);
 }
 
@@ -1036,8 +1094,10 @@ body.th-modern-enabled .th-modern-drawer-actions a[href*="docs.sillytavern.app"]
   max-height: var(--th-modern-titlebar-control-size) !important;
   margin: 0 !important;
   padding: 0 !important;
+  border: 1px solid var(--SmartThemeBorderColor) !important;
   border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 30%, transparent) !important;
   border-radius: var(--th-modern-radius-sm) !important;
+  background: var(--SmartThemeBlurTintColor) !important;
   background: color-mix(in srgb, var(--SmartThemeQuoteColor) 12%, transparent) !important;
   color: var(--SmartThemeBodyColor) !important;
   cursor: pointer !important;
@@ -1058,6 +1118,7 @@ body.th-modern-enabled .th-modern-drawer-actions :is(#lm_button_panel_pin_div, #
   min-height: var(--th-modern-titlebar-control-size) !important;
   margin: 0 !important;
   padding: 0 !important;
+  border: 1px solid var(--SmartThemeBorderColor) !important;
   border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 30%, transparent) !important;
   border-radius: var(--th-modern-radius-sm) !important;
   box-sizing: border-box !important;
@@ -1123,9 +1184,12 @@ body.th-modern-enabled .th-modern-drawer-actions .help-button:hover,
 body.th-modern-enabled .th-modern-drawer-actions a:has(.note-link-span):hover,
 body.th-modern-enabled .th-modern-drawer-actions a[href*="docs.sillytavern.app"]:hover,
 body.th-modern-enabled .th-modern-drawer-fullscreen-toggle.is-fullscreen {
+  background: var(--SmartThemeBlurTintColor) !important;
   background: color-mix(in srgb, var(--SmartThemeQuoteColor) 28%, transparent) !important;
   color: var(--SmartThemeEmColor) !important;
+  border-color: var(--SmartThemeBorderColor) !important;
   border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 44%, transparent) !important;
+  box-shadow: none;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--SmartThemeQuoteColor) 14%, transparent) !important;
 }
 
@@ -1158,6 +1222,7 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
     align-items: stretch !important;
     justify-content: space-between !important;
     border-bottom: 1px solid var(--th-modern-line) !important;
+    background: var(--SmartThemeBlurTintColor) !important;
     background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 92%, black 8%) !important;
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
@@ -1201,6 +1266,7 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
   }
 
   body.th-modern-enabled #top-settings-holder > .drawer > .drawer-toggle:hover {
+    background: var(--SmartThemeBlurTintColor) !important;
     background: color-mix(in srgb, var(--SmartThemeQuoteColor) 12%, transparent) !important;
   }
 
@@ -1211,6 +1277,7 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
     border: none !important;
     border-left: none !important;
     border-bottom: 3px solid var(--SmartThemeQuoteColor) !important;
+    background: var(--SmartThemeBlurTintColor) !important;
     background: color-mix(in srgb, var(--SmartThemeQuoteColor) 18%, transparent) !important;
     box-shadow: none !important;
     padding: 0 !important;
@@ -1474,7 +1541,7 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
     right: var(--th-modern-input-inline-inset);
     bottom: var(--th-modern-input-bottom-gap);
     left: var(--th-modern-input-inline-inset);
-    z-index: 45;
+    z-index: var(--th-modern-z-input);
     width: auto !important;
     margin: 0;
     pointer-events: none;
@@ -1517,6 +1584,7 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
     margin-bottom: 8px;
     border: 1px solid var(--th-modern-line);
     border-radius: var(--th-modern-radius-sm);
+    background: var(--SmartThemeBlurTintColor);
     background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 90%, black 10%);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
   }
@@ -1533,7 +1601,9 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
   }
 
   body.th-modern-enabled.th-modern-floating-input.th-modern-two-column #nonQRFormItems:focus-within {
+    border-color: var(--SmartThemeBorderColor);
     border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 48%, var(--th-modern-line));
+    box-shadow: none;
     box-shadow:
       var(--th-modern-input-shadow),
       0 0 0 1px color-mix(in srgb, var(--SmartThemeQuoteColor) 24%, transparent);
@@ -1544,7 +1614,7 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
     right: auto !important;
     bottom: auto !important;
     left: auto !important;
-    z-index: 30 !important;
+    z-index: var(--th-modern-z-input-pinned) !important;
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
@@ -1610,10 +1680,12 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
     padding: 4px 9px;
     border: 1px solid var(--th-modern-line);
     border-radius: 999px;
+    background-color: var(--SmartThemeBlurTintColor);
     background-color: color-mix(in srgb, var(--SmartThemeBlurTintColor) 92%, black 8%);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     box-shadow: var(--th-modern-soft-shadow);
+    color: var(--SmartThemeBodyColor);
     color: color-mix(in srgb, var(--SmartThemeBodyColor) 82%, transparent);
     overflow: hidden;
     white-space: nowrap;
@@ -1626,7 +1698,9 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
   }
 
   body.th-modern-enabled.th-modern-two-column #qr--bar > .qr--buttons .qr--button:hover {
+    border-color: var(--SmartThemeBorderColor);
     border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 34%, transparent);
+    background-color: var(--SmartThemeBlurTintColor);
     background-color: color-mix(in srgb, var(--SmartThemeBlurTintColor) 86%, black 14%);
     color: var(--SmartThemeEmColor);
     filter: none;
@@ -1734,10 +1808,12 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
   }
 
   body.th-modern-enabled.th-modern-two-column #top-settings-holder > .drawer > .drawer-toggle:hover {
+    background: var(--SmartThemeBlurTintColor);
     background: color-mix(in srgb, var(--SmartThemeBodyColor) 7%, transparent);
   }
 
   body.th-modern-enabled.th-modern-two-column #top-settings-holder > .drawer > .drawer-toggle:has(.drawer-icon.openIcon) {
+    background-color: var(--SmartThemeBlurTintColor);
     background-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 12%, transparent);
     color: var(--SmartThemeBodyColor);
   }
@@ -1797,6 +1873,7 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
 
   /* 悬停光晕安全挂载于叶子伪元素 ::after，避免触发父级包含块重排导致的高频抽搐跳动 */
   body.th-modern-enabled.th-modern-two-column #top-settings-holder > .drawer > .drawer-toggle:hover .drawer-icon::after {
+    filter: none;
     filter: drop-shadow(0 0 4px color-mix(in srgb, var(--SmartThemeQuoteColor) 65%, transparent)) !important;
   }
 
@@ -1880,7 +1957,9 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
     will-change: clip-path, opacity;
     animation: none !important;
     background: var(--SmartThemeBlurTintColor) !important;
+    box-shadow: none;
     box-shadow: 4px 0 20px color-mix(in srgb, var(--SmartThemeShadowColor) 12%, transparent) !important;
+    border-right: 1px solid var(--SmartThemeBorderColor) !important;
     border-right: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.15)) 35%, transparent) !important;
   }
 
@@ -1978,6 +2057,7 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
     border: 0;
     border-top: 1px solid var(--th-modern-line);
     background: transparent;
+    color: var(--SmartThemeBodyColor);
     color: color-mix(in srgb, var(--SmartThemeBodyColor) 78%, transparent);
     font-family: inherit;
     font-size: calc(var(--mainFontSize) * 0.9);
@@ -2010,11 +2090,13 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
 
   body.th-modern-enabled.th-modern-two-column .th-modern-recent-toggle:hover,
   body.th-modern-enabled.th-modern-two-column .th-modern-recent-toggle:focus-visible {
+    background: var(--SmartThemeBlurTintColor);
     background: color-mix(in srgb, var(--SmartThemeQuoteColor) 16%, transparent);
     color: var(--SmartThemeEmColor);
   }
 
   body.th-modern-enabled.th-modern-two-column .th-modern-recent-toggle:focus-visible {
+    outline: 2px solid var(--SmartThemeBorderColor);
     outline: 2px solid color-mix(in srgb, var(--SmartThemeQuoteColor) 72%, transparent);
     outline-offset: 2px;
   }
@@ -2053,6 +2135,7 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
   }
 
   body.th-modern-enabled.th-modern-two-column .th-modern-icon-button:hover {
+    background: var(--SmartThemeBlurTintColor);
     background: color-mix(in srgb, var(--SmartThemeQuoteColor) 16%, transparent);
     color: var(--SmartThemeEmColor);
   }
@@ -2187,6 +2270,7 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
     overflow-y: auto;
     scrollbar-gutter: auto;
     scrollbar-width: thin;
+    scrollbar-color: var(--SmartThemeBorderColor) var(--SmartThemeBlurTintColor) transparent;
     scrollbar-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 40%, transparent) transparent;
   }
 
@@ -2215,7 +2299,9 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
 
   body.th-modern-enabled.th-modern-two-column .th-modern-recent-chat:hover,
   body.th-modern-enabled.th-modern-two-column .th-modern-recent-chat.is-current {
+    border-color: var(--SmartThemeBorderColor);
     border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 42%, transparent);
+    background: var(--SmartThemeBlurTintColor);
     background: color-mix(in srgb, var(--SmartThemeQuoteColor) 12%, transparent);
   }
 
@@ -2280,6 +2366,7 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
   body.th-modern-enabled.th-modern-two-column .th-modern-recent-message,
   body.th-modern-enabled.th-modern-two-column .th-modern-recent-meta,
   body.th-modern-enabled.th-modern-two-column .th-modern-recent-state {
+    color: var(--SmartThemeBodyColor);
     color: color-mix(in srgb, var(--SmartThemeBodyColor) 78%, transparent);
     font-size: calc(var(--mainFontSize) * 0.78);
   }
@@ -2330,8 +2417,10 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
     left: 50%;
     width: 5px;
     height: 56px;
+    border: 1px solid var(--SmartThemeBorderColor);
     border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 72%, transparent);
     border-radius: 999px;
+    background: linear-gradient( 180deg, var(--SmartThemeBlurTintColor), var(--SmartThemeBlurTintColor) ), var(--SmartThemeBlurTintColor);
     background:
       linear-gradient(
         180deg,
@@ -2339,6 +2428,7 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
         color-mix(in srgb, var(--SmartThemeQuoteColor) 18%, transparent)
       ),
       color-mix(in srgb, var(--SmartThemeBlurTintColor) 78%, black 22%);
+    box-shadow: none;
     box-shadow:
       0 10px 24px color-mix(in srgb, var(--SmartThemeShadowColor) 20%, transparent),
       inset 0 1px 0 color-mix(in srgb, var(--SmartThemeBodyColor) 18%, transparent);
@@ -2360,6 +2450,7 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
     width: 1px;
     height: 28px;
     border-radius: 999px;
+    background: var(--SmartThemeBlurTintColor);
     background: color-mix(in srgb, var(--SmartThemeEmColor) 62%, transparent);
     content: '';
     opacity: 0.7;
@@ -2399,7 +2490,9 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
   body.th-modern-enabled.th-modern-two-column #th-modern-overlay-resize-handle:hover::before,
   body.th-modern-enabled.th-modern-resizing #th-modern-sidebar-resize-handle::before,
   body.th-modern-enabled.th-modern-resizing #th-modern-overlay-resize-handle::before {
+    border-color: var(--SmartThemeBorderColor);
     border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 62%, var(--SmartThemeBorderColor));
+    background: linear-gradient( 180deg, var(--SmartThemeBlurTintColor), var(--SmartThemeBlurTintColor) ), var(--SmartThemeBlurTintColor);
     background:
       linear-gradient(
         180deg,
@@ -2409,6 +2502,7 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
       color-mix(in srgb, var(--SmartThemeBlurTintColor) 72%, black 28%);
     opacity: 1;
     transform: translate(-50%, -50%) scaleX(1.24);
+    box-shadow: none;
     box-shadow: 0 0 12px color-mix(in srgb, var(--SmartThemeQuoteColor, #4a9eff) 65%, transparent);
   }
 
@@ -2442,8 +2536,10 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
     overflow-y: auto;
     grid-column: 1;
     padding: 12px;
+    border: 1px solid var(--SmartThemeBorderColor);
     border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 30%, transparent);
     border-radius: var(--th-modern-radius-sm);
+    background: var(--SmartThemeBlurTintColor);
     background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 90%, black 10%);
     box-shadow: var(--th-modern-glass-shadow);
   }
@@ -2460,13 +2556,16 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
     box-sizing: border-box;
     overflow-y: auto;
     padding: 6px;
+    border: 1px solid var(--SmartThemeBorderColor);
     border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 45%, transparent);
     border-radius: var(--th-modern-radius-sm);
+    background: var(--SmartThemeBlurTintColor);
     background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 88%, var(--SmartThemeBodyColor) 12%);
     color: var(--SmartThemeBodyColor);
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
     accent-color: var(--SmartThemeQuoteColor);
     scrollbar-width: thin;
+    scrollbar-color: var(--SmartThemeBorderColor) var(--SmartThemeBlurTintColor) transparent;
     scrollbar-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 50%, transparent) transparent;
   }
 
@@ -2474,6 +2573,7 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
   body.th-modern-enabled.th-modern-two-column #rm_api_block #chat_completion_source[size]:focus,
   body.th-modern-enabled.th-modern-two-column #rm_api_block #textgen_type[size]:focus {
     border-color: var(--SmartThemeQuoteColor);
+    box-shadow: none;
     box-shadow:
       0 0 0 2px color-mix(in srgb, var(--SmartThemeQuoteColor) 20%, transparent),
       inset 0 1px 3px rgba(0, 0, 0, 0.25);
@@ -2488,6 +2588,7 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
     margin: 1px 0;
     border-radius: var(--th-modern-radius-xs);
     background-color: transparent;
+    color: var(--SmartThemeBodyColor);
     color: color-mix(in srgb, var(--SmartThemeBodyColor) 85%, transparent);
     cursor: pointer;
     transition: background-color var(--th-modern-motion-duration), color var(--th-modern-motion-duration);
@@ -2496,6 +2597,7 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
   body.th-modern-enabled.th-modern-two-column #rm_api_block #main_api[size] option:hover,
   body.th-modern-enabled.th-modern-two-column #rm_api_block #chat_completion_source[size] option:hover,
   body.th-modern-enabled.th-modern-two-column #rm_api_block #textgen_type[size] option:hover {
+    background-color: var(--SmartThemeBlurTintColor) !important;
     background-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 16%, transparent) !important;
     color: var(--SmartThemeEmColor) !important;
   }
@@ -2503,6 +2605,7 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
   body.th-modern-enabled.th-modern-two-column #rm_api_block #main_api[size] option:checked,
   body.th-modern-enabled.th-modern-two-column #rm_api_block #chat_completion_source[size] option:checked,
   body.th-modern-enabled.th-modern-two-column #rm_api_block #textgen_type[size] option:checked {
+    background-color: var(--SmartThemeBlurTintColor) !important;
     background-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 32%, var(--SmartThemeBlurTintColor) 68%) !important;
     color: var(--SmartThemeEmColor) !important;
     font-weight: 600;
@@ -2550,12 +2653,14 @@ body.th-modern-enabled .drawer-content:has(> .th-modern-drawer-titlebar) > :not(
   body.th-modern-enabled.th-modern-two-column #rm_api_block #chat_completion_source[size]::-webkit-scrollbar-thumb,
   body.th-modern-enabled.th-modern-two-column #rm_api_block #textgen_type[size]::-webkit-scrollbar-thumb {
     border-radius: 999px;
+    background: var(--SmartThemeBlurTintColor);
     background: color-mix(in srgb, var(--SmartThemeQuoteColor) 45%, transparent);
   }
 
   body.th-modern-enabled.th-modern-two-column #rm_api_block #main_api[size]::-webkit-scrollbar-thumb:hover,
   body.th-modern-enabled.th-modern-two-column #rm_api_block #chat_completion_source[size]::-webkit-scrollbar-thumb:hover,
   body.th-modern-enabled.th-modern-two-column #rm_api_block #textgen_type[size]::-webkit-scrollbar-thumb:hover {
+    background: var(--SmartThemeBlurTintColor);
     background: color-mix(in srgb, var(--SmartThemeQuoteColor) 75%, transparent);
   }
 
@@ -2662,10 +2767,12 @@ body.th-modern-enabled #rm_api_block h4::before {
 }
 
 body.th-modern-enabled #rm_api_block .inline-drawer {
+  border: 1px solid var(--SmartThemeBorderColor);
   border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 35%, transparent);
   border-radius: var(--th-modern-radius-sm);
   overflow: hidden;
   margin: 8px 0;
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 86%, black 14%);
 }
 
@@ -2675,6 +2782,7 @@ body.th-modern-enabled #rm_api_block .inline-drawer-toggle {
   justify-content: space-between;
   gap: 8px;
   padding: 8px 12px;
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 85%, var(--SmartThemeBodyColor) 15%);
   border: 0;
   border-radius: 0;
@@ -2686,6 +2794,7 @@ body.th-modern-enabled #rm_api_block .inline-drawer-toggle {
 }
 
 body.th-modern-enabled #rm_api_block .inline-drawer-toggle:hover {
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeQuoteColor) 14%, var(--SmartThemeBlurTintColor));
 }
 
@@ -2704,7 +2813,9 @@ body.th-modern-enabled #rm_api_block .inline-drawer-content {
   box-sizing: border-box;
   width: 100%;
   padding: 12px 14px;
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 68%, transparent);
+  border-top: 1px solid var(--SmartThemeBorderColor);
   border-top: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 25%, transparent);
 }
 
@@ -2720,8 +2831,10 @@ body.th-modern-enabled #rm_api_block textarea {
   width: 100%;
   min-height: 38px;
   padding: 8px 12px !important;
+  border: 1px solid var(--SmartThemeBorderColor) !important;
   border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 40%, transparent) !important;
   border-radius: var(--th-modern-radius-sm) !important;
+  background: var(--SmartThemeBlurTintColor) !important;
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 85%, var(--SmartThemeBodyColor) 15%) !important;
   color: var(--SmartThemeBodyColor) !important;
   font-size: calc(var(--mainFontSize) * 0.92) !important;
@@ -2738,6 +2851,7 @@ body.th-modern-enabled #rm_api_block #quicker_api_url:focus,
 body.th-modern-enabled #rm_api_block select:not([size]):focus,
 body.th-modern-enabled #rm_api_block textarea:focus {
   border-color: var(--SmartThemeQuoteColor) !important;
+  box-shadow: none;
   box-shadow:
     0 0 0 2px color-mix(in srgb, var(--SmartThemeQuoteColor) 20%, transparent),
     inset 0 1px 2px rgba(0, 0, 0, 0.2) !important;
@@ -2750,8 +2864,10 @@ body.th-modern-enabled #rm_api_block input[type='button'].menu_button {
   padding: 3px 8px !important;
   min-height: unset !important;
   height: auto !important;
+  border: 1px solid var(--SmartThemeBorderColor) !important;
   border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 45%, transparent) !important;
   border-radius: var(--th-modern-radius-xs, 6px) !important;
+  background: var(--SmartThemeBlurTintColor) !important;
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 80%, var(--SmartThemeBodyColor) 20%) !important;
   color: var(--SmartThemeBodyColor) !important;
   font-size: calc(var(--mainFontSize) * 0.88) !important;
@@ -2775,9 +2891,12 @@ body.th-modern-enabled #rm_api_block [hidden] {
 body.th-modern-enabled #rm_api_block .menu_button:hover,
 body.th-modern-enabled #rm_api_block button.menu_button:hover,
 body.th-modern-enabled #rm_api_block input[type='button'].menu_button:hover {
+  background: var(--SmartThemeBlurTintColor) !important;
   background: color-mix(in srgb, var(--SmartThemeQuoteColor) 18%, transparent) !important;
+  border-color: var(--SmartThemeBorderColor) !important;
   border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 60%, transparent) !important;
   color: var(--SmartThemeEmColor) !important;
+  box-shadow: none;
   box-shadow: 0 2px 8px color-mix(in srgb, var(--SmartThemeQuoteColor) 20%, transparent) !important;
 }
 
@@ -2786,8 +2905,10 @@ body.th-modern-enabled #rm_api_block .online_status {
   width: 100%;
   margin-top: 14px;
   padding: 9px 14px;
+  border: 1px solid var(--SmartThemeBorderColor);
   border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 35%, transparent);
   border-radius: var(--th-modern-radius-sm);
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 88%, black 12%);
   color: var(--SmartThemeBodyColor);
   font-size: calc(var(--mainFontSize) * 0.9);
@@ -2803,8 +2924,10 @@ body.th-modern-enabled #rm_api_block .th-modern-api-footer {
   gap: 10px;
   margin-top: 10px;
   padding: 10px 14px;
+  border: 1px solid var(--SmartThemeBorderColor);
   border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 35%, transparent);
   border-radius: var(--th-modern-radius-sm);
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 88%, black 12%);
 }
 
@@ -2951,6 +3074,7 @@ body.th-modern-enabled #rm_api_block [id$='_block'] {
 
   body.th-modern-enabled #rm_api_block :is(input, select, textarea):focus-visible {
     border-color: var(--SmartThemeQuoteColor) !important;
+    outline: 2px solid var(--SmartThemeBorderColor) !important;
     outline: 2px solid color-mix(in srgb, var(--SmartThemeQuoteColor) 35%, transparent) !important;
     outline-offset: 1px;
     box-shadow: none !important;
@@ -2981,6 +3105,7 @@ body.th-modern-enabled #rm_api_block [id$='_block'] {
 
   body.th-modern-enabled #rm_api_block .menu_button:active {
     transform: none !important;
+    background: var(--SmartThemeBlurTintColor) !important;
     background: color-mix(in srgb, var(--SmartThemeQuoteColor) 16%, transparent) !important;
   }
 
@@ -2990,7 +3115,9 @@ body.th-modern-enabled #rm_api_block [id$='_block'] {
   }
 
   body.th-modern-enabled #rm_api_block :is([id^='api_button_'], .connect_button) {
+    border-color: var(--SmartThemeBorderColor) !important;
     border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 55%, transparent) !important;
+    background: var(--SmartThemeBlurTintColor) !important;
     background: color-mix(in srgb, var(--SmartThemeQuoteColor) 16%, transparent) !important;
   }
 
@@ -3061,12 +3188,14 @@ body.th-modern-enabled *::-webkit-scrollbar-track {
 }
 
 body.th-modern-enabled *::-webkit-scrollbar-thumb {
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBorderColor, #888) 32%, transparent);
   border-radius: 999px;
   transition: background 0.2s ease;
 }
 
 body.th-modern-enabled *::-webkit-scrollbar-thumb:hover {
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeQuoteColor, #4a9eff) 75%, transparent);
 }
 
@@ -3074,6 +3203,7 @@ body.th-modern-enabled #th-modern-sidebar,
 body.th-modern-enabled #top-settings-holder > .drawer > .drawer-content {
   backdrop-filter: blur(16px) saturate(160%);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid var(--SmartThemeBorderColor);
   border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.15)) 35%, transparent);
 }
 
@@ -3087,6 +3217,7 @@ body.th-modern-enabled .th-modern-recent-item {
 body.th-modern-enabled .th-modern-recent-chat:hover,
 body.th-modern-enabled .th-modern-recent-item:hover {
   border-radius: 10px !important;
+  background: var(--SmartThemeBlurTintColor) !important;
   background: color-mix(in srgb, var(--SmartThemeQuoteColor, #4a9eff) 14%, transparent) !important;
   transform: translateX(2px) !important;
 }
@@ -3159,15 +3290,13 @@ body.th-modern-enabled #rm_api_block [id*='bind_preset'] > .fa-solid {
 }
 
 /* 原生预设条目弹窗关闭时瞬间隐藏，彻底杜绝 removeClass('openDrawer') 后 200ms slideUp 空白外框残留 */
-body.th-modern-enabled #completion_prompt_manager_popup:not(.openDrawer),
-body.th-modern-enabled #instruct_prompt_manager_popup:not(.openDrawer) {
+body.th-modern-enabled #completion_prompt_manager_popup:not(.openDrawer) {
   display: none !important;
   transition: none !important;
   animation: none !important;
 }
 
-body.th-modern-enabled #completion_prompt_manager_popup input[type='checkbox'],
-body.th-modern-enabled #instruct_prompt_manager_popup input[type='checkbox'] {
+body.th-modern-enabled #completion_prompt_manager_popup input[type='checkbox'] {
   width: 1rem !important;
   min-width: 1rem !important;
   max-width: 1rem !important;
@@ -3185,13 +3314,9 @@ body.th-modern-enabled #ai-config-button .drawer-content > * {
 }
 
 body.th-modern-enabled #completion_prompt_manager,
-body.th-modern-enabled #instruct_prompt_manager,
 body.th-modern-enabled .completion_prompt_manager,
-body.th-modern-enabled .instruct_prompt_manager,
 body.th-modern-enabled .range-block:has(#completion_prompt_manager),
-body.th-modern-enabled .range-block:has(#instruct_prompt_manager),
 body.th-modern-enabled #completion_prompt_manager_list,
-body.th-modern-enabled #instruct_prompt_manager_list,
 body.th-modern-enabled .prompt_manager_list {
   width: 100% !important;
   max-width: 100% !important;
@@ -3383,6 +3508,7 @@ body.th-modern-enabled.th-modern-resizing #top-settings-holder > .drawer > .draw
 /* 侧栏以平整色块区分状态，强调色留给当前入口。 */
 body.th-modern-enabled.th-modern-two-column .th-modern-sidebar-brand {
   padding: 2px 10px 4px;
+  border-bottom: 1px solid var(--SmartThemeBorderColor);
   border-bottom: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 28%, transparent);
   letter-spacing: 0.01em;
 }
@@ -3414,6 +3540,7 @@ body.th-modern-enabled.th-modern-two-column .th-modern-brand-name {
 
   body.th-modern-enabled.th-modern-two-column #top-settings-holder > .drawer > .drawer-toggle:has(.drawer-icon.openIcon) {
     border-left-color: transparent;
+    background: var(--SmartThemeBlurTintColor) !important;
     background: color-mix(in srgb, var(--SmartThemeQuoteColor) 12%, transparent) !important;
     box-shadow: none;
   }
@@ -3458,6 +3585,7 @@ body.th-modern-enabled .th-modern-drawer-close,
 body.th-modern-enabled .th-modern-drawer-fullscreen-toggle,
 body.th-modern-enabled .th-modern-drawer-actions .notes-link,
 body.th-modern-enabled .th-modern-drawer-actions .help_button {
+  border: 1px solid var(--SmartThemeBorderColor);
   border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 30%, transparent);
   border-radius: var(--th-modern-radius-sm);
   transition:
@@ -3470,29 +3598,35 @@ body.th-modern-enabled .th-modern-drawer-actions .help_button {
 body.th-modern-enabled .th-modern-drawer-close:hover,
 body.th-modern-enabled .th-modern-drawer-fullscreen-toggle:hover,
 body.th-modern-enabled .th-modern-drawer-fullscreen-toggle.is-fullscreen {
+  border-color: var(--SmartThemeBorderColor);
   border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 44%, transparent);
+  box-shadow: none;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--SmartThemeQuoteColor) 14%, transparent);
 }
 
 /* 折叠标题与面板共用中性色。 */
 body.th-modern-enabled .inline-drawer-toggle.inline-drawer-header {
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBodyColor) 4%, var(--SmartThemeBlurTintColor));
   border-bottom: 1px solid var(--th-modern-line);
   transition: background var(--th-modern-motion-duration);
 }
 
 body.th-modern-enabled .inline-drawer-toggle.inline-drawer-header:hover {
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBodyColor) 7%, var(--SmartThemeBlurTintColor));
 }
 
 /* ── 输入框：发送按钮渐变 + 微光晕 ── */
 body.th-modern-enabled #rightSendForm > #send_but,
 body.th-modern-enabled.th-modern-two-column #rightSendForm > #send_but {
+  background: linear-gradient( 135deg, var(--SmartThemeBlurTintColor), var(--SmartThemeBlurTintColor) ) !important;
   background: linear-gradient(
     135deg,
     color-mix(in srgb, var(--SmartThemeQuoteColor) 58%, transparent),
     color-mix(in srgb, var(--SmartThemeQuoteColor) 36%, transparent)
   ) !important;
+  box-shadow: none;
   box-shadow:
     var(--th-modern-soft-shadow),
     0 0 10px color-mix(in srgb, var(--SmartThemeQuoteColor) 22%, transparent) !important;
@@ -3504,11 +3638,13 @@ body.th-modern-enabled.th-modern-two-column #rightSendForm > #send_but {
 
 body.th-modern-enabled #rightSendForm > #send_but:hover,
 body.th-modern-enabled.th-modern-two-column #rightSendForm > #send_but:hover {
+  background: linear-gradient( 135deg, var(--SmartThemeBlurTintColor), var(--SmartThemeBlurTintColor) ) !important;
   background: linear-gradient(
     135deg,
     color-mix(in srgb, var(--SmartThemeQuoteColor) 76%, transparent),
     color-mix(in srgb, var(--SmartThemeQuoteColor) 52%, transparent)
   ) !important;
+  box-shadow: none;
   box-shadow:
     var(--th-modern-soft-shadow),
     0 0 16px color-mix(in srgb, var(--SmartThemeQuoteColor) 36%, transparent) !important;
@@ -3517,6 +3653,7 @@ body.th-modern-enabled.th-modern-two-column #rightSendForm > #send_but:hover {
 
 /* 聚焦输入时保留清晰的细描边。 */
 body.th-modern-enabled #nonQRFormItems:focus-within {
+  box-shadow: none;
   box-shadow:
     var(--th-modern-input-shadow),
     0 0 0 1px color-mix(in srgb, var(--SmartThemeQuoteColor) 24%, transparent) !important;
@@ -3535,7 +3672,9 @@ body.th-modern-enabled.th-modern-two-column .th-modern-section-title {
 
 /* 最近聊天当前项。 */
 body.th-modern-enabled.th-modern-two-column .th-modern-recent-chat.is-current {
+  border-color: var(--SmartThemeBorderColor) !important;
   border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 52%, transparent) !important;
+  background: var(--SmartThemeBlurTintColor) !important;
   background: color-mix(in srgb, var(--SmartThemeQuoteColor) 12%, transparent) !important;
   box-shadow: none;
 }
@@ -3547,6 +3686,7 @@ body.th-modern-enabled.th-modern-two-column .th-modern-recent-chat:hover:not(.is
 
 /* ── 最近聊天头像：更圆润 + 轻描边 ── */
 body.th-modern-enabled.th-modern-two-column .th-modern-recent-avatar {
+  border: 1px solid var(--SmartThemeBorderColor);
   border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 30%, transparent);
   border-radius: 8px;
   transition:
@@ -3556,18 +3696,23 @@ body.th-modern-enabled.th-modern-two-column .th-modern-recent-avatar {
 }
 
 body.th-modern-enabled.th-modern-two-column .th-modern-recent-chat:hover .th-modern-recent-avatar {
+  border-color: var(--SmartThemeBorderColor);
   border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 44%, transparent);
+  box-shadow: none;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--SmartThemeQuoteColor) 18%, transparent);
   transform: scale(1.08);
 }
 
 body.th-modern-enabled.th-modern-two-column .th-modern-recent-chat.is-current .th-modern-recent-avatar {
+  border-color: var(--SmartThemeBorderColor);
   border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 56%, transparent);
+  box-shadow: none;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--SmartThemeQuoteColor) 22%, transparent);
 }
 
 /* ── 聊天消息气泡：AI 消息轻微背景分区 ── */
 body.th-modern-enabled #chat .mes[is_user='false'] .mes_block {
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeChatTintColor) 38%, transparent);
   border-radius: var(--th-modern-radius-sm);
 }
@@ -3579,6 +3724,7 @@ body.th-modern-enabled .inline-drawer.th-modern-extension-drawer {
 
 /* ── API 选择器面板：左侧导航 header 样式统一 ── */
 body.th-modern-enabled #rm_api_block #main-API-selector-block {
+  background: linear-gradient( 180deg, var(--SmartThemeBlurTintColor), var(--SmartThemeBlurTintColor) );
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--SmartThemeChatTintColor) 72%, transparent),
@@ -3603,11 +3749,13 @@ body.th-modern-enabled .menu_button:hover,
 body.th-modern-enabled .right_menu_button:hover,
 body.th-modern-enabled .mes_button:hover,
 body.th-modern-enabled .interactable:hover {
+  box-shadow: none;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--SmartThemeQuoteColor) 18%, transparent);
 }
 
 /* ── 在线状态指示卡：微渐变背景 ── */
 body.th-modern-enabled #rm_api_block .online_status {
+  background: linear-gradient( 90deg, var(--SmartThemeBlurTintColor), var(--SmartThemeBlurTintColor) );
   background: linear-gradient(
     90deg,
     color-mix(in srgb, var(--SmartThemeChatTintColor) 72%, transparent),
@@ -3618,6 +3766,7 @@ body.th-modern-enabled #rm_api_block .online_status {
 /* ── 快捷回复按钮：hover 轻微上浮阴影 ── */
 body.th-modern-enabled #qr--bar > .qr--buttons .qr--button:hover,
 body.th-modern-enabled.th-modern-two-column #qr--bar > .qr--buttons .qr--button:hover {
+  box-shadow: none;
   box-shadow:
     var(--th-modern-soft-shadow),
     0 2px 8px color-mix(in srgb, var(--SmartThemeQuoteColor) 20%, transparent) !important;
@@ -3633,6 +3782,7 @@ body.th-modern-enabled.th-modern-two-column #th-modern-overlay-resize-handle::be
 /* ── Failsafe 对话框：更明显圆角 ── */
 body.th-modern-enabled .th-modern-failsafe-dialog {
   border-radius: 12px;
+  box-shadow: none;
   box-shadow:
     0 24px 60px color-mix(in srgb, var(--SmartThemeShadowColor) 52%, transparent),
     0 0 0 1px color-mix(in srgb, var(--SmartThemeBorderColor) 28%, transparent);
@@ -3643,6 +3793,7 @@ body.th-modern-enabled .select2-dropdown,
 body.th-modern-enabled .ui-autocomplete,
 body.th-modern-enabled .list-group {
   border-radius: 10px;
+  box-shadow: none;
   box-shadow:
     0 16px 36px color-mix(in srgb, var(--SmartThemeShadowColor) 32%, transparent),
     0 0 0 1px color-mix(in srgb, var(--SmartThemeBorderColor) 22%, transparent);
@@ -3656,6 +3807,7 @@ body.th-modern-enabled input[type='search']:focus,
 body.th-modern-enabled input[type='password']:focus,
 body.th-modern-enabled textarea:focus,
 body.th-modern-enabled select:focus {
+  box-shadow: none;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--SmartThemeQuoteColor) 14%, transparent);
   transition:
     border-color var(--th-modern-motion-duration),
@@ -3691,6 +3843,7 @@ body.th-modern-enabled :is(
   padding: 6px 12px !important;
   border: 1px solid var(--th-modern-line) !important;
   border-radius: var(--th-modern-radius-xs, 6px) !important;
+  background: var(--SmartThemeBlurTintColor) !important;
   background: color-mix(in srgb, var(--SmartThemeBodyColor) 4%, var(--SmartThemeBlurTintColor)) !important;
   background-image: none !important;
   color: var(--SmartThemeBodyColor) !important;
@@ -3720,6 +3873,7 @@ body.th-modern-enabled :is(
   .standoutHeader:not(.inline-drawer-toggle *):not(.inline-drawer-header *),
   .userSettingsInnerExpandable
 ):hover {
+  background: var(--SmartThemeBlurTintColor) !important;
   background: color-mix(in srgb, var(--SmartThemeBodyColor) 7%, var(--SmartThemeBlurTintColor)) !important;
   border-color: var(--th-modern-line) !important;
   box-shadow: none !important;
@@ -3765,6 +3919,7 @@ body.th-modern-enabled :is(
   letter-spacing: 0.02em !important;
   margin: 14px 0 8px !important;
   padding-bottom: 5px !important;
+  border-bottom: 1px solid var(--SmartThemeBorderColor) !important;
   border-bottom: 1px solid color-mix(in srgb, var(--SmartThemeQuoteColor) 20%, var(--th-modern-line, rgba(255, 255, 255, 0.08))) !important;
   background: transparent !important;
   background-image: none !important;
@@ -3786,6 +3941,7 @@ body.th-modern-enabled :is(
   height: 14px;
   border-radius: 2px;
   background: var(--SmartThemeQuoteColor);
+  box-shadow: none;
   box-shadow: 0 0 6px color-mix(in srgb, var(--SmartThemeQuoteColor) 45%, transparent);
 }
 
@@ -3886,5 +4042,36 @@ body.th-modern-enabled #top-settings-holder > .drawer.mc3-hidden * {
     flex-wrap: wrap;
     gap: 8px;
     max-width: 100%;
+  }
+}
+
+/* ---------- 旧 WebView2 回退：color-mix() 不可用时改用纯主题色，避免整块透明 ---------- */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  body.th-modern-enabled {
+    --th-modern-line: var(--SmartThemeBorderColor);
+    --th-modern-surface: var(--SmartThemeBlurTintColor);
+    --th-modern-surface-soft: var(--SmartThemeChatTintColor);
+    --th-modern-surface-strong: var(--SmartThemeBlurTintColor);
+    --th-modern-input-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    --th-modern-soft-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  }
+
+  body.th-modern-enabled #rm_api_block {
+    --th-modern-api-border: var(--SmartThemeBorderColor);
+    --th-modern-api-muted: var(--SmartThemeBodyColor);
+    --th-modern-api-card: var(--SmartThemeBlurTintColor);
+    --th-modern-api-control: var(--SmartThemeBlurTintColor);
+  }
+}
+
+/* ---------- 旧 WebView2 回退：没有毛玻璃时必须给不透明底色，否则视觉直接塌陷 ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body.th-modern-enabled #th-modern-sidebar,
+  body.th-modern-enabled #top-settings-holder > .drawer > .drawer-content {
+    background-color: var(--SmartThemeBlurTintColor);
+  }
+
+  body.th-modern-enabled #form_sheld {
+    background-color: var(--SmartThemeBlurTintColor);
   }
 }

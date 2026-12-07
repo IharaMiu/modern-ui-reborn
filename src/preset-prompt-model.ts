@@ -67,7 +67,7 @@ export function buildPromptListSignature(
   return JSON.stringify({
     order: order.map(({ identifier, enabled }) => [identifier, !!enabled]),
     groups: groups.map(g => [g.id, g.name, g.parentId ?? null, g.identifiers, !!g.single_select, !!g.collapsed]),
-    prompts: prompts.map(p => [p.identifier, p.name, p.role, !!p.marker, !!p.system_prompt, p.injection_position, p.injection_depth, search ? p.content : undefined]),
+    prompts: prompts.map(p => [p.identifier, p.name, p.role, !!p.marker, !!p.system_prompt, p.injection_position, p.injection_depth, p.injection_trigger, search ? p.content : undefined]),
     counts: Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)), tokenUsage,
     collapsed: [...collapsed.entries()], search, onlyEnabled,
   });

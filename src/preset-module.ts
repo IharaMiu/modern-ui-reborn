@@ -70,6 +70,9 @@ export type PresetEditorHost = {
   getPromptManager(): HostPromptManager | null;
   getPreset?(): unknown;
   savePreset?(name: string, data: unknown): Promise<unknown>;
+  /** 导入到的模块实例与页面不同源时为 true：只接管 DOM，禁止一切数据写入。 */
+  detached?: boolean;
+  detachedReason?: string;
 };
 
 export type PresetEditorOptions = {
@@ -102,14 +105,69 @@ const DIRTY_CHECK_DELAY = 800;
 const DIRTY_POLL_INTERVAL = 5000;
 const NARROW_WIDTH = 800;
 const DRAG_THRESHOLD = 4;
-const AUTO_SCROLL_EDGE = 36;
-const INDENT_REM = 1;
+const AUTO_SCROLL_EDGE = 48;
+/** 缩进以「层级 × 步长」表达（--th-modern-pm-indent-level × --th-modern-pm-indent-step），折叠动画与键盘折叠共用同一套变量。 */
+const INDENT_STEP_REM = 1;
 const LONG_PRESS_DELAY = 450;
 const LONG_PRESS_TOLERANCE = 8;
 const MULTISELECT_CLASS = 'is-multiselect';
 const pendingPresetSaves = new Set<string>();
 
 const ROLE_LABELS: Record<string, string> = { system: '系统', user: '用户', assistant: 'AI' };
+
+/** 触发时机兜底列表；宿主 <select multiple> 存在时以其 option 为准。 */
+const DEFAULT_INJECTION_TRIGGERS = ['normal', 'continue', 'regenerate', 'swipe', 'quiet'];
+const TRIGGER_LABELS: Record<string, string> = {
+  normal: '正常',
+  continue: '继续',
+  regenerate: '重新生成',
+  swipe: '滑动',
+  quiet: '静默',
+};
+
+function normalizeTriggers(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string' && item.length > 0) : [];
+}
+
+/** 只读模式（模块身份自检失败）下拦截写操作并提示原因。 */
+function denyMutation(editor: unknown): boolean {
+  const state = editor as { dataDetached?: boolean; detachedReason?: string; window?: Window } | null;
+  if (!state?.dataDetached) return false;
+  (state.window as any)?.toastr?.warning?.(
+    `只读模式：${state.detachedReason || '未能确认与宿主提示词模块同源'}，修改不会写入宿主。`,
+  );
+  return true;
+}
+
+/** 兼容 Map / 数组 / 字典三种 promptSources 结构，取出某个条目的来源名称。 */
+function readPromptSource(sources: unknown, identifier: string): string {
+  const pick = (value: unknown): string => {
+    if (typeof value === 'string') return value.trim();
+    if (value && typeof value === 'object') {
+      const record = value as Record<string, unknown>;
+      for (const key of ['source', 'name', 'label', 'extension', 'title']) {
+        const candidate = record[key];
+        if (typeof candidate === 'string' && candidate.trim()) return candidate.trim();
+      }
+    }
+    return '';
+  };
+
+  try {
+    if (!sources || typeof sources !== 'object') return '';
+    const container = sources as { get?: unknown };
+    if (typeof container.get === 'function') return pick((container.get as (key: string) => unknown)(identifier));
+    if (Array.isArray(sources)) {
+      for (const item of sources) {
+        if (item && typeof item === 'object' && (item as Record<string, unknown>).identifier === identifier) return pick(item);
+      }
+      return '';
+    }
+    return pick((sources as Record<string, unknown>)[identifier]);
+  } catch {
+    return '';
+  }
+}
 
 const TABS: Array<{ id: PresetTab; label: string }> = [
   { id: 'params', label: '参数' },
@@ -228,14 +286,82 @@ function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/**
+ * 页面实际加载的模块 URL（可能带 ?v= 版本参数或被 asset 协议改写）。
+ * 用它 import 才能命中 ESM 同 URL 单例，拿回宿主那个活对象。
+ */
+function findLoadedModuleUrl(hostWindow: Window, fileName: string): string | null {
+  try {
+    const entries = hostWindow.performance?.getEntriesByType?.('resource') ?? [];
+    const suffix = `/scripts/${fileName}`;
+    for (const entry of entries) {
+      const name = (entry as PerformanceResourceTiming).name;
+      if (typeof name !== 'string') continue;
+      const path = name.split('?')[0].split('#')[0];
+      if (path.endsWith(suffix)) return name;
+    }
+  } catch {
+    /* 性能条目不可用时退回默认 URL */
+  }
+  return null;
+}
+
+/**
+ * 一次性自检：import 回来的 promptManager 必须与页面正在使用的那个同源。
+ * 不同源时写入的是一份幽灵 serviceSettings，生成时完全不受影响，必须降级。
+ */
+function verifyPromptManagerIdentity(
+  pm: HostPromptManager | null,
+  hostWindow: Window,
+  document: Document,
+): string | null {
+  if (!pm) return null;
+
+  try {
+    const globalPm = (hostWindow as any).promptManager;
+    if (globalPm && globalPm !== pm) {
+      return '导入的提示词模块实例与页面全局 promptManager 不是同一个对象';
+    }
+
+    const prefix = pm.configuration?.prefix ?? 'completion_';
+    const container = typeof document?.getElementById === 'function' ? document.getElementById(`${prefix}prompt_manager`) : null;
+    const rows = container ? container.querySelectorAll('li').length : 0;
+    if (rows > 0) {
+      let prompts = 0;
+      let order = -1;
+      try {
+        prompts = pm.serviceSettings?.prompts?.length ?? 0;
+      } catch {
+        return '导入的提示词模块读取条目数据时抛错，判定为不同源实例';
+      }
+      // 读取排序抛错（个别分支对空角色不友好）不算证据，避免把正常的模块误降级成只读。
+      try {
+        order = pm.getPromptOrderForCharacter(pm.activeCharacter)?.length ?? 0;
+      } catch {
+        order = -1;
+      }
+      if (prompts === 0) {
+        return `页面已渲染 ${rows} 行条目，但导入的模块条目数据为空`;
+      }
+      if (order === 0) {
+        return `页面已渲染 ${rows} 行条目，但导入的模块排序数据为空`;
+      }
+    }
+  } catch {
+    /* 探测手段不可用时不判定为不同源，避免误降级 */
+  }
+  return null;
+}
+
 async function loadDefaultHost(): Promise<PresetEditorHost> {
   const hostWindow = getHostWindow() as Window & { Function: FunctionConstructor };
-  const base = getHostDocument().baseURI || hostWindow.location.href;
-  const url = new URL('scripts/openai.js', base).href;
+  const hostDocument = getHostDocument();
+  const base = hostDocument.baseURI || hostWindow.location.href;
+  const url = findLoadedModuleUrl(hostWindow, 'openai.js') ?? new URL('scripts/openai.js', base).href;
   try {
     const importModule = hostWindow.Function('url', 'return import(url);') as (url: string) => Promise<unknown>;
     const module = (await importModule(url)) as { promptManager?: HostPromptManager | null; getChatCompletionPreset?: () => unknown };
-    const presetManagerUrl = new URL('scripts/preset-manager.js', base).href;
+    const presetManagerUrl = findLoadedModuleUrl(hostWindow, 'preset-manager.js') ?? new URL('scripts/preset-manager.js', base).href;
     let presetManager: { getPresetManager?: (api: string) => {
       savePreset?: (name: string, data: unknown, options: { skipUpdate: boolean }) => Promise<unknown>;
       getPresetList?: () => { presets: unknown[]; preset_names: Record<string, number> };
@@ -245,10 +371,16 @@ async function loadDefaultHost(): Promise<PresetEditorHost> {
     } catch (error) {
       console.warn('[现代化预设] 无法加载宿主预设保存接口：', presetManagerUrl, error);
     }
+    const detachedReason = verifyPromptManagerIdentity(module.promptManager ?? null, hostWindow, hostDocument);
+    if (detachedReason) {
+      console.warn('[现代化预设] 提示词模块身份自检失败，已降级为只读模式：', detachedReason, url);
+    }
     return {
       getPromptManager: () => module.promptManager ?? (hostWindow as any).promptManager ?? null,
       getPreset: module.getChatCompletionPreset,
-      savePreset: presetManager.getPresetManager && (async (name, data) => {
+      detached: Boolean(detachedReason),
+      detachedReason: detachedReason ?? undefined,
+      savePreset: detachedReason ? undefined : presetManager.getPresetManager && (async (name, data) => {
         const manager = presetManager.getPresetManager?.('openai');
         if (!manager?.savePreset || !manager.getPresetList) throw new Error('宿主未提供预设保存接口');
         // 宿主默认会重新应用已保存的预设，覆盖等待期间的编辑或切换。
@@ -297,6 +429,12 @@ export class PresetEditor {
 
   private isSwitchingPreset = false;
   private presetSwitchTimer = 0;
+  /** 宿主模块身份自检失败：只接管 DOM，禁止任何数据写入。 */
+  private dataDetached = false;
+  private detachedReason = '';
+  private detachedNotice?: HTMLElement;
+  private sourceCacheKey = '';
+  private sourceCacheText = '';
   private readonly observer: MutationObserver;
   private observedPanel?: HTMLElement;
   private observedSettings?: HTMLElement;
@@ -402,6 +540,7 @@ export class PresetEditor {
   private get promptManager(): HostPromptManager | null {
     return this.host?.getPromptManager() ?? null;
   }
+
 
   private bindHostEventListeners(): void {
     const eventSource = this.hostEventSource;
@@ -588,6 +727,13 @@ export class PresetEditor {
       .then(host => {
         if (this.destroyed) return;
         this.host = host;
+        this.dataDetached = Boolean(host.detached);
+        this.detachedReason = host.detachedReason ?? '';
+        if (this.dataDetached) {
+          (this.window as any).toastr?.warning?.(
+            `预设编辑器已进入只读模式：${this.detachedReason || '未能确认与宿主提示词模块同源'}。修改不会生效，请使用原生界面或刷新页面。`,
+          );
+        }
         this.resetCleanBaseline();
         this.scheduleSync();
       })
@@ -792,6 +938,7 @@ export class PresetEditor {
     this.saveButton = makeElement(this.document, 'button', 'th-modern-preset-save menu_button', '保存预设');
     this.saveButton.type = 'button';
     this.saveButton.addEventListener('click', async () => {
+      if (denyMutation(this)) return;
       // CodeMirror 的最新内容可能尚未触发 input，保存前必须主动写回。
       if (this.editingId && this.editorView === 'edit' && !this.applyEditor()) {
         (this.window as any).toastr?.error?.('条目内容未能写回，未发起预设保存，请查看控制台错误');
@@ -1029,12 +1176,21 @@ export class PresetEditor {
     this.shell = shell;
     this.listSignature = '';
     shell.append(this.buildPromptToolbar(), this.buildBatchBar());
+    if (this.dataDetached) {
+      const notice = makeElement(this.document, 'div', 'th-modern-pm-detached-notice');
+      notice.setAttribute('role', 'status');
+      notice.textContent = `只读模式：${this.detachedReason || '未能确认与宿主提示词模块同源'}。这里只能查看，改动不会写入宿主。`;
+      shell.append(notice);
+      this.detachedNotice = notice;
+      shell.classList.add('is-detached');
+    }
 
     const body = makeElement(this.document, 'div', 'th-modern-pm-body');
     const list = makeElement(this.document, 'div', 'th-modern-pm-list');
     list.setAttribute('role', 'listbox');
     list.setAttribute('aria-multiselectable', 'true');
     list.tabIndex = 0;
+    list.style.setProperty('--th-modern-pm-indent-step', `${INDENT_STEP_REM}rem`);
     list.addEventListener('click', this.handleListClick);
     list.addEventListener('pointerdown', this.handleListPointerDown);
     list.addEventListener('pointerdown', this.handleLongPressStart);
@@ -1087,6 +1243,10 @@ export class PresetEditor {
     const narrow = width > 0 && width < NARROW_WIDTH;
     this.shell.classList.toggle(NARROW_CLASS, narrow);
     this.shell.classList.toggle(DETAIL_OPEN_CLASS, narrow && this.detailOpen);
+    // 宽屏把 ⋯ 里的次要动作摊平显示，窄屏才折叠成弹层。
+    for (const details of this.shell.querySelectorAll<HTMLDetailsElement>('.th-modern-pm-editor-more')) {
+      details.open = !narrow;
+    }
   }
 
   private buildPromptToolbar(): HTMLElement {
@@ -1138,9 +1298,9 @@ export class PresetEditor {
     summary.append(makeElement(this.document, 'i', getIconClass('bi-three-dots')));
     const menu = makeElement(this.document, 'div', 'th-modern-pm-menu');
     const menuItems: Array<[string, string, () => void]> = [
-      ['bi-box-arrow-in-down', '导入条目', () => this.promptManager?.handleImport?.()],
-      ['bi-box-arrow-up', '导出条目', () => this.promptManager?.handleFullExport?.()],
-      ['bi-arrow-counterclockwise', '重置当前角色的排序', () => this.promptManager?.handleCharacterReset?.()],
+      ['bi-box-arrow-in-down', '导入条目', () => { if (!denyMutation(this)) this.promptManager?.handleImport?.(); }],
+      ['bi-box-arrow-up', '导出条目', () => { if (!denyMutation(this)) this.promptManager?.handleFullExport?.(); }],
+      ['bi-arrow-counterclockwise', '重置当前角色的排序', () => { if (!denyMutation(this)) this.promptManager?.handleCharacterReset?.(); }],
     ];
     for (const [icon, label, action] of menuItems) {
       const item = makeElement(this.document, 'button', 'th-modern-pm-menu-item');
@@ -1363,7 +1523,7 @@ export class PresetEditor {
     element.tabIndex = 0;
     element.setAttribute('role', 'option');
     element.dataset.groupId = group.id;
-    element.style.setProperty('--th-modern-pm-indent', `${row.depth * INDENT_REM}rem`);
+    element.style.setProperty('--th-modern-pm-indent-level', String(row.depth));
     element.classList.toggle('is-active', group.id === this.activeGroupId);
     element.classList.toggle('is-disabled', state.enabled === 0);
     element.classList.toggle('is-continued', row.continued);
@@ -1426,7 +1586,7 @@ export class PresetEditor {
     const element = makeElement(this.document, 'div', 'th-modern-pm-row');
     element.tabIndex = 0;
     element.dataset.id = identifier;
-    element.style.setProperty('--th-modern-pm-indent', `${row.depth * INDENT_REM}rem`);
+    element.style.setProperty('--th-modern-pm-indent-level', String(row.depth));
     element.setAttribute('role', 'option');
     element.setAttribute('aria-selected', String(this.selected.has(identifier)));
     element.classList.toggle('is-disabled', !row.enabled);
@@ -1459,6 +1619,12 @@ export class PresetEditor {
     }
     if (prompt?.injection_position === 1) {
       badges.append(makeElement(this.document, 'span', 'th-modern-pm-badge is-depth', `@${prompt.injection_depth ?? 4}`));
+    }
+    const triggers = normalizeTriggers(prompt?.injection_trigger);
+    if (triggers.length) {
+      const badge = makeElement(this.document, 'span', 'th-modern-pm-badge is-trigger', `⟳ ${triggers.length}`);
+      badge.title = `触发时机：${triggers.map(value => TRIGGER_LABELS[value] ?? value).join(' / ')}`;
+      badges.append(badge);
     }
     if (!prompt) badges.append(makeElement(this.document, 'span', 'th-modern-pm-badge is-warning', '缺失'));
     element.append(badges);
@@ -1777,6 +1943,7 @@ export class PresetEditor {
   private commit(refreshList = true, refreshNative = true): void {
     const pm = this.promptManager;
     if (!pm) return;
+    if (denyMutation(this)) return;
     this.isInternalCommitting = true;
     try {
       Promise.resolve(pm.saveServiceSettings()).catch(error => console.error('[现代化界面] 保存提示词设置失败', error));
@@ -1841,6 +2008,7 @@ export class PresetEditor {
   }
 
   private toggleEntry(identifier: string): void {
+    if (denyMutation(this)) return;
     const entry = this.getOrder().find(item => item.identifier === identifier);
     if (entry) {
       const nextEnabled = !entry.enabled;
@@ -1869,6 +2037,7 @@ export class PresetEditor {
   private setEnabled(identifiers: string[], enabled: boolean): void {
     const pm = this.promptManager;
     if (!pm) return;
+    if (denyMutation(this)) return;
     const order = this.getOrder();
     let changed = false;
     for (const identifier of identifiers) {
@@ -1943,6 +2112,7 @@ export class PresetEditor {
   private addPromptEntry(): void {
     const pm = this.promptManager;
     if (!pm) return;
+    if (denyMutation(this)) return;
     if (!this.flushEditorApply()) return;
     const identifier = this.createIdentifier();
     pm.addPrompt(
@@ -1955,6 +2125,7 @@ export class PresetEditor {
         injection_position: 0,
         injection_depth: 4,
         injection_order: 100,
+        injection_trigger: [],
         forbid_overrides: false,
       },
       identifier,
@@ -1966,6 +2137,7 @@ export class PresetEditor {
   }
 
   private attachEntry(identifier: string): void {
+    if (denyMutation(this)) return;
     if (this.getOrder().some(entry => entry.identifier === identifier)) return;
     this.insertNear([{ identifier, enabled: false }], this.getInsertAnchor());
     this.select(identifier);
@@ -1975,6 +2147,7 @@ export class PresetEditor {
   private copyEntries(identifiers: string[]): void {
     const pm = this.promptManager;
     if (!pm) return;
+    if (denyMutation(this)) return;
     if (!this.flushEditorApply()) return;
     const sources = this.getOrder().filter(entry => identifiers.includes(entry.identifier));
     let lastCopy: string | null = null;
@@ -2064,6 +2237,7 @@ export class PresetEditor {
   private async deleteEntries(identifiers: string[]): Promise<void> {
     const pm = this.promptManager;
     if (!pm || !identifiers.length) return;
+    if (denyMutation(this)) return;
     if (!this.flushEditorApply()) return;
     const prompts = identifiers.map(identifier => this.getPrompt(identifier));
     const removable = identifiers.filter((_, index) => {
@@ -2137,6 +2311,7 @@ export class PresetEditor {
   private async createGroupFromSelection(identifiers = [...this.selected]): Promise<void> {
     const pm = this.promptManager;
     if (!pm || !identifiers.length) return;
+    if (denyMutation(this)) return;
     if (!this.flushEditorApply()) return;
     const isCurrent = this.captureOperationContext();
     const name = await this.askGroupName();
@@ -2170,6 +2345,7 @@ export class PresetEditor {
   private updateGroup(groupId: string, update: (group: PromptGroupData) => void): void {
     const group = this.getGroup(groupId);
     if (!group) return;
+    if (denyMutation(this)) return;
     update(group);
     this.commit();
   }
@@ -2178,6 +2354,7 @@ export class PresetEditor {
     const pm = this.promptManager;
     const group = this.getGroup(groupId);
     if (!pm || !group) return;
+    if (denyMutation(this)) return;
     const isCurrent = this.captureOperationContext();
     if (!(await this.confirm(`解散分组「${group.name}」？组内条目会保留，只是不再归组。`)) || !isCurrent()) return;
     removeGroup(ensurePromptGroups(pm.serviceSettings), groupId);
@@ -2191,6 +2368,7 @@ export class PresetEditor {
 
   private readonly handleListPointerDown = (event: PointerEvent): void => {
     if (event.button !== 0) return;
+    if (this.dataDetached) return;
     const handle = (event.target as Element | null)?.closest<HTMLElement>('.th-modern-pm-handle');
     const row = handle?.closest<HTMLElement>('.th-modern-pm-row');
     if (!handle || !row || !this.list) return;
@@ -2274,6 +2452,7 @@ export class PresetEditor {
   private applyDrop(drop: DropTarget, moving: ReadonlySet<string>, movingGroupId: string | null): void {
     const pm = this.promptManager;
     if (!pm) return;
+    if (denyMutation(this)) return;
     const order = this.getOrder();
     const nextOrder = moveOrderEntries(order, moving, drop.anchorId, drop.placement);
     let groupChanged = false;
@@ -2509,6 +2688,10 @@ export class PresetEditor {
         this.suppressEditorEvents = false;
       }
       this.ensureEditFormValues(prompt);
+      if (editArea) {
+        // 只读模式下表单只展示、不可交互，避免用户以为改动已生效。
+        editArea.inert = this.dataDetached;
+      }
 
       // 绝对防御：确保禁止覆盖复选框及其容器不被任何样式拉伸变形
       const prefix = pm.configuration.prefix ?? 'completion_';
@@ -2563,8 +2746,105 @@ export class PresetEditor {
     if (forbidOverridesField) {
       forbidOverridesField.checked = !!prompt.forbid_overrides;
     }
+    // 宿主的 updatePromptWithPromptEditForm 会无条件从 selectedOptions 回写 injection_trigger，
+    // 这里把真实值同步进原生 <select multiple>，否则胶囊写入的结果会被下一次表单写回覆盖。
+    this.syncInjectionTriggerField(normalizeTriggers(prompt.injection_trigger));
     if (savePromptButton) {
       savePromptButton.dataset.pmPrompt = prompt.identifier;
+    }
+  }
+
+  private getInjectionTriggerField(): HTMLSelectElement | null {
+    const prefix = this.promptManager?.configuration.prefix ?? 'completion_';
+    return this.document.getElementById(`${prefix}prompt_manager_popup_entry_form_injection_trigger`) as HTMLSelectElement | null;
+  }
+
+  private getInjectionTriggerOptions(): Array<{ value: string; label: string }> {
+    const field = this.getInjectionTriggerField();
+    const values = field?.options.length
+      ? Array.from(field.options).map(option => option.value)
+      : DEFAULT_INJECTION_TRIGGERS;
+    return values
+      .filter(value => value.length > 0)
+      .map(value => ({ value, label: TRIGGER_LABELS[value] ?? value }));
+  }
+
+  private syncInjectionTriggerField(values: readonly string[]): void {
+    const field = this.getInjectionTriggerField();
+    if (!field) return;
+    const active = new Set(values);
+    for (const option of Array.from(field.options)) {
+      option.selected = active.has(option.value);
+    }
+    // select2 的显示层需要单独通知；只触发命名空间事件，避免触发宿主可能存在的 change 写回逻辑。
+    try {
+      const jq = (this.window as any).jQuery ?? (this.window as any).$;
+      if (typeof jq === 'function') jq(field).val([...values]).trigger('change.select2');
+    } catch {
+      /* 显示层同步失败不影响真实数据 */
+    }
+  }
+
+  private togglePromptTrigger(prompt: HostPrompt, value: string): void {
+    const pm = this.promptManager;
+    if (!pm || denyMutation(this) || !this.isEditable(prompt)) return;
+    if (!this.flushEditorApply()) return;
+
+    const order = this.getInjectionTriggerOptions().map(option => option.value);
+    const active = new Set(normalizeTriggers(prompt.injection_trigger));
+    if (active.has(value)) active.delete(value);
+    else active.add(value);
+    const next = order.filter(item => active.has(item));
+    prompt.injection_trigger = next;
+    this.syncInjectionTriggerField(next);
+    this.resetTokenCount(prompt.identifier);
+    this.commit();
+    this.renderPromptEditorHeader();
+  }
+
+  private buildTriggerCapsules(prompt: HostPrompt): HTMLElement | null {
+    const options = this.getInjectionTriggerOptions();
+    if (!options.length) return null;
+
+    const active = new Set(normalizeTriggers(prompt.injection_trigger));
+    const field = makeElement(this.document, 'div', 'th-modern-pm-triggers');
+    field.append(makeElement(this.document, 'span', 'th-modern-pm-triggers-label', '触发时机'));
+    const chips = makeElement(this.document, 'div', 'th-modern-pm-trigger-chips');
+    chips.setAttribute('role', 'group');
+    chips.setAttribute('aria-label', '触发时机（可多选）');
+    for (const option of options) {
+      const chip = makeElement(this.document, 'button', 'th-modern-pm-trigger-chip', option.label);
+      chip.type = 'button';
+      chip.dataset.value = option.value;
+      chip.title = `仅在「${option.label}」时注入；可多选，留空表示始终注入`;
+      chip.setAttribute('aria-pressed', String(active.has(option.value)));
+      chip.disabled = this.dataDetached;
+      chip.addEventListener('click', () => this.togglePromptTrigger(prompt, option.value));
+      chips.append(chip);
+    }
+    field.append(chips);
+    return field;
+  }
+
+  /** 预览态没有宿主的编辑表单，这里复用宿主的来源数据/来源块，让「这条谁加的」可查。 */
+  private getPromptSourceText(prompt: HostPrompt): string {
+    const pm = this.promptManager;
+    if (!pm) return '';
+    const prefix = pm.configuration?.prefix ?? 'completion_';
+    const fromData = readPromptSource((pm as unknown as Record<string, unknown>).promptSources, prompt.identifier);
+    if (fromData) return fromData;
+
+    try {
+      this.suppressEditorEvents = true;
+      pm.loadPromptIntoEditForm(prompt);
+      const node = this.document.getElementById(`${prefix}prompt_manager_popup_entry_source`);
+      const block = this.document.getElementById(`${prefix}prompt_manager_popup_entry_source_block`);
+      return (node?.textContent ?? block?.textContent ?? '').trim();
+    } catch (error) {
+      console.warn('[现代化预设] 读取条目来源失败：', error);
+      return '';
+    } finally {
+      this.suppressEditorEvents = false;
     }
   }
 
@@ -2593,9 +2873,11 @@ export class PresetEditor {
     const moveIds = this.multiSelect && this.selected.has(identifier) ? [...this.selected] : [identifier];
     const owner = findGroupOf(this.groups, identifier);
     const title = getPromptName(prompt, identifier);
+    const triggers = normalizeTriggers(prompt?.injection_trigger);
+    const sourceText = prompt && previewing ? this.getCachedPromptSource(prompt, identifier) : '';
     const signature = JSON.stringify(['prompt', identifier, title, !!prompt, !!prompt?.marker, editable, previewing,
       entry?.enabled, toggleAllowed, deletable, moveIds, order.map(item => item.identifier),
-      owner?.id, owner?.single_select, this.groups.map(group => [group.id, group.name])]);
+      owner?.id, owner?.single_select, this.groups.map(group => [group.id, group.name]), triggers, sourceText]);
     if (signature === this.editorHeaderSignature) return;
     this.editorHeaderSignature = signature;
     header.replaceChildren();
@@ -2647,16 +2929,19 @@ export class PresetEditor {
       });
       actions.append(toggle);
     }
+
+    // 次要动作收进 ⋯：窄屏下头部只留「编辑/查看 + 开关 + ⋯」，宽屏再展开成一行。
+    const secondary = makeElement(this.document, 'div', 'th-modern-pm-editor-secondary');
     if (entry) {
-      this.addMoveButtons(actions, moveIds);
+      this.addMoveButtons(secondary, moveIds);
       const group = makeIconButton(this.document, '', '将此条目放入新分组', 'bi-folder-plus');
       group.addEventListener('click', () => void this.createGroupFromSelection([identifier]));
-      actions.append(group);
+      secondary.append(group);
     }
     if (prompt && !prompt.marker) {
       const copy = makeIconButton(this.document, '', '复制此条目生成副本', 'bi-files');
       copy.addEventListener('click', () => this.copyEntries([identifier]));
-      actions.append(copy);
+      secondary.append(copy);
     }
     if (prompt && entry) {
       const remove = makeIconButton(
@@ -2666,8 +2951,19 @@ export class PresetEditor {
         deletable ? 'bi-trash3' : 'bi-box-arrow-right',
       );
       remove.addEventListener('click', () => void this.deleteEntries([identifier]));
-      actions.append(remove);
+      secondary.append(remove);
     }
+    if (secondary.childElementCount) {
+      const more = makeElement(this.document, 'details', 'th-modern-pm-editor-more');
+      const moreToggle = makeElement(this.document, 'summary', 'th-modern-pm-icon-button th-modern-pm-editor-more-toggle');
+      moreToggle.title = '更多条目操作';
+      moreToggle.setAttribute('aria-label', '更多条目操作');
+      moreToggle.append(makeElement(this.document, 'i', getIconClass('bi-three-dots')));
+      more.append(moreToggle, secondary);
+      more.open = !this.shell?.classList.contains(NARROW_CLASS);
+      actions.append(more);
+    }
+
     header.append(
       this.createBackButton(),
       makeElement(this.document, 'div', 'th-modern-pm-editor-title', title),
@@ -2688,7 +2984,7 @@ export class PresetEditor {
     groupSelect.value = owner?.id ?? '';
     groupSelect.addEventListener('change', () => {
       const pm = this.promptManager;
-      if (!pm || !this.flushEditorApply()) return;
+      if (!pm || denyMutation(this) || !this.flushEditorApply()) return;
       assignToGroup(ensurePromptGroups(pm.serviceSettings), [identifier], groupSelect.value || null);
       const order = this.getOrder();
       if (order.find(entry => entry.identifier === identifier)?.enabled) {
@@ -2706,6 +3002,26 @@ export class PresetEditor {
       if (owner.single_select) path.append(makeElement(this.document, 'span', 'th-modern-pm-badge is-mode', '单选'));
       extra.append(path);
     }
+    if (prompt && editable && !previewing) {
+      const capsules = this.buildTriggerCapsules(prompt);
+      if (capsules) extra.append(capsules);
+    }
+    if (sourceText) {
+      const source = makeElement(this.document, 'div', 'th-modern-pm-editor-path is-source');
+      source.title = '这个条目由哪个扩展或来源注入';
+      source.append(makeElement(this.document, 'i', getIconClass('bi-box-arrow-in-down')));
+      source.append(makeElement(this.document, 'span', '', `来源：${sourceText}`));
+      extra.append(source);
+    }
+  }
+
+  private getCachedPromptSource(prompt: HostPrompt, identifier: string): string {
+    const key = `${identifier}\u0000${prompt.name ?? ''}\u0000${prompt.content?.length ?? 0}`;
+    if (key === this.sourceCacheKey) return this.sourceCacheText;
+    const text = this.getPromptSourceText(prompt);
+    this.sourceCacheKey = key;
+    this.sourceCacheText = text;
+    return text;
   }
 
   private createBackButton(): HTMLButtonElement {
@@ -2793,7 +3109,7 @@ export class PresetEditor {
     parentSelect.value = group.parentId ?? '';
     parentSelect.addEventListener('change', () => {
       const pm = this.promptManager;
-      if (!pm || !this.flushEditorApply()) return;
+      if (!pm || denyMutation(this) || !this.flushEditorApply()) return;
       if (reparentGroup(ensurePromptGroups(pm.serviceSettings), groupId, parentSelect.value || null)) {
         this.cleanupGroupData();
         this.commit();
@@ -2866,6 +3182,11 @@ export class PresetEditor {
     const identifier = this.editingId;
     const prompt = identifier ? this.getPrompt(identifier) : null;
     if (!pm || !identifier || !prompt) return false;
+    if (this.dataDetached) {
+      // 只读模式：表单内容不写回，避免污染幽灵实例。
+      this.editorApplyPending = false;
+      return true;
+    }
 
     const previousDisplay = JSON.stringify([prompt.name, prompt.role, prompt.marker, prompt.system_prompt, prompt.injection_position, prompt.injection_depth]);
     try {

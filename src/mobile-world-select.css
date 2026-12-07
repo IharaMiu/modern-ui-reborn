@@ -37,8 +37,10 @@ body.th-modern-enabled .th-modern-mobile-world-trigger {
   max-height: 42px !important;
   margin: 0;
   padding: 0.36rem 0.62rem !important;
+  border: 1px solid var(--SmartThemeBorderColor);
   border: 1px solid color-mix(in srgb, var(--th-modern-select-accent) 32%, var(--th-modern-select-border));
   border-radius: 9px;
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 76%, var(--th-modern-select-accent) 6%);
   color: var(--SmartThemeBodyColor);
   text-align: left;
@@ -46,7 +48,9 @@ body.th-modern-enabled .th-modern-mobile-world-trigger {
 }
 
 body.th-modern-enabled .th-modern-mobile-world-trigger:hover {
+  border-color: var(--SmartThemeBorderColor);
   border-color: color-mix(in srgb, var(--th-modern-select-accent) 58%, var(--th-modern-select-border));
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 70%, var(--th-modern-select-accent) 11%);
 }
 
@@ -107,6 +111,7 @@ body.th-modern-enabled .th-modern-mobile-world-trigger-count {
   height: 1.55rem;
   padding-inline: 0.38rem;
   border-radius: 999px;
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--th-modern-select-accent) 18%, transparent);
   color: var(--SmartThemeEmColor);
   font-size: calc(var(--mainFontSize) * 0.768);
@@ -193,6 +198,7 @@ body.th-modern-enabled select.th-modern-mobile-world-source-native {
   padding: 0.45rem 0.6rem !important;
   border: 1px solid var(--th-modern-wi-border, var(--SmartThemeBorderColor)) !important;
   border-radius: 8px;
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 82%, transparent);
   color: var(--SmartThemeBodyColor);
 }
@@ -233,7 +239,7 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled #world_info.th-modern-mob
 body.th-modern-enabled .th-modern-mobile-world-picker {
   position: fixed;
   inset: 0;
-  z-index: 10120;
+  z-index: var(--th-modern-z-toast, 10120);
   display: flex;
   box-sizing: border-box;
   width: 100vw;
@@ -247,6 +253,7 @@ body.th-modern-enabled .th-modern-mobile-world-picker {
   margin: 0;
   padding: 1rem;
   border: 0;
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, black 54%, transparent);
   overscroll-behavior: contain;
 }
@@ -264,10 +271,13 @@ body.th-modern-enabled .th-modern-mobile-world-picker-sheet {
   flex-direction: column;
   min-height: 22rem;
   overflow: hidden;
+  border: 1px solid var(--SmartThemeBorderColor);
   border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 78%, var(--SmartThemeQuoteColor) 22%);
   border-radius: 16px;
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 95%, black 5%);
   color: var(--SmartThemeBodyColor);
+  box-shadow: none;
   box-shadow: 0 20px 64px color-mix(in srgb, var(--SmartThemeShadowColor) 56%, transparent);
   animation: th-modern-world-picker-modal-enter 160ms ease-out both;
 }
@@ -280,6 +290,7 @@ body.th-modern-enabled .th-modern-mobile-world-picker-handle {
   height: 4px;
   margin: 0.48rem 0 0.15rem;
   border-radius: 999px;
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBodyColor) 28%, transparent);
 }
 
@@ -291,6 +302,7 @@ body.th-modern-enabled .th-modern-mobile-world-picker-header {
   gap: 0.6rem;
   min-width: 0;
   padding: 0.62rem 0.72rem;
+  border-bottom: 1px solid var(--SmartThemeBorderColor);
   border-bottom: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 62%, transparent);
 }
 
@@ -367,7 +379,9 @@ body.th-modern-enabled .th-modern-mobile-world-picker-tab {
   padding: 0.3rem 0.7rem;
   border: 1px solid transparent;
   border-radius: 999px;
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeChatTintColor) 52%, transparent);
+  color: var(--SmartThemeBodyColor);
   color: color-mix(in srgb, var(--SmartThemeBodyColor) 72%, transparent);
   font-size: calc(var(--mainFontSize) * 0.832);
   white-space: nowrap;
@@ -377,12 +391,15 @@ body.th-modern-enabled .th-modern-mobile-world-picker-tab > span {
   min-width: 1.25rem;
   padding: 0.08rem 0.3rem;
   border-radius: 999px;
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeBodyColor) 9%, transparent);
   font-size: calc(var(--mainFontSize) * 0.725);
 }
 
 body.th-modern-enabled .th-modern-mobile-world-picker-tab.is-active {
+  border-color: var(--SmartThemeBorderColor);
   border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 62%, var(--SmartThemeBorderColor));
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeQuoteColor) 25%, var(--SmartThemeBlurTintColor) 58%);
   color: var(--SmartThemeEmColor);
   font-weight: 700;
@@ -397,17 +414,22 @@ body.th-modern-enabled .th-modern-mobile-world-picker-search {
   min-height: 42px;
   margin: 0.38rem 0.72rem 0.28rem;
   padding: 0 0.62rem;
+  border: 1px solid var(--SmartThemeBorderColor);
   border: 1px solid color-mix(in srgb, var(--SmartThemeQuoteColor) 42%, var(--SmartThemeBorderColor));
   border-radius: 10px;
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeChatTintColor) 58%, transparent);
 }
 
 body.th-modern-enabled .th-modern-mobile-world-picker-search:focus-within {
+  border-color: var(--SmartThemeBorderColor);
   border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 78%, var(--SmartThemeBorderColor));
+  box-shadow: none;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--SmartThemeQuoteColor) 14%, transparent);
 }
 
 body.th-modern-enabled .th-modern-mobile-world-picker-search > i {
+  color: var(--SmartThemeBodyColor);
   color: color-mix(in srgb, var(--SmartThemeBodyColor) 58%, transparent);
 }
 
@@ -434,6 +456,7 @@ body.th-modern-enabled .th-modern-mobile-world-picker-search-clear {
   padding: 0;
   border: 0;
   background: transparent;
+  color: var(--SmartThemeBodyColor);
   color: color-mix(in srgb, var(--SmartThemeBodyColor) 58%, transparent);
 }
 
@@ -445,6 +468,7 @@ body.th-modern-enabled .th-modern-mobile-world-picker-status {
   flex: 0 0 auto;
   min-height: 1.3rem;
   padding: 0 0.82rem 0.28rem;
+  color: var(--SmartThemeBodyColor);
   color: color-mix(in srgb, var(--SmartThemeBodyColor) 62%, transparent);
   font-size: calc(var(--mainFontSize) * 0.747);
 }
@@ -455,7 +479,9 @@ body.th-modern-enabled .th-modern-mobile-world-picker-viewport {
   min-height: 8rem;
   overflow-x: hidden;
   overflow-y: auto;
+  border-top: 1px solid var(--SmartThemeBorderColor);
   border-top: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 48%, transparent);
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeChatTintColor) 30%, transparent);
   overscroll-behavior: contain;
   overflow-anchor: none;
@@ -481,6 +507,7 @@ body.th-modern-enabled .th-modern-mobile-world-picker-row {
   box-sizing: border-box;
   width: 100%;
   height: var(--th-modern-world-row-height, 52px);
+  border-bottom: 1px solid var(--SmartThemeBorderColor);
   border-bottom: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 34%, transparent);
   background: transparent;
   content-visibility: auto;
@@ -496,6 +523,7 @@ body.th-modern-enabled .th-modern-mobile-world-picker-row [hidden] {
 }
 
 body.th-modern-enabled .th-modern-mobile-world-picker-row[aria-selected='true'] {
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeQuoteColor) 17%, transparent);
   color: var(--SmartThemeEmColor);
 }
@@ -521,11 +549,13 @@ body.th-modern-enabled .th-modern-mobile-world-picker-row-select {
 
 body.th-modern-enabled .th-modern-mobile-world-picker-row-select:hover,
 body.th-modern-enabled .th-modern-mobile-world-picker-favorite:hover {
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeQuoteColor) 13%, transparent);
 }
 
 body.th-modern-enabled .th-modern-mobile-world-picker-row-select:active,
 body.th-modern-enabled .th-modern-mobile-world-picker-favorite:active {
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeQuoteColor) 24%, transparent);
 }
 
@@ -541,6 +571,7 @@ body.th-modern-enabled .th-modern-mobile-world-picker-radio {
   box-sizing: border-box;
   width: 22px;
   height: 22px;
+  border: 1px solid var(--SmartThemeBorderColor);
   border: 1px solid color-mix(in srgb, var(--SmartThemeBodyColor) 38%, transparent);
   color: transparent;
 }
@@ -557,6 +588,7 @@ body.th-modern-enabled
   .th-modern-mobile-world-picker-row[aria-selected='true']
   :is(.th-modern-mobile-world-picker-checkbox, .th-modern-mobile-world-picker-radio) {
   border-color: var(--SmartThemeQuoteColor);
+  background: var(--SmartThemeBlurTintColor);
   background: color-mix(in srgb, var(--SmartThemeQuoteColor) 78%, transparent);
   color: white;
 }
@@ -591,9 +623,11 @@ body.th-modern-enabled .th-modern-mobile-world-picker-favorite {
   margin: 0;
   padding: 0;
   border: 0;
+  border-left: 1px solid var(--SmartThemeBorderColor);
   border-left: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 28%, transparent);
   border-radius: 0;
   background: transparent;
+  color: var(--SmartThemeBodyColor);
   color: color-mix(in srgb, var(--SmartThemeBodyColor) 48%, transparent);
   font-size: calc(var(--mainFontSize) * 0.96);
   touch-action: manipulation;
@@ -611,6 +645,7 @@ body.th-modern-enabled .th-modern-mobile-world-picker-empty {
   justify-content: center;
   flex-direction: column;
   gap: 0.6rem;
+  color: var(--SmartThemeBodyColor);
   color: color-mix(in srgb, var(--SmartThemeBodyColor) 58%, transparent);
   pointer-events: none;
 }
@@ -635,6 +670,7 @@ body.th-modern-enabled .th-modern-mobile-world-picker[data-layout='wide'] .th-mo
   min-height: 220px;
   max-height: calc(100dvh - 24px);
   border-radius: 13px;
+  box-shadow: none;
   box-shadow: 0 18px 58px color-mix(in srgb, var(--SmartThemeShadowColor) 62%, transparent);
   animation-name: th-modern-world-picker-popover-enter;
   transform-origin: top left;
@@ -655,6 +691,7 @@ body.th-modern-enabled .th-modern-mobile-world-picker[data-layout='phone'] .th-m
   height: min(84dvh, 720px);
   max-height: calc(100dvh - max(20px, env(safe-area-inset-top)));
   border-radius: 18px 18px 12px 12px;
+  box-shadow: none;
   box-shadow: 0 -18px 52px color-mix(in srgb, var(--SmartThemeShadowColor) 48%, transparent);
   animation-name: th-modern-world-picker-sheet-enter;
 }
@@ -721,4 +758,15 @@ body.th-modern-enabled .th-modern-mobile-world-picker-row.is-placeholder[aria-se
 
 body.th-modern-enabled .th-modern-mobile-world-picker[data-layout='wide'] .th-modern-mobile-world-picker-viewport {
   min-height: 52px;
+}
+
+/* ---------- 旧 WebView2 回退：color-mix() 不可用 ---------- */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  body.th-modern-enabled .th-modern-mobile-world-control {
+    --th-modern-select-muted: var(--SmartThemeBodyColor);
+  }
+
+  body.th-modern-enabled .th-modern-mobile-world-picker {
+    background-color: var(--SmartThemeBlurTintColor);
+  }
 }
