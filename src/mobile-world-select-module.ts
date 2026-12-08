@@ -163,6 +163,7 @@ class MobileWorldSelectManager {
   private picker?: MobileWorldPicker;
   private pendingRename?: { oldName: string; timeout: number };
   private controllerRefreshFrame = 0;
+  private missingControlNotified = false;
   private variableWriteErrorNotified = false;
 
   constructor(options: MountWorldSelectOptions) {
@@ -173,7 +174,11 @@ class MobileWorldSelectManager {
     this.panelObserver = new this.window.MutationObserver(() => {
       if (!this.document.querySelector('#WorldInfo.openDrawer')) {
         this.closePicker();
+        return;
       }
+      // 抽屉打开过程中宿主会重建/搬移节点，现代触发按钮可能在这期间被挤掉，
+      // 而源 select 仍被现代模式 CSS 藏着——结果就是一个空框。打开时补一次校验。
+      this.scheduleControllerRefresh();
     });
     const selector = `#WorldInfo, .${CONTROL_CLASS}, .select2-container, ${CONTROLLER_CONFIGS.map(config => config.selector).join(', ')}`;
     this.documentObserver = new this.window.MutationObserver(mutations => {
@@ -331,6 +336,20 @@ class MobileWorldSelectManager {
         this.controllers.push(controller);
       }
     }
+
+    // 兜底：源还带着「现代模式」标记却没有对应控制器，说明触发按钮在宿主重建节点时丢了。
+    // 直接解除标记让原生下拉回来，避免停在「select 被藏起来、按钮又不在」的空框状态。
+    for (const source of this.document.querySelectorAll<HTMLElement>(`.${SOURCE_CLASS}`)) {
+      if (source.closest('.template_element') || this.controllers.some(controller => controller.source === source)) {
+        continue;
+      }
+      source.classList.remove(SOURCE_CLASS);
+      if (!this.missingControlNotified) {
+        this.missingControlNotified = true;
+        console.warn('[现代化界面] 世界书选择器控件缺失，已回退为原生下拉。', source.id || source.className);
+      }
+    }
+
     worldInfo?.classList.toggle(CUSTOM_MODE_CLASS, true);
   }
 

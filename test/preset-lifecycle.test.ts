@@ -121,9 +121,9 @@ test('API detection requires an explicit Chat Completion signal', () => {
   assert.equal(isChatCompletion(), false);
 });
 
-test('failed preset writeback stores a recovery draft and offers a manual copy', () => {
+test('failed preset writeback stores a recovery draft without blocking the switch', () => {
   const handlers = new Map<string, () => void>();
-  const prompts: Array<[string, string]> = [];
+  const errors: string[] = [];
   const stored = new Map<string, string>();
   const editor = {
     hostEventSource: { on: (event: string, handler: () => void) => handlers.set(event, handler) },
@@ -132,7 +132,7 @@ test('failed preset writeback stores a recovery draft and offers a manual copy',
     document: { getElementById: () => ({ value: 'Unsaved prompt' }) },
     window: {
       localStorage: { setItem: (key: string, value: string) => stored.set(key, value) },
-      prompt: (message: string, draft: string) => prompts.push([message, draft]),
+      toastr: { error: (message: string) => errors.push(message) },
       setTimeout: () => 1,
     },
     selected: new Set(),
@@ -140,8 +140,9 @@ test('failed preset writeback stores a recovery draft and offers a manual copy',
   };
   prototype.bindHostEventListeners.call(editor);
   handlers.get('oai_preset_changed_before')!();
-  assert.deepEqual(prompts, [['切换前内容写回失败，请复制下方内容；它也会保存在本机浏览器中。', 'Unsaved prompt']]);
   assert.equal(stored.get('th-modern-preset-recovery'), 'Unsaved prompt');
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /草稿已保存在本机浏览器/);
 });
 
 test('host preset saves refresh the stored slot without applying the preset again', async () => {

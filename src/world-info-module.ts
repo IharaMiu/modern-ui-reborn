@@ -2466,12 +2466,30 @@ export function mountWorldInfoEditor(store: Store): { destroy: () => void } {
 
     const observer = new hostWindow.MutationObserver(scheduleSync);
     // 启动时面板可能尚未创建，宿主也可能替换整个面板或延迟填充编辑区。
+    // 观察整个 body 的 childList 会在流式输出时被逐帧触发，这里先用 id 集合做 O(1) 命中，
+    // 再排除聊天区/提示条（世界书面板不会出现在里面），最后才退到 querySelector。
+    const WORLD_INFO_IDS = new Set(['WorldInfo', 'world_popup', 'world_popup_entries_list', 'world_editor_select']);
+    const WORLD_INFO_SELECTOR = '#WorldInfo, #world_popup, #world_popup_entries_list, #world_editor_select';
+    const nodeTouchesWorldInfo = (node: Node): boolean => {
+        if (!(node instanceof HTMLElement)) return false;
+        if (WORLD_INFO_IDS.has(node.id)) return true;
+        if (node.closest('#chat, #toast-container')) return false;
+        return node.firstElementChild ? node.querySelector(WORLD_INFO_SELECTOR) !== null : false;
+    };
     const documentObserver = new hostWindow.MutationObserver(mutations => {
-        const selector = '#WorldInfo, #world_popup, #world_popup_entries_list, #world_editor_select';
-        if (mutations.some(mutation => [...mutation.addedNodes, ...mutation.removedNodes].some(node =>
-            node instanceof HTMLElement && (node.matches(selector) || node.querySelector(selector)),
-        ))) {
-            scheduleSync();
+        for (const mutation of mutations) {
+            for (const node of mutation.addedNodes) {
+                if (nodeTouchesWorldInfo(node)) {
+                    scheduleSync();
+                    return;
+                }
+            }
+            for (const node of mutation.removedNodes) {
+                if (nodeTouchesWorldInfo(node)) {
+                    scheduleSync();
+                    return;
+                }
+            }
         }
     });
     documentObserver.observe(hostDocument.body, { childList: true, subtree: true });

@@ -16,6 +16,9 @@ declare namespace SillyTavern {
   type v1CharData = any;
 }
 
+/** 由 vite define 注入，值来自 package.json 的 version。 */
+declare const __PLUGIN_VERSION__: string;
+
 declare const toastr: any;
 declare const _: any;
 declare const $: any;

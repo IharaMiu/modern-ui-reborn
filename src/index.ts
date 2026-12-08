@@ -1,5 +1,4 @@
-﻿import { klona } from 'klona';
-import { createPinia, getActivePinia, setActivePinia } from 'pinia';
+﻿import { createPinia, getActivePinia, setActivePinia } from 'pinia';
 import { watch } from 'vue';
 import { mountCharacterManagement } from './character-management-module';
 import { mountPresetEditor } from './preset-module';
@@ -96,7 +95,7 @@ const LEFT_NAV_RECENT_MIN_HEIGHT_FALLBACK = 44;
 const LEFT_NAV_BOTTOM_GAP = 12;
 
 export const PLUGIN_ID = 'modern-ui';
-export const PLUGIN_VERSION = '1.0.0';
+export const PLUGIN_VERSION = __PLUGIN_VERSION__;
 
 let is_drawer_fullscreen_mode = false;
 
@@ -1766,11 +1765,22 @@ function mountFloatingMenuPositioner(): { destroy: () => void } {
     });
   };
 
-  const schedule = () => {
+  const hasTrackedFloating = () => {
+    for (const element of style_records.keys()) {
+      if (element.isConnected) return true;
+    }
+    return false;
+  };
+
+  const schedule = (force = false) => {
     if (host_document.body.classList.contains(BODY_CLASS_RESIZING)) {
       return;
     }
     if (frame !== 0) {
+      return;
+    }
+    // 没有正在显示的浮层时不必为每次点击/聚焦跑一遍全文档查询。
+    if (!force && !hasTrackedFloating()) {
       return;
     }
     frame = host_window.requestAnimationFrame(clampAll);
@@ -1779,8 +1789,13 @@ function mountFloatingMenuPositioner(): { destroy: () => void } {
   const containsFloatingElement = (node: Node) =>
     node instanceof host_window.Element && (node.matches(selector) || Boolean(node.querySelector(selector)));
   const observer = new host_window.MutationObserver(mutations => {
-    if (mutations.some(mutation => [...mutation.addedNodes].some(containsFloatingElement))) {
-      schedule();
+    for (const mutation of mutations) {
+      for (const node of mutation.addedNodes) {
+        if (containsFloatingElement(node)) {
+          schedule(true);
+          return;
+        }
+      }
     }
   });
   observer.observe(host_document.body, { childList: true });
@@ -1789,13 +1804,15 @@ function mountFloatingMenuPositioner(): { destroy: () => void } {
       event.target instanceof host_window.Element &&
       event.target.matches('.ui-autocomplete-input, .select2-search__field')
     ) {
-      schedule();
+      schedule(true);
     }
   };
-  host_document.addEventListener('click', schedule, true);
-  host_document.addEventListener('focusin', schedule, true);
+  const handleGlobalPointer = () => schedule();
+  const handleGlobalResize = () => schedule();
+  host_document.addEventListener('click', handleGlobalPointer, true);
+  host_document.addEventListener('focusin', handleGlobalPointer, true);
   host_document.addEventListener('input', handlePopupInput, true);
-  host_window.addEventListener('resize', schedule);
+  host_window.addEventListener('resize', handleGlobalResize);
 
   return {
     destroy: () => {
@@ -1803,10 +1820,10 @@ function mountFloatingMenuPositioner(): { destroy: () => void } {
         host_window.cancelAnimationFrame(frame);
       }
       observer.disconnect();
-      host_document.removeEventListener('click', schedule, true);
-      host_document.removeEventListener('focusin', schedule, true);
+      host_document.removeEventListener('click', handleGlobalPointer, true);
+      host_document.removeEventListener('focusin', handleGlobalPointer, true);
       host_document.removeEventListener('input', handlePopupInput, true);
-      host_window.removeEventListener('resize', schedule);
+      host_window.removeEventListener('resize', handleGlobalResize);
       style_records.forEach((record, element) => {
         (Object.keys(record.applied) as Array<keyof FloatingInlineStyles>).forEach(property => {
           if (element.style[property] === record.applied[property]) {
@@ -2952,9 +2969,9 @@ function mountActiveRuntime(store: ReturnType<typeof useModernLayoutStore>): { d
     cleanups.push(mountCharacterManagement(store).destroy);
 
     const stop_state_watch = watch(
-      () => [klona(store.settings), store.should_use_two_column] as const,
-      ([settings, should_use_two_column]) => {
-        applyBodyState(settings, true, should_use_two_column);
+      () => store.settings,
+      settings => {
+        applyBodyState(settings, true, store.should_use_two_column);
       },
       { immediate: true, deep: true, flush: 'sync' },
     );

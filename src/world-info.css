@@ -663,6 +663,11 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer
   display: flex;
   align-items: center;
   gap: 0.35rem;
+  /* 抽屉本身可能很窄（和视口宽度无关），所以按容器宽度而不是媒体查询来裁剪次要信息；
+     同时允许换行，避免分页控件被 overflow 静默裁掉后看不见也滚不到。 */
+  container-type: inline-size;
+  flex-wrap: wrap;
+  row-gap: 0.3rem;
   min-width: 0;
   padding: 0.26rem 0.38rem;
   border-top: 1px solid var(--th-modern-wi-border);
@@ -691,9 +696,18 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem;
+  row-gap: 0.3rem;
   min-height: var(--th-modern-wi-control-size);
+}
+
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-size-changer,
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination select {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 5.5rem;
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-pages ul {
@@ -2138,7 +2152,7 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-active-edit
 
   body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs {
     display: flex;
-    flex: 1 0 max-content;
+    flex: 1 1 auto;
     align-items: center;
     gap: 0.25rem;
     min-height: 1.75rem;
@@ -2515,5 +2529,37 @@ body.th-modern-enabled .th-modern-wi-no-world :is(.th-modern-wi-toolbar, #world_
   body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-native-editor,
   body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-more-popover {
     background-color: var(--SmartThemeBlurTintColor);
+  }
+}
+
+/* ---------- 分页条：窄抽屉拆成「翻页 + 每页条数」/「跳页」两行 ---------- */
+@container (max-width: 40rem) {
+  /* 第一行：翻页按钮靠左、每页条数靠右 */
+  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination {
+    flex: 1 1 100%;
+  }
+
+  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs {
+    display: flex;
+    width: 100%;
+  }
+
+  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-size-changer,
+  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination select {
+    margin-inline-start: auto;
+  }
+
+  /* 「1-25 .. 33」条目区间与右侧总页数重复，窄抽屉让位给翻页按钮；
+     :not(:has(select)) 兜底：万一宿主把每页条数下拉放在 nav 里，就整块保留。 */
+  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer .paginationjs-nav:not(:has(select)) {
+    display: none;
+  }
+
+  /* 第二行：跳页独占一行靠右，上方一条细分隔线把两组分开 */
+  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer .th-modern-wi-page-jump {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+    padding-top: 0.4rem;
+    border-top: 1px solid var(--th-modern-wi-border);
   }
 }

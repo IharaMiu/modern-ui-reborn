@@ -99,6 +99,7 @@ const NARROW_CLASS = 'th-modern-pm-narrow';
 const DETAIL_OPEN_CLASS = 'th-modern-pm-detail-open';
 const TAB_STORAGE_KEY = 'th-modern-preset-tab';
 const COLLAPSED_STORAGE_PREFIX = 'th-modern-preset-collapsed:';
+const PRESET_RECOVERY_KEY = 'th-modern-preset-recovery';
 const QUICK_EDIT_PROMPTS = ['main', 'nsfw', 'jailbreak'];
 const EDITOR_APPLY_DELAY = 400;
 const DIRTY_CHECK_DELAY = 800;
@@ -287,6 +288,23 @@ function getErrorMessage(error: unknown): string {
 }
 
 /**
+ * FNV-1a 指纹：脏检查只需要「和上次比一样不一样」，
+ * 把整份预设拼成 JSON 字符串再比较会在长预设上反复分配几 MB 临时对象。
+ */
+function hashSnapshot(parts: string[]): string {
+  let hash = 0x811c9dc5;
+  for (const part of parts) {
+    for (let index = 0; index < part.length; index += 1) {
+      hash ^= part.charCodeAt(index);
+      hash = Math.imul(hash, 0x01000193);
+    }
+    // 字段分隔，避免 "ab"+"c" 与 "a"+"bc" 撞成同一个指纹。
+    hash = Math.imul(hash ^ 0x1f, 0x01000193);
+  }
+  return (hash >>> 0).toString(36);
+}
+
+/**
  * 页面实际加载的模块 URL（可能带 ?v= 版本参数或被 asset 协议改写）。
  * 用它 import 才能命中 ESM 同 URL 单例，拿回宿主那个活对象。
  */
@@ -328,23 +346,25 @@ function verifyPromptManagerIdentity(
     const rows = container ? container.querySelectorAll('li').length : 0;
     if (rows > 0) {
       let prompts = 0;
-      let order = -1;
       try {
         prompts = pm.serviceSettings?.prompts?.length ?? 0;
       } catch {
         return '导入的提示词模块读取条目数据时抛错，判定为不同源实例';
       }
-      // 读取排序抛错（个别分支对空角色不友好）不算证据，避免把正常的模块误降级成只读。
-      try {
-        order = pm.getPromptOrderForCharacter(pm.activeCharacter)?.length ?? 0;
-      } catch {
-        order = -1;
-      }
       if (prompts === 0) {
         return `页面已渲染 ${rows} 行条目，但导入的模块条目数据为空`;
       }
-      if (order === 0) {
-        return `页面已渲染 ${rows} 行条目，但导入的模块排序数据为空`;
+      // 排序读空很常见（未选角色 / 空角色），只有确实存在活动角色时才算证据，
+      // 否则会把正常模块误降级成只读。
+      if (pm.activeCharacter) {
+        try {
+          const order = pm.getPromptOrderForCharacter(pm.activeCharacter);
+          if (Array.isArray(order) && order.length === 0) {
+            return `页面已渲染 ${rows} 行条目，但导入的模块排序数据为空`;
+          }
+        } catch {
+          /* 个别分支对空角色不友好，读取失败不作判定 */
+        }
       }
     }
   } catch {
@@ -548,11 +568,16 @@ export class PresetEditor {
 
     const onPresetBefore = () => {
       if (!this.flushEditorApply()) {
+        // 写回失败时只把草稿留到本机，不再弹 prompt 打断切换流程。
         const prefix = this.promptManager?.configuration?.prefix ?? 'completion_';
         const field = this.document.getElementById(`${prefix}prompt_manager_popup_entry_form_prompt`) as HTMLTextAreaElement | null;
         if (field) {
-          try { this.window.localStorage.setItem('th-modern-preset-recovery', field.value); } catch { /* show the draft below */ }
-          try { this.window.prompt('切换前内容写回失败，请复制下方内容；它也会保存在本机浏览器中。', field.value); } catch { /* Local storage remains available when prompts are blocked. */ }
+          try {
+            this.window.localStorage.setItem(PRESET_RECOVERY_KEY, field.value);
+          } catch {
+            /* 隐私模式下只保留本次会话 */
+          }
+          (this.window as any).toastr?.error?.('切换前内容写回失败，草稿已保存在本机浏览器（键名 th-modern-preset-recovery）。');
         }
         this.editorApplyPending = false;
       }
@@ -1057,32 +1082,48 @@ export class PresetEditor {
     const pm = this.promptManager;
     if (!pm) return '';
     try {
-      const order = this.getOrder();
-      const normalizedOrder = order.map(o => ({ identifier: o.identifier, enabled: !!o.enabled }));
-      const prompts = (pm.serviceSettings.prompts || [])
-        .map(p => ({
-          identifier: p.identifier,
-          name: p.name || '',
-          role: p.role || 'system',
-          content: p.content || '',
-          system_prompt: !!p.system_prompt,
-          marker: !!p.marker,
-          injection_position: p.injection_position ?? 0,
-          injection_depth: p.injection_depth ?? 0,
-        }))
-        .sort((a, b) => a.identifier.localeCompare(b.identifier));
-      const groups = (getPromptGroups(pm.serviceSettings) || [])
-        .map(g => ({
-          id: g.id,
-          name: g.name,
-          identifiers: [...(g.identifiers || [])].sort(),
-          parentId: g.parentId || null,
-          single_select: !!g.single_select,
-        }))
-        .sort((a, b) => a.id.localeCompare(b.id));
+      // 逐字段喂给指纹函数，避免先把整份预设拼成一个几 MB 的 JSON 字符串。
+      const parts: string[] = [];
+      for (const entry of this.getOrder()) {
+        parts.push(entry.identifier, entry.enabled ? '1' : '0');
+      }
+      const sortedPrompts = [...(pm.serviceSettings.prompts || [])].sort((a, b) =>
+        String(a.identifier).localeCompare(String(b.identifier)),
+      );
+      for (const prompt of sortedPrompts) {
+        parts.push(
+          prompt.identifier,
+          prompt.name || '',
+          prompt.role || 'system',
+          prompt.content || '',
+          prompt.system_prompt ? '1' : '0',
+          prompt.marker ? '1' : '0',
+          String(prompt.injection_position ?? 0),
+          String(prompt.injection_depth ?? 0),
+        );
+      }
+      const sortedGroups = [...(getPromptGroups(pm.serviceSettings) || [])].sort((a, b) =>
+        String(a.id).localeCompare(String(b.id)),
+      );
+      for (const group of sortedGroups) {
+        parts.push(
+          group.id,
+          group.name,
+          [...(group.identifiers || [])].sort().join('\u0001'),
+          group.parentId || '',
+          group.single_select ? '1' : '0',
+        );
+      }
 
-      const preset = this.host?.getPreset?.() ?? pm.serviceSettings;
-      return JSON.stringify({ order: normalizedOrder, prompts, groups, preset });
+      // 预设本体只取「非条目」字段：条目与排序上面已经逐项算过了，
+      // 把整份 serviceSettings（含全部正文）再序列化一遍纯属重复。
+      const preset = (this.host?.getPreset?.() ?? pm.serviceSettings) as Record<string, unknown> | undefined;
+      if (preset && typeof preset === 'object') {
+        const { prompts: _prompts, prompt_order: _prompt_order, ...rest } = preset;
+        parts.push(JSON.stringify(rest));
+      }
+
+      return hashSnapshot(parts);
     } catch {
       return '';
     }
@@ -1123,8 +1164,10 @@ export class PresetEditor {
         this.stopDirtyPolling();
         return;
       }
+      // 只有宿主数据真的变了才重建列表；否则每次心跳都跑一遍完整 sync 纯属空转。
+      const hostChanged = !this.localDirty && !this.applyTimer && this.checkDirtyState() === true;
       this.runDirtyCheck();
-      this.scheduleSync();
+      if (hostChanged) this.scheduleSync();
     }, DIRTY_POLL_INTERVAL);
     this.scheduleDirtyCheck();
   }

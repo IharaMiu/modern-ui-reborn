@@ -8,7 +8,10 @@ export const EXTENSION_SETTINGS_KEY = 'modern_ui';
 
 const LEGACY_DEFAULT_LEFT_SIDEBAR_WIDTH = 340;
 export const DEFAULT_LEFT_SIDEBAR_WIDTH = 360;
+export const LEFT_SIDEBAR_WIDTH_MIN = 320;
+export const LEFT_SIDEBAR_WIDTH_MAX = 460;
 export const DEFAULT_OVERLAY_PANEL_WIDTH = 960;
+export const OVERLAY_PANEL_WIDTH_MIN = 720;
 export const DEFAULT_MAIN_CHAT_MIN_WIDTH = 960;
 export const DEFAULT_INPUT_BOTTOM_GAP = 15;
 export const INPUT_BOTTOM_GAP_MIN = 0;
@@ -25,13 +28,13 @@ export const ModernLayoutSettings = z
     desktopDockedDrawer: z.boolean().default(false).catch(false),
     leftSidebarWidth: z
       .number()
-      .min(320)
-      .max(460)
+      .min(LEFT_SIDEBAR_WIDTH_MIN)
+      .max(LEFT_SIDEBAR_WIDTH_MAX)
       .default(DEFAULT_LEFT_SIDEBAR_WIDTH)
       .catch(DEFAULT_LEFT_SIDEBAR_WIDTH),
     overlayPanelWidth: z
       .number()
-      .min(720)
+      .min(OVERLAY_PANEL_WIDTH_MIN)
       .default(DEFAULT_OVERLAY_PANEL_WIDTH)
       .catch(DEFAULT_OVERLAY_PANEL_WIDTH),
     mainChatMaxWidth: z
@@ -75,37 +78,47 @@ function getSillyTavernContext() {
 
 function getExtensionSettings(): Record<string, any> {
   const win = getWindowObject();
-  const context = getSillyTavernContext();
-  if (!win.extension_settings && context.extensionSettings) {
-    win.extension_settings = context.extensionSettings;
+  if (!win.extension_settings) {
+    win.extension_settings = getSillyTavernContext().extensionSettings ?? {};
   }
-  win.extension_settings = win.extension_settings || {};
   return win.extension_settings;
+}
+
+function clampNumber(value: unknown, min: number, max: number): number | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return undefined;
+  }
+  return Math.min(Math.max(value, min), max);
 }
 
 export function readSettings(): ModernLayoutSettings {
   const ext_settings = getExtensionSettings();
-  let raw_settings = ext_settings[EXTENSION_SETTINGS_KEY];
-
-  if (!raw_settings || typeof raw_settings !== 'object') {
-    raw_settings = {};
-  } else {
-    raw_settings = klona(raw_settings);
-  }
+  const stored = ext_settings[EXTENSION_SETTINGS_KEY];
+  const raw_settings: Record<string, any> =
+    stored && typeof stored === 'object' ? klona(stored) : {};
 
   if (raw_settings.desktopTwoColumn === undefined && typeof raw_settings.desktopThreeColumn === 'boolean') {
     raw_settings.desktopTwoColumn = raw_settings.desktopThreeColumn;
   }
-  if (raw_settings.overlayPanelWidth === undefined && raw_settings.leftSidebarWidth === LEGACY_DEFAULT_LEFT_SIDEBAR_WIDTH) {
+  // 旧版默认宽度 340 迁到 360；其余数值统一夹到合法区间，避免越界值被 zod 打回默认值。
+  if (raw_settings.leftSidebarWidth === LEGACY_DEFAULT_LEFT_SIDEBAR_WIDTH) {
     raw_settings.leftSidebarWidth = DEFAULT_LEFT_SIDEBAR_WIDTH;
   }
-
-  const result = ModernLayoutSettings.safeParse(raw_settings);
-  if (result.success) {
-    return result.data;
+  const ranges: Array<[string, number, number]> = [
+    ['leftSidebarWidth', LEFT_SIDEBAR_WIDTH_MIN, LEFT_SIDEBAR_WIDTH_MAX],
+    ['overlayPanelWidth', OVERLAY_PANEL_WIDTH_MIN, Number.MAX_SAFE_INTEGER],
+    ['mainChatMaxWidth', 0, Number.MAX_SAFE_INTEGER],
+    ['inputBottomGap', INPUT_BOTTOM_GAP_MIN, INPUT_BOTTOM_GAP_MAX],
+    ['inputSideGap', INPUT_SIDE_GAP_MIN, INPUT_SIDE_GAP_MAX],
+  ];
+  for (const [key, min, max] of ranges) {
+    const clamped = clampNumber(raw_settings[key], min, max);
+    if (clamped !== undefined) {
+      raw_settings[key] = clamped;
+    }
   }
-  console.warn(`[${SCRIPT_NAME}] 设置读取失败，已使用默认设置。`, result.error);
-  return ModernLayoutSettings.parse({});
+
+  return ModernLayoutSettings.parse(raw_settings);
 }
 
 export function persistSettings(settingsToSave: ModernLayoutSettings) {
@@ -128,6 +141,9 @@ export function persistSettings(settingsToSave: ModernLayoutSettings) {
 export const useModernLayoutStore = defineStore(SCRIPT_NAME, () => {
   const win = getWindowObject();
   const settings = ref(readSettings());
+  // 初始快照用于跳过“挂载即写回”：宿主还没把 extension_settings 灌进来时，
+  // 这里读到的是一份默认值，直接持久化会把用户已存的设置冲掉。
+  let last_persisted = JSON.stringify(settings.value);
 
   const es = win.eventSource ?? win.SillyTavern?.getContext?.()?.eventSource;
   const onSettingsLoaded = () => {
@@ -139,8 +155,13 @@ export const useModernLayoutStore = defineStore(SCRIPT_NAME, () => {
   const should_use_two_column = computed(() => is_active.value && settings.value.desktopTwoColumn);
 
   watchEffect(() => {
-    const validSettings = ModernLayoutSettings.parse(klona(settings.value));
-    persistSettings(validSettings);
+    const valid_settings = ModernLayoutSettings.parse(klona(settings.value));
+    const serialized = JSON.stringify(valid_settings);
+    if (serialized === last_persisted) {
+      return;
+    }
+    last_persisted = serialized;
+    persistSettings(valid_settings);
   });
 
   function resetSettings() {
