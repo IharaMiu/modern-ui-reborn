@@ -168,6 +168,9 @@ temp/
 # Local agent workspace (memory, scratch)
 .workbuddy-ai/
 
+# Internal design docs stay local only
+docs/
+
 # SillyTavern extension entry files to ALWAYS keep
 !index.js
 !style.css
