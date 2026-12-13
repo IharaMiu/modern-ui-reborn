@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import ts from 'typescript';
+import { resolveHeadlessBrowser } from './browser-helper.ts';
 
-const browser = process.env.CHROME_BIN ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const browser = resolveHeadlessBrowser() ?? '';
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const index = read('../src/index.ts');
 const ast = ts.createSourceFile('index.ts', index, ts.ScriptTarget.Latest, true);
@@ -19,7 +20,7 @@ const code = ts.transpileModule(`const getHostDocument = () => document; ${const
 }).outputText;
 
 for (const [width, drawerWidth] of [[1280, 940], [1280, 510], [800, 800], [392, 392], [320, 320]]) {
-  test(`Quicker Api layout and cleanup at ${width}px (drawer ${drawerWidth}px)`, { skip: !existsSync(browser) }, () => {
+  test(`Quicker Api layout and cleanup at ${width}px (drawer ${drawerWidth}px)`, { skip: !browser }, () => {
     // The upstream panel is inserted directly after #chat_completion_source.
     const fixture = `<!doctype html><meta charset="utf-8"><style>
       .quicker-api__field { display:grid; grid-template-columns:minmax(5.5rem,7.5rem) minmax(0,1fr); gap:.55rem; margin-top:.45rem; }

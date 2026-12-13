@@ -4,6 +4,29 @@
 
 ---
 
+## [v0.3.1] - 2026-12-14
+
+### 世界书分页与界面优化
+
+- 重构世界书底部分页条为紧凑单行分段控件 `[ « | < | 1 / N | > | » ]` + 右侧 `[ 25 / 页 ▾ ]`，取消窄抽屉强拆两行与中间分割线，释放条目列表可视高度。
+- 页码输入框直接嵌入 `<` 与 `>` 中间并显示当前页/总页数（支持聚焦全选、回车跳转、`Esc` 恢复），文本箭头升级为 Font Awesome 矢量图标；统一每页条数下拉框的浅半透明样式与垂直居中箭头。
+- 修复 `showPageNumbers: false` 模式下末页总页数误判导致翻页按钮隐藏，以及分页 `MutationObserver` 自触发导致页面卡死的问题。
+
+### 现代化 UI 与可访问性
+
+- 补齐设计令牌阶梯（圆角 `md/lg/pill`、三档阴影 `elevation-1/2/3`、浮层 1px 内高光与统一缓动曲线/动效时长）。
+- 新增 `@media (prefers-reduced-motion: reduce)`、`@media (prefers-color-scheme: light)`、`@media (pointer: coarse)` 44px 触控基线、统一 `:focus-visible` 焦点环及 `.welcomePanel` 容器查询。
+- 修正 `src/style.css` 中 `@charset "UTF-8"` 不在首行导致失效的问题。
+
+### 架构重构与稳定性修复
+
+- 移除 `src/store.ts` 对 `zod` 的运行时依赖，改用零依赖强类型解析器，入口包 `index.js` 体积缩减约 83 kB（约 18%）。
+- 新增统一存储层 `src/storage.ts`、观察器注册器 `src/observer-registry.ts` 与类型化宿主上下文 `src/host-context.ts`；从 `src/index.ts` 拆出 `host-bridge.ts`、`failsafe-restore.ts`、`floating-positioner.ts`，大幅减少 `as any`。
+- 解耦世界书收藏的 `extension_settings` 与 `localStorage` 双写逻辑；补全宿主 API 回退告警与预设草稿恢复准确提示；消除世界书图标按钮 `innerHTML` 拼接；预设脏检查在后台标签页（`document.hidden`）自动暂停。
+- Vite 构建改为输出至 `dist/` 再同步根目录入口文件，消除 `outDir: '.'` 警告；统一跨平台无头浏览器测试探测并控制并发，全部 60 项自动化测试通过。
+
+---
+
 ## [v0.3.0] - 2026-12-07
 
 ### 世界书

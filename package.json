@@ -1,13 +1,16 @@
 {
   "name": "modern-ui-reborn",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "author": "IharaMiu",
   "description": "SillyTavern & TauriTavern 现代化界面原生扩展",
   "type": "module",
+  "engines": {
+    "node": ">=22.6.0"
+  },
   "scripts": {
     "build": "vite build",
     "dev": "vite build --watch",
-    "test": "node --experimental-strip-types --test test/**/*.test.ts",
+    "test": "node --experimental-strip-types --test --test-concurrency=2 test/**/*.test.ts",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm test && npm run build"
   },

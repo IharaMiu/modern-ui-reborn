@@ -1,20 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import ts from 'typescript';
+import { resolveHeadlessBrowser } from './browser-helper.ts';
 
-const browser = process.env.CHROME_BIN ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const browser = resolveHeadlessBrowser() ?? '';
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const compile = (source: string) => ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText;
 
 for (const width of [1280, 800]) {
-test(`menu cleaner navigation, menu dismissal and QR folding at ${width}px`, { skip: !existsSync(browser) }, () => {
+test(`menu cleaner navigation, menu dismissal and QR folding at ${width}px`, { skip: !browser }, () => {
   const index = read('../src/index.ts');
   const ast = ts.createSourceFile('index.ts', index, ts.ScriptTarget.Latest, true);
   const qr = ast.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === 'mountQuickReplyController')!;

@@ -367,35 +367,57 @@ class MobileWorldSelectManager {
 
   private readFavorites(): Set<string> {
     try {
-      const extSettings = (window as any).extension_settings?.modern_ui;
-      if (extSettings && extSettings[GLOBAL_FAVORITES_KEY]) {
+      const extSettings = getHostWindow().extension_settings?.modern_ui;
+      if (extSettings && Array.isArray(extSettings[GLOBAL_FAVORITES_KEY])) {
         return new Set(normalizeFavorites(extSettings[GLOBAL_FAVORITES_KEY]));
       }
-      const raw = localStorage.getItem(GLOBAL_FAVORITES_KEY);
+    } catch (error) {
+      console.warn('[现代化界面] 从 extension_settings 读取世界书收藏失败，尝试回退到本地存储。', error);
+    }
+    try {
+      const raw = getHostWindow().localStorage?.getItem(GLOBAL_FAVORITES_KEY);
       return new Set(normalizeFavorites(raw ? JSON.parse(raw) : []));
     } catch (error) {
-      console.warn('[现代化界面] 读取世界书收藏失败。', error);
+      console.warn('[现代化界面] 从 localStorage 读取世界书收藏失败。', error);
       return new Set();
     }
   }
 
   private writeFavorites(): void {
+    const favorites = [...this.favorites];
+    const hostWin = getHostWindow();
+    let savedToSettings = false;
+    let savedToLocal = false;
+
     try {
-      const favorites = [...this.favorites];
-      localStorage.setItem(GLOBAL_FAVORITES_KEY, JSON.stringify(favorites));
-      if ((window as any).extension_settings?.modern_ui) {
-        (window as any).extension_settings.modern_ui[GLOBAL_FAVORITES_KEY] = favorites;
-        if (typeof (window as any).saveSettingsDebounced === 'function') {
-          (window as any).saveSettingsDebounced();
+      const extSettings = hostWin.extension_settings?.modern_ui;
+      if (extSettings) {
+        extSettings[GLOBAL_FAVORITES_KEY] = favorites;
+        if (typeof hostWin.saveSettingsDebounced === 'function') {
+          hostWin.saveSettingsDebounced();
         }
+        savedToSettings = true;
       }
-      this.variableWriteErrorNotified = false;
     } catch (error) {
-      console.error('[现代化界面] 写入世界书收藏失败。', error);
-      if (!this.variableWriteErrorNotified) {
-        toastr.error('世界书收藏保存失败，请稍后重试', '现代化界面');
-        this.variableWriteErrorNotified = true;
-      }
+      console.warn('[现代化界面] 写入 extension_settings 世界书收藏失败。', error);
+    }
+
+    try {
+      hostWin.localStorage?.setItem(GLOBAL_FAVORITES_KEY, JSON.stringify(favorites));
+      savedToLocal = true;
+    } catch (error) {
+      console.warn('[现代化界面] 写入 localStorage 世界书收藏失败。', error);
+    }
+
+    if (savedToSettings || savedToLocal) {
+      this.variableWriteErrorNotified = false;
+      return;
+    }
+
+    console.error('[现代化界面] 写入世界书收藏失败：所有存储通道均不可用。');
+    if (!this.variableWriteErrorNotified) {
+      hostWin.toastr?.error?.('世界书收藏保存失败，请稍后重试', '现代化界面');
+      this.variableWriteErrorNotified = true;
     }
   }
 

@@ -572,12 +572,24 @@ export class PresetEditor {
         const prefix = this.promptManager?.configuration?.prefix ?? 'completion_';
         const field = this.document.getElementById(`${prefix}prompt_manager_popup_entry_form_prompt`) as HTMLTextAreaElement | null;
         if (field) {
+          let savedRecovery = false;
           try {
             this.window.localStorage.setItem(PRESET_RECOVERY_KEY, field.value);
-          } catch {
-            /* 隐私模式下只保留本次会话 */
+            savedRecovery = true;
+          } catch (error) {
+            console.warn('[现代化界面] 保存预设恢复草稿到 localStorage 失败。', error);
+            try {
+              this.window.localStorage.removeItem(PRESET_RECOVERY_KEY);
+              this.window.localStorage.setItem(PRESET_RECOVERY_KEY, field.value);
+              savedRecovery = true;
+            } catch {
+              /* 隐私模式或存储配额不足，无法持久化草稿 */
+            }
           }
-          (this.window as any).toastr?.error?.('切换前内容写回失败，草稿已保存在本机浏览器（键名 th-modern-preset-recovery）。');
+          const message = savedRecovery
+            ? '切换前内容写回失败，草稿已保存在本机浏览器（键名 th-modern-preset-recovery）。'
+            : '切换前内容写回失败，且浏览器本地存储不可用，请手动备份当前编辑内容。';
+          (this.window as any).toastr?.error?.(message);
         }
         this.editorApplyPending = false;
       }
@@ -1164,6 +1176,8 @@ export class PresetEditor {
         this.stopDirtyPolling();
         return;
       }
+      // 页面在后台隐藏时跳过脏检查，减少移动端与后台标签页的无效唤醒。
+      if (this.document.hidden) return;
       // 只有宿主数据真的变了才重建列表；否则每次心跳都跑一遍完整 sync 纯属空转。
       const hostChanged = !this.localDirty && !this.applyTimer && this.checkDirtyState() === true;
       this.runDirtyCheck();

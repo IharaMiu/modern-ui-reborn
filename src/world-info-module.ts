@@ -230,12 +230,18 @@ function makeElement<K extends keyof HTMLElementTagNameMap>(
     return element;
 }
 
+function createIconElement(document: Document, icon: string): HTMLElement {
+    const iconElement = makeElement(document, 'i', icon);
+    iconElement.setAttribute('aria-hidden', 'true');
+    return iconElement;
+}
+
 function createIconButton(document: Document, className: string, title: string, icon: string): HTMLButtonElement {
     const button = makeElement(document, 'button', className);
     button.type = 'button';
     button.title = title;
     button.setAttribute('aria-label', title);
-    button.innerHTML = `<i class="${icon}" aria-hidden="true"></i>`;
+    button.append(createIconElement(document, icon));
     return button;
 }
 
@@ -244,11 +250,8 @@ function createLabeledButton(document: Document, className: string, title: strin
     button.type = 'button';
     button.title = title;
     button.setAttribute('aria-label', title);
-    button.innerHTML = `<i class="${icon}" aria-hidden="true"></i><span class="th-modern-wi-button-label"></span>`;
-    const labelNode = button.querySelector<HTMLElement>('.th-modern-wi-button-label');
-    if (labelNode) {
-        labelNode.textContent = label;
-    }
+    const labelNode = makeElement(document, 'span', 'th-modern-wi-button-label', label);
+    button.append(createIconElement(document, icon), labelNode);
     return button;
 }
 
@@ -1309,7 +1312,7 @@ class NativeWorldInfoEnhancer {
             const moreToggle = makeElement(this.document, 'summary', 'menu_button th-modern-wi-more-toggle');
             moreToggle.title = '更多条目操作';
             moreToggle.setAttribute('aria-label', '更多条目操作');
-            moreToggle.innerHTML = '<i class="fa-solid fa-ellipsis" aria-hidden="true"></i>';
+            moreToggle.append(createIconElement(this.document, 'fa-solid fa-ellipsis'));
             const morePanel = makeElement(this.document, 'div', 'th-modern-wi-more-popover');
             moreMenu.append(moreToggle, morePanel);
             moreMenu.addEventListener('click', event => {
@@ -1368,35 +1371,50 @@ class NativeWorldInfoEnhancer {
 
         if (!this.pageJump) {
             const jump = makeElement(this.document, 'label', 'th-modern-wi-page-jump');
-            const hint = makeElement(this.document, 'span', 'th-modern-wi-page-jump-label', '跳至');
+            jump.title = '输入页码并按回车跳转';
             const input = makeElement(this.document, 'input', 'th-modern-wi-page-jump-input');
             input.type = 'number';
             input.min = '1';
             input.step = '1';
             input.inputMode = 'numeric';
-            input.placeholder = '页码';
-            input.setAttribute('aria-label', '跳至第 N 页');
+            input.placeholder = '1';
+            input.setAttribute('aria-label', '当前页码，输入数字后回车跳转');
             const total = makeElement(this.document, 'span', 'th-modern-wi-page-jump-total');
+            const restoreCurrent = () => {
+                const currentPagination = this.observedPagination ?? this.document.querySelector<HTMLElement>('#world_info_pagination');
+                if (!currentPagination) return;
+                const { current } = this.getPaginationPages(currentPagination);
+                input.value = String(current);
+            };
             const submit = () => {
                 const page = Number(input.value);
-                input.value = '';
                 if (Number.isSafeInteger(page) && page >= 1) {
                     this.jumpToPage(page);
                 }
+                restoreCurrent();
             };
+            input.addEventListener('focus', () => {
+                input.select();
+            });
             input.addEventListener('keydown', event => {
                 if (event.key === 'Enter') {
                     event.preventDefault();
                     submit();
+                    input.blur();
+                } else if (event.key === 'Escape') {
+                    event.preventDefault();
+                    restoreCurrent();
+                    input.blur();
                 }
             });
             input.addEventListener('change', submit);
-            jump.append(hint, input, total);
+            input.addEventListener('blur', restoreCurrent);
+            jump.append(input, total);
             this.pageJump = jump;
             this.pageJumpInput = input;
             this.pageJumpTotal = total;
         }
-        if (this.pageJump.parentElement !== footer) {
+        if (this.pageJump.parentElement !== footer && !this.pageJump.closest('#world_info_pagination')) {
             footer.append(this.pageJump);
         }
         this.observePagination(pagination);
@@ -1422,13 +1440,68 @@ class NativeWorldInfoEnhancer {
         this.syncPaginationState(pagination);
     }
 
+    private upgradePaginationArrows(pagination: HTMLElement): void {
+        const iconMap: Record<string, { icon: string; label: string; roleClass: string }> = {
+            '«': { icon: 'fa-solid fa-angles-left', label: '首页', roleClass: 'th-wi-pg-edge' },
+            '<<': { icon: 'fa-solid fa-angles-left', label: '首页', roleClass: 'th-wi-pg-edge' },
+            '<': { icon: 'fa-solid fa-angle-left', label: '上一页', roleClass: 'th-wi-pg-step' },
+            '‹': { icon: 'fa-solid fa-angle-left', label: '上一页', roleClass: 'th-wi-pg-step' },
+            '>': { icon: 'fa-solid fa-angle-right', label: '下一页', roleClass: 'th-wi-pg-step' },
+            '›': { icon: 'fa-solid fa-angle-right', label: '下一页', roleClass: 'th-wi-pg-step' },
+            '»': { icon: 'fa-solid fa-angles-right', label: '末页', roleClass: 'th-wi-pg-edge' },
+            '>>': { icon: 'fa-solid fa-angles-right', label: '末页', roleClass: 'th-wi-pg-edge' },
+        };
+        for (const link of pagination.querySelectorAll<HTMLElement>('.paginationjs-pages li > a')) {
+            if (link.dataset.thModernArrowUpgraded === '1') {
+                continue;
+            }
+            const raw = link.textContent?.trim() ?? '';
+            const mapped = iconMap[raw];
+            if (!mapped) {
+                continue;
+            }
+            link.dataset.thModernArrowUpgraded = '1';
+            link.setAttribute('aria-label', mapped.label);
+            if (!link.title) {
+                link.title = mapped.label;
+            }
+            link.parentElement?.classList.add(mapped.roleClass);
+            link.replaceChildren(createIconElement(this.document, mapped.icon));
+        }
+    }
+
     private getPaginationPages(pagination: HTMLElement): { pages: HTMLElement[]; total: number; current: number } {
         const pages = Array.from(pagination.querySelectorAll<HTMLElement>('.paginationjs-pages li[data-num]'));
         const numbers = pages.map(item => Number(item.dataset.num)).filter(value => Number.isSafeInteger(value) && value > 0);
         const active = pages.find(item => item.classList.contains('active'));
-        const total = numbers.length ? Math.max(...numbers) : numbers.length;
-        const current = active ? Number(active.dataset.num) : 1;
-        return { pages, total, current: Number.isSafeInteger(current) && current > 0 ? current : 1 };
+        let total = numbers.length ? Math.max(...numbers) : 0;
+        let current = active ? Number(active.dataset.num) : 0;
+
+        // SillyTavern 在世界书分页开启 showPageNumbers: false 时，页码列表中只有 « < > »。
+        // 处于最后一页时 > / » 会被禁用并移除 data-num，此时需由上一页/下一页反推当前页与总页数。
+        const prevItem = pagination.querySelector<HTMLElement>('.paginationjs-pages li.paginationjs-prev:not(.disabled)[data-num]');
+        const nextItem = pagination.querySelector<HTMLElement>('.paginationjs-pages li.paginationjs-next:not(.disabled)[data-num]');
+        const prevNum = prevItem ? Number(prevItem.dataset.num) : NaN;
+        const nextNum = nextItem ? Number(nextItem.dataset.num) : NaN;
+
+        if (!Number.isSafeInteger(current) || current <= 0) {
+            if (Number.isSafeInteger(prevNum) && prevNum >= 1) {
+                current = prevNum + 1;
+            } else if (Number.isSafeInteger(nextNum) && nextNum >= 2) {
+                current = nextNum - 1;
+            } else {
+                current = 1;
+            }
+        }
+        if (Number.isSafeInteger(prevNum) && prevNum >= 1) {
+            total = Math.max(total, prevNum + 1);
+        }
+        if (Number.isSafeInteger(nextNum) && nextNum >= 2) {
+            total = Math.max(total, nextNum);
+        }
+        total = Math.max(total, current);
+
+        return { pages, total, current };
     }
 
     private syncPaginationState(pagination: HTMLElement | null): void {
@@ -1439,24 +1512,56 @@ class NativeWorldInfoEnhancer {
             return;
         }
 
-        const { pages, total, current } = this.getPaginationPages(pagination);
-        // 页码超过 7 个时省略中间页，首末页与当前页附近始终保留；被隐藏的页码仍可由「跳至」直接触发。
-        const keep = new Set<number>([1, total, current, current - 1, current + 1]);
-        for (const item of pages) {
-            const num = Number(item.dataset.num);
-            item.classList.toggle('is-elided', total > 7 && !keep.has(num));
-        }
-        if (this.pageJump) {
-            this.pageJump.hidden = total <= 1;
-        }
-        if (this.pageJumpInput) {
-            this.pageJumpInput.max = String(Math.max(total, 1));
-            if (this.document.activeElement !== this.pageJumpInput) {
-                this.pageJumpInput.value = '';
+        // 暂停观察器后再修改分页 DOM，避免向 #world_info_pagination 内部写入页码槽或 textContent 时触发无限微任务循环。
+        this.paginationObserver?.disconnect();
+        try {
+            this.upgradePaginationArrows(pagination);
+            const { pages, total, current } = this.getPaginationPages(pagination);
+            // 页码超过 7 个时省略中间页，首末页与当前页附近始终保留；被隐藏的页码仍可由页码输入框直接跳转。
+            const keep = new Set<number>([1, total, current, current - 1, current + 1]);
+            for (const item of pages) {
+                const num = Number(item.dataset.num);
+                item.classList.toggle('is-elided', total > 7 && !keep.has(num));
             }
-        }
-        if (this.pageJumpTotal) {
-            this.pageJumpTotal.textContent = total > 0 ? `/ ${total} 页` : '';
+            if (this.pageJump) {
+                this.pageJump.hidden = total <= 1;
+                const list = pagination.querySelector<HTMLElement>('.paginationjs-pages ul');
+                const nextItem = list?.querySelector<HTMLElement>('li.paginationjs-next');
+                if (list && nextItem && total > 1) {
+                    let slot = list.querySelector<HTMLElement>(':scope > li.th-modern-wi-page-jump-slot');
+                    if (!slot) {
+                        slot = makeElement(this.document, 'li', 'th-modern-wi-page-jump-slot');
+                    }
+                    if (this.pageJump.parentElement !== slot) {
+                        slot.append(this.pageJump);
+                    }
+                    if (slot.parentElement !== list || slot.nextElementSibling !== nextItem) {
+                        list.insertBefore(slot, nextItem);
+                    }
+                } else if (this.listFooter && this.pageJump.parentElement !== this.listFooter) {
+                    this.listFooter.append(this.pageJump);
+                }
+            }
+            if (this.pageJumpInput) {
+                const nextMax = String(Math.max(total, 1));
+                if (this.pageJumpInput.max !== nextMax) {
+                    this.pageJumpInput.max = nextMax;
+                }
+                const nextVal = String(current);
+                if (this.document.activeElement !== this.pageJumpInput && this.pageJumpInput.value !== nextVal) {
+                    this.pageJumpInput.value = nextVal;
+                }
+            }
+            if (this.pageJumpTotal) {
+                const nextTotal = total > 0 ? `/ ${total}` : '';
+                if (this.pageJumpTotal.textContent !== nextTotal) {
+                    this.pageJumpTotal.textContent = nextTotal;
+                }
+            }
+        } finally {
+            if (this.mounted && this.paginationObserver && this.observedPagination === pagination) {
+                this.paginationObserver.observe(pagination, { childList: true, subtree: true });
+            }
         }
     }
 

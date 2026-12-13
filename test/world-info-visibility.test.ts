@@ -1,20 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import ts from 'typescript';
+import { resolveHeadlessBrowser } from './browser-helper.ts';
 
-const browser = process.env.CHROME_BIN ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const browser = resolveHeadlessBrowser() ?? '';
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const compile = (source: string) => ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText;
 
 for (const width of [1280, 800, 390]) {
-  test(`world book entry, batch deletion and selector interactions at ${width}px`, { skip: !existsSync(browser) }, () => {
+  test(`world book entry, batch deletion and selector interactions at ${width}px`, { skip: !browser }, () => {
     const fixture = `<!doctype html><meta charset="utf-8"><style>${read('../src/world-info.css')}${read('../src/mobile-world-select.css')}${read('../src/preset.css')}
       #WorldInfo { width:100%; height:800px; } #WorldInfo:not(.openDrawer) { display:none; }
       #left-nav-panel.closedDrawer { display:none; }
@@ -451,6 +452,8 @@ for (const width of [1280, 800, 390]) {
         presetRow.click();
         check(visible(presetDetail) && visible(presetList) === desktop, 'selection shows details with the correct desktop or mobile layout');
         const copyPrompt = presetDetail.querySelector('[title="复制此条目生成副本"]');
+        const copyMenu = copyPrompt.closest('details');
+        if (copyMenu) copyMenu.open = true;
         copyPrompt.focus();
         presetEditor.sync();
         check(copyPrompt.isConnected && document.activeElement === copyPrompt, 'unchanged preset sync preserves the focused action');

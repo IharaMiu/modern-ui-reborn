@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import ts from 'typescript';
+import { resolveHeadlessBrowser } from './browser-helper.ts';
 
-const browser = process.env.CHROME_BIN ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const browser = resolveHeadlessBrowser() ?? '';
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const source = read('../src/index.ts');
 const ast = ts.createSourceFile('index.ts', source, ts.ScriptTarget.Latest, true);
@@ -21,7 +22,7 @@ const controller = ts.transpileModule(`${constants}
   ${fn('mountQuickReplyController')}`, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
 
 for (const width of [1440, 390]) {
-  test(`reply toolbar stays above input, plugins and attachments at ${width}px`, { skip: !existsSync(browser) }, () => {
+  test(`reply toolbar stays above input, plugins and attachments at ${width}px`, { skip: !browser }, () => {
     const fixture = `<!doctype html><meta charset="utf-8"><style>
       :root { --SmartThemeBodyColor:#eee; --SmartThemeBlurTintColor:#252525; --SmartThemeChatTintColor:#202020;
         --SmartThemeQuoteColor:#9ac0e8; --mainFontSize:16px; --SmartThemeShadowColor:#000; }

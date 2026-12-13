@@ -1,7 +1,8 @@
-﻿  body.th-modern-enabled.th-modern-two-column #qr--bar > #qr--popoutTrigger {
-    display: none !important;
-  }
-@charset "UTF-8";
+﻿@charset "UTF-8";
+
+body.th-modern-enabled.th-modern-two-column #qr--bar > #qr--popoutTrigger {
+  display: none !important;
+}
 
 .th-modern-topbar-label,
 #th-modern-sidebar,
@@ -63,6 +64,9 @@ body.th-modern-enabled {
   --th-modern-titlebar-control-size: 30px;
   --th-modern-radius-xs: 6px;
   --th-modern-radius-sm: 9px;
+  --th-modern-radius-md: 12px;
+  --th-modern-radius-lg: 16px;
+  --th-modern-radius-pill: 9999px;
   --th-modern-gap: 10px;
   --th-modern-main-gap: 14px;
   --th-modern-line: color-mix(in srgb, var(--SmartThemeBodyColor) 14%, transparent);
@@ -70,12 +74,19 @@ body.th-modern-enabled {
   --th-modern-surface-soft: color-mix(in srgb, var(--SmartThemeChatTintColor) 86%, transparent);
   --th-modern-surface-strong: color-mix(in srgb, var(--SmartThemeBlurTintColor) 70%, var(--SmartThemeQuoteColor) 30%);
   --th-modern-accent: var(--SmartThemeQuoteColor);
+  --th-modern-ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --th-modern-motion-fast: 120ms;
   --th-modern-motion-duration: 160ms;
+  --th-modern-motion-slow: 280ms;
   --animation-duration: var(--th-modern-motion-duration);
   --animation-duration-2x: calc(var(--th-modern-motion-duration) * 2);
-  --th-modern-input-shadow: 0 8px 24px color-mix(in srgb, var(--SmartThemeShadowColor) 14%, transparent);
-  --th-modern-soft-shadow: 0 4px 12px color-mix(in srgb, var(--SmartThemeShadowColor) 12%, transparent);
-  --th-modern-glass-shadow: none;
+  --th-modern-elevation-1: 0 2px 8px color-mix(in srgb, var(--SmartThemeShadowColor) 10%, transparent);
+  --th-modern-elevation-2: 0 6px 18px color-mix(in srgb, var(--SmartThemeShadowColor) 14%, transparent);
+  --th-modern-elevation-3: 0 14px 36px color-mix(in srgb, var(--SmartThemeShadowColor) 22%, transparent);
+  --th-modern-input-shadow: var(--th-modern-elevation-2);
+  --th-modern-soft-shadow: var(--th-modern-elevation-1);
+  --th-modern-glass-highlight: inset 0 1px 0 color-mix(in srgb, var(--SmartThemeBodyColor) 9%, transparent);
+  --th-modern-glass-shadow: var(--th-modern-glass-highlight), var(--th-modern-elevation-1);
   background: linear-gradient(135deg, var(--SmartThemeBlurTintColor), transparent 46%), var(--SmartThemeBlurTintColor);
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--SmartThemeBlurTintColor) 92%, black 8%), transparent 46%),
@@ -101,8 +112,37 @@ body.th-modern-enabled.th-modern-sidebar-collapsed {
 }
 
 body.th-modern-enabled.th-modern-reduce-motion {
+  --th-modern-motion-fast: 1ms;
   --th-modern-motion-duration: 1ms;
+  --th-modern-motion-slow: 1ms;
   scroll-behavior: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.th-modern-enabled {
+    --th-modern-motion-fast: 1ms;
+    --th-modern-motion-duration: 1ms;
+    --th-modern-motion-slow: 1ms;
+    scroll-behavior: auto;
+  }
+
+  body.th-modern-enabled *,
+  body.th-modern-enabled *::before,
+  body.th-modern-enabled *::after {
+    animation-delay: 0s !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-delay: 0s !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  body.th-modern-enabled {
+    --th-modern-surface: color-mix(in srgb, var(--SmartThemeBlurTintColor) 92%, white 8%);
+    --th-modern-glass-highlight: inset 0 1px 0 color-mix(in srgb, white 45%, transparent);
+  }
 }
 
 body.th-modern-enabled.th-modern-reduce-motion *,
@@ -117,8 +157,12 @@ body.th-modern-enabled.th-modern-reduce-motion *::after {
 }
 
 body.th-modern-enabled.th-modern-reduce-advanced-effects {
+  --th-modern-elevation-1: 0 0 0 transparent;
+  --th-modern-elevation-2: 0 0 0 transparent;
+  --th-modern-elevation-3: 0 0 0 transparent;
   --th-modern-input-shadow: 0 0 0 transparent;
   --th-modern-soft-shadow: 0 0 0 transparent;
+  --th-modern-glass-highlight: 0 0 0 transparent;
   --th-modern-glass-shadow: 0 0 0 transparent;
 }
 
@@ -161,10 +205,16 @@ body.th-modern-enabled .interactable,
 body.th-modern-enabled button.menu_button {
   border-radius: var(--th-modern-radius-xs);
   transition:
-    background-color var(--th-modern-motion-duration),
-    border-color var(--th-modern-motion-duration),
-    color var(--th-modern-motion-duration),
-    opacity var(--th-modern-motion-duration);
+    background-color var(--th-modern-motion-duration) var(--th-modern-ease-standard),
+    border-color var(--th-modern-motion-duration) var(--th-modern-ease-standard),
+    color var(--th-modern-motion-duration) var(--th-modern-ease-standard),
+    opacity var(--th-modern-motion-duration) var(--th-modern-ease-standard),
+    transform var(--th-modern-motion-fast) var(--th-modern-ease-standard);
+}
+
+body.th-modern-enabled :is(.menu_button, .right_menu_button, .mes_button, .interactable, button.menu_button, .th-modern-recent-item):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--th-modern-accent) 78%, transparent);
+  outline-offset: 2px;
 }
 
 body.th-modern-enabled .menu_button:hover,
@@ -4035,6 +4085,34 @@ body.th-modern-enabled #top-settings-holder > .drawer.mc3-hidden * {
   body.th-modern-enabled .welcomePanel .recentChatsTitle {
     flex: 0 0 auto;
     white-space: nowrap;
+  }
+
+  body.th-modern-enabled .welcomePanel .welcomeShortcuts {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 100%;
+  }
+}
+
+@media (pointer: coarse) {
+  body.th-modern-enabled .th-modern-recent-item,
+  body.th-modern-enabled .welcomePanel .welcomeShortcuts > .menu_button,
+  body.th-modern-enabled .th-modern-failsafe-dialog button {
+    min-height: 44px;
+  }
+}
+
+body.th-modern-enabled .welcomePanel {
+  container-type: inline-size;
+  container-name: th-welcome-panel;
+}
+
+@container th-welcome-panel (max-width: 520px) {
+  body.th-modern-enabled .welcomePanel .welcomeHeader {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
   }
 
   body.th-modern-enabled .welcomePanel .welcomeShortcuts {

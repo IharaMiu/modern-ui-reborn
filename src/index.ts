@@ -3,8 +3,24 @@ import { watch } from 'vue';
 import { mountCharacterManagement } from './character-management-module';
 import { mountPresetEditor } from './preset-module';
 import { mountExtensionSettings } from './extension-settings-module';
+import { mountFailsafeRestore } from './failsafe-restore';
+import { mountFloatingMenuPositioner } from './floating-positioner';
+import {
+  characterChatExists,
+  createHostNavigationBridge,
+  fetchRecentChats,
+  findGroupById,
+  getCharacterList,
+  getContext,
+  isAbortError,
+  isCurrentChat,
+  normalizeChatId,
+  type HostNavigationBridge,
+  type RecentChat,
+} from './host-bridge';
 import { mountMenuCleanerCompatibility } from './menu-cleaner-compat';
 import { getHostDocument, getHostWindow } from './host-context';
+import { readLocalBoolean, writeLocalBoolean } from './storage';
 import { initPanel } from './panel';
 import {
   DEFAULT_INPUT_BOTTOM_GAP,
@@ -67,14 +83,11 @@ const DRAWER_DOCKED_PIN_DATA = 'thModernDockedPinned';
 const DRAWER_DOCKED_WAS_PINNED_DATA = 'thModernDockedWasPinned';
 const API_SOURCE_GROUP_CLASS = 'th-modern-api-source-group';
 const API_FOOTER_CLASS = 'th-modern-api-footer';
-const FAILSAFE_KEY_SEQUENCE = 'th-reset';
-const FAILSAFE_SHORTCUT_CLASS = 'th-modern-failsafe-shortcut';
 const DEFAULT_PRODUCT_NAME = 'SillyTavern';
 const LEGACY_RUNTIME_DISPOSE_PATH = 'TavernHelper.modernLayout.dispose';
 const RUNTIME_REGISTRY_PATH = 'TavernHelper.modernLayout.runtimes';
 const SIDEBAR_COLLAPSED_STORAGE_KEY = 'TavernHelper.modernLayout.sidebarCollapsed';
 const RECENT_COLLAPSED_STORAGE_KEY = 'TavernHelper.modernLayout.recentCollapsed';
-const RECENT_CHAT_LIMIT = 15;
 const COMPACT_TWO_COLUMN_QUERY = '(min-width: 900px) and (max-width: 1199.98px)';
 const DESKTOP_TWO_COLUMN_QUERY = '(min-width: 900px)';
 const LEFT_SIDEBAR_MIN_WIDTH = 320;
@@ -99,31 +112,6 @@ export const PLUGIN_VERSION = __PLUGIN_VERSION__;
 
 let is_drawer_fullscreen_mode = false;
 
-type RecentChat = {
-  file_name: string;
-  chat_name?: string;
-  file_size?: string;
-  chat_items?: number;
-  mes?: string;
-  last_mes?: string;
-  avatar?: string;
-  char_thumbnail?: string;
-  char_name?: string;
-  date_short?: string;
-  date_long?: string;
-  group?: string;
-  is_group?: boolean;
-  pinned?: boolean;
-};
-
-type ActiveEntityKey = string | number | object | null | undefined;
-
-type HostNavigationBridge = {
-  openGroupById: (group_id: string) => Promise<boolean>;
-  setActiveCharacter: (entity_or_key?: ActiveEntityKey) => void;
-  setActiveGroup: (entity_or_key?: ActiveEntityKey) => void;
-};
-
 type RuntimeDisposer = (options?: { unregisterUnique?: boolean }) => void;
 
 function clamp(value: number | undefined, min: number, max: number, fallback: number): number {
@@ -140,24 +128,14 @@ function getHostStyleTargets(): HTMLElement[] {
     : [host_document.documentElement];
 }
 
-function getHostStorage(): Storage | undefined {
-  return getHostWindow().localStorage;
-}
-
 function readStoredBoolean(key: string): boolean {
-  try {
-    return getHostStorage()?.getItem(key) === 'true';
-  } catch (error) {
-    console.warn(`[${SCRIPT_NAME}] 读取浏览器状态失败。`, error);
-    return false;
-  }
+  return readLocalBoolean(key, false);
 }
 
 function writeStoredBoolean(key: string, value: boolean) {
-  try {
-    getHostStorage()?.setItem(key, String(value));
-  } catch (error) {
-    console.warn(`[${SCRIPT_NAME}] 保存浏览器状态失败。`, error);
+  const result = writeLocalBoolean(key, value);
+  if (!result.ok) {
+    console.warn(`[${SCRIPT_NAME}] 保存浏览器状态失败。`, result.error);
   }
 }
 
@@ -188,373 +166,6 @@ function setCssVariableForTargets(targets: HTMLElement[], name: string, value: s
       element.style.setProperty(name, value);
     }
   });
-}
-
-function getContext(): any {
-  const host_win = (getHostWindow?.() ?? window) as any;
-  const st = host_win.SillyTavern ?? (typeof SillyTavern !== 'undefined' ? SillyTavern : undefined);
-  let ctx: any;
-  if (typeof st?.getContext === 'function') {
-    try {
-      ctx = st.getContext();
-    } catch {
-      ctx = undefined;
-    }
-  }
-  if (!ctx || typeof ctx !== 'object') {
-    ctx = st ?? host_win;
-  }
-  if (!Array.isArray(ctx.characters)) {
-    ctx.characters = getCharacterList();
-  }
-  if (!Array.isArray(ctx.groups)) {
-    ctx.groups = getGroupList();
-  }
-  if (ctx.characterId === undefined) {
-    ctx.characterId = host_win.this_chid ?? host_win.characterId;
-  }
-  if (ctx.groupId === undefined) {
-    ctx.groupId = host_win.selected_group ?? host_win.groupId;
-  }
-  if (typeof ctx.getCurrentChatId !== 'function') {
-    ctx.getCurrentChatId = () => host_win.getCurrentChatId?.() ?? host_win.selected_and_active_chat;
-  }
-  return ctx;
-}
-
-type HostMainModule = {
-  selectCharacterById: typeof SillyTavern.selectCharacterById;
-  isGenerating: () => boolean;
-  isChatSaving: boolean;
-  setActiveCharacter: HostNavigationBridge['setActiveCharacter'];
-  setActiveGroup: HostNavigationBridge['setActiveGroup'];
-};
-
-type HostGroupModule = {
-  openGroupChat: typeof SillyTavern.openGroupChat;
-  openGroupById: HostNavigationBridge['openGroupById'];
-};
-
-function createHostNavigationBridge(): { get: () => Promise<HostNavigationBridge>; destroy: () => void } {
-  let bridge_promise: Promise<HostNavigationBridge> | undefined;
-  let destroyed = false;
-
-  const loadBridge = async (): Promise<HostNavigationBridge> => {
-    const host_window = getHostWindow() as Window & { Function: FunctionConstructor };
-    const host_base_url = getHostDocument().baseURI || host_window.location.href;
-    const main_module_url = new URL('script.js', host_base_url).href;
-    const group_module_url = new URL('scripts/group-chats.js', host_base_url).href;
-    const HostFunction = host_window.Function;
-    const importModules = HostFunction(
-      'mainModuleUrl',
-      'groupModuleUrl',
-      'return Promise.all([import(mainModuleUrl), import(groupModuleUrl)]);',
-    ) as (mainModuleUrl: string, groupModuleUrl: string) => Promise<[unknown, unknown]>;
-    const [main_unknown, group_unknown] = await importModules(main_module_url, group_module_url);
-    const main = main_unknown as Partial<HostMainModule>;
-    const group = group_unknown as Partial<HostGroupModule>;
-
-    if (
-      typeof main.selectCharacterById !== 'function' ||
-      typeof main.isGenerating !== 'function' ||
-      typeof main.isChatSaving !== 'boolean' ||
-      typeof main.setActiveCharacter !== 'function' ||
-      typeof main.setActiveGroup !== 'function' ||
-      typeof group.openGroupChat !== 'function' ||
-      typeof group.openGroupById !== 'function'
-    ) {
-      throw new Error('当前 SillyTavern 缺少最近聊天所需的导航能力。');
-    }
-
-    // NOTE: TauriTavern wraps module exports differently from vanilla ST, so the
-    // function-reference equality check is intentionally omitted here.  We only
-    // verify that the required functions are present (done above).
-    if (destroyed) {
-      throw new DOMException('导航桥已销毁。', 'AbortError');
-    }
-
-    const isGenerating = main.isGenerating;
-    const setActiveCharacter = main.setActiveCharacter;
-    const setActiveGroup = main.setActiveGroup;
-    const openGroupById = group.openGroupById;
-    const assertCanNavigate = () => {
-      if (main.isChatSaving) {
-        throw new Error('聊天仍在保存，请稍后再切换。');
-      }
-      if (isGenerating()) {
-        throw new Error('正在生成回复，当前不能切换聊天。');
-      }
-    };
-
-    return {
-      openGroupById: async group_id => {
-        assertCanNavigate();
-        return openGroupById(group_id);
-      },
-      setActiveCharacter: entity_or_key => {
-        assertCanNavigate();
-        setActiveCharacter(entity_or_key);
-      },
-      setActiveGroup: entity_or_key => {
-        assertCanNavigate();
-        setActiveGroup(entity_or_key);
-      },
-    };
-  };
-
-  return {
-    get: () => {
-      if (destroyed) {
-        return Promise.reject(new DOMException('导航桥已销毁。', 'AbortError'));
-      }
-      bridge_promise ??= loadBridge().catch(error => {
-        bridge_promise = undefined;
-        throw error;
-      });
-      return bridge_promise;
-    },
-    destroy: () => {
-      destroyed = true;
-      bridge_promise = undefined;
-    },
-  };
-}
-
-function isAbortError(error: unknown): boolean {
-  return error instanceof DOMException && error.name === 'AbortError';
-}
-
-function getPinnedChats(): Array<Pick<RecentChat, 'group' | 'avatar' | 'file_name'>> {
-  const context = (window as any).SillyTavern?.getContext?.();
-  const storage =
-    (window as any).SillyTavern?.accountStorage ??
-    context?.accountStorage ??
-    (window as any).accountStorage ??
-    localStorage;
-  const raw_value = storage?.getItem?.('pinnedChats');
-  if (typeof raw_value !== 'string') {
-    return [];
-  }
-
-  try {
-    const parsed: unknown = JSON.parse(raw_value);
-    if (!parsed || typeof parsed !== 'object') {
-      return [];
-    }
-    return Object.values(parsed).filter((value): value is Pick<RecentChat, 'group' | 'avatar' | 'file_name'> => {
-      if (!value || typeof value !== 'object') {
-        return false;
-      }
-      const item = value as Record<string, unknown>;
-      return typeof item.file_name === 'string';
-    });
-  } catch (error) {
-    console.warn(`[${SCRIPT_NAME}] 读取最近聊天置顶状态失败。`, error);
-    return [];
-  }
-}
-
-function getCharacterList(): any[] {
-  const host_win = (getHostWindow?.() ?? window) as any;
-  const st = host_win.SillyTavern ?? (typeof SillyTavern !== 'undefined' ? SillyTavern : undefined);
-  const context = st?.getContext?.();
-  if (Array.isArray(context?.characters)) return context.characters;
-  if (Array.isArray(host_win.characters)) return host_win.characters;
-  if (Array.isArray(st?.characters)) return st.characters;
-  if (Array.isArray((window as any).characters)) return (window as any).characters;
-  return [];
-}
-
-function getGroupList(): any[] {
-  const host_win = (getHostWindow?.() ?? window) as any;
-  const st = host_win.SillyTavern ?? (typeof SillyTavern !== 'undefined' ? SillyTavern : undefined);
-  const context = st?.getContext?.();
-  if (Array.isArray(context?.groups)) return context.groups;
-  if (Array.isArray(host_win.groups)) return host_win.groups;
-  if (Array.isArray(st?.groups)) return st.groups;
-  if (Array.isArray((window as any).groups)) return (window as any).groups;
-  return [];
-}
-
-function findCharacterByAvatar(avatar: string | undefined): any | undefined {
-  if (!avatar) {
-    return undefined;
-  }
-  return getCharacterList().find((character: any) => character?.avatar === avatar);
-}
-
-function findGroupById(group_id: string | undefined): Record<string, any> | undefined {
-  if (!group_id) {
-    return undefined;
-  }
-  return getGroupList().find((group: Record<string, any>) => group?.id === group_id);
-}
-
-function safeTimestampToMoment(timestamp: string | number | undefined): any {
-  if (!timestamp) return undefined;
-  const context = (window as any).SillyTavern?.getContext?.();
-  const fn = (window as any).SillyTavern?.timestampToMoment ?? context?.timestampToMoment;
-  if (typeof fn === 'function') {
-    try {
-      return fn(timestamp);
-    } catch {}
-  }
-  const momentFn = (window as any).moment;
-  if (typeof momentFn === 'function') {
-    try {
-      return momentFn(timestamp);
-    } catch {}
-  }
-  return undefined;
-}
-
-function safeGetThumbnailUrl(type: string, url: string | undefined): string {
-  if (!url) return 'img/groupchat.png';
-  const context = (window as any).SillyTavern?.getContext?.();
-  const fn = (window as any).SillyTavern?.getThumbnailUrl ?? context?.getThumbnailUrl ?? (window as any).getThumbnailUrl;
-  if (typeof fn === 'function') {
-    try {
-      return fn(type, url);
-    } catch {}
-  }
-  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('/')) {
-    return url;
-  }
-  return `/characters/${encodeURIComponent(url)}`;
-}
-
-function formatRecentChat(raw_chat: RecentChat): RecentChat | undefined {
-  const character = findCharacterByAvatar(raw_chat.avatar);
-  const group = findGroupById(raw_chat.group);
-  if (!character && !group) {
-    return undefined;
-  }
-
-  const chat_name = raw_chat.chat_name ?? raw_chat.file_name.replace(/\.jsonl$/i, '');
-  const moment = safeTimestampToMoment(raw_chat.last_mes);
-  let date_short = '';
-  let date_long = '';
-  if (moment?.format) {
-    try {
-      date_short = moment.format('l');
-      date_long = moment.format('LL LT');
-    } catch {}
-  } else if (raw_chat.last_mes) {
-    try {
-      const d = new Date(raw_chat.last_mes);
-      if (!isNaN(d.getTime())) {
-        date_short = d.toLocaleDateString();
-        date_long = d.toLocaleString();
-      }
-    } catch {}
-  }
-
-  return {
-    ...raw_chat,
-    chat_name,
-    char_name: character?.name ?? String(group?.name ?? ''),
-    char_thumbnail: character ? safeGetThumbnailUrl('avatar', character.avatar) : 'img/groupchat.png',
-    date_short,
-    date_long,
-    is_group: !!group,
-    avatar: raw_chat.avatar ?? '',
-    group: raw_chat.group ?? '',
-    pinned: Boolean(raw_chat.pinned),
-    mes: raw_chat.mes ?? '',
-    chat_items: raw_chat.chat_items ?? 0,
-    file_size: raw_chat.file_size ?? '',
-    last_mes: raw_chat.last_mes ?? '',
-  };
-}
-
-function getSTRequestHeaders(): Record<string, string> {
-  const context = (window as any).SillyTavern?.getContext?.();
-  if (typeof (window as any).SillyTavern?.getRequestHeaders === 'function') {
-    return (window as any).SillyTavern.getRequestHeaders();
-  }
-  if (typeof context?.getRequestHeaders === 'function') {
-    return context.getRequestHeaders();
-  }
-  if (typeof (window as any).getRequestHeaders === 'function') {
-    return (window as any).getRequestHeaders();
-  }
-  return {
-    'Content-Type': 'application/json',
-    'X-CSRF-Token': (window as any).token || '',
-  };
-}
-
-async function fetchRecentChats(signal: AbortSignal): Promise<RecentChat[]> {
-  const response = await fetch('/api/chats/recent', {
-    method: 'POST',
-    headers: getSTRequestHeaders(),
-    body: JSON.stringify({ max: RECENT_CHAT_LIMIT, pinned: getPinnedChats() }),
-    cache: 'no-cache',
-    signal,
-  });
-
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
-
-  const data: unknown = await response.json();
-  if (!Array.isArray(data)) {
-    return [];
-  }
-
-  return data
-    .map(chat => formatRecentChat(chat as RecentChat))
-    .filter((chat): chat is RecentChat => chat !== undefined)
-    .slice(0, RECENT_CHAT_LIMIT);
-}
-
-function normalizeChatId(value: string | undefined): string {
-  return (value ?? '').replace(/\.jsonl$/i, '');
-}
-
-async function characterChatExists(avatar: string, target_chat_id: string): Promise<boolean> {
-  const response = await fetch('/api/characters/chats', {
-    method: 'POST',
-    headers: getSTRequestHeaders(),
-    body: JSON.stringify({ avatar_url: avatar, simple: true }),
-    cache: 'no-cache',
-  });
-  if (!response.ok) {
-    throw new Error(`读取角色聊天列表失败（HTTP ${response.status}）`);
-  }
-
-  const data: unknown = await response.json();
-  if (!data || typeof data !== 'object') {
-    return false;
-  }
-  const items = Array.isArray(data) ? data : Object.values(data);
-  return items.some(item => {
-    if (!item || typeof item !== 'object') {
-      return false;
-    }
-    const record = item as Record<string, unknown>;
-    const file_id = typeof record.file_id === 'string' ? record.file_id : undefined;
-    const file_name = typeof record.file_name === 'string' ? record.file_name : undefined;
-    return normalizeChatId(file_id ?? file_name) === target_chat_id;
-  });
-}
-
-function isCurrentChat(chat: RecentChat): boolean {
-  const context = getContext();
-  const target_chat_id = normalizeChatId(chat.chat_name ?? chat.file_name);
-  if (!target_chat_id || normalizeChatId(context.getCurrentChatId?.()) !== target_chat_id) {
-    return false;
-  }
-
-  if (chat.is_group && chat.group) {
-    return String(context.groupId ?? '') === chat.group;
-  }
-  if (!chat.avatar || context.groupId) {
-    return false;
-  }
-  const characters: any[] = Array.isArray(context.characters) ? context.characters : getCharacterList();
-  const character_id = characters.findIndex(character => character?.avatar === chat.avatar);
-  return character_id !== -1 && String(context.characterId) === String(character_id);
 }
 
 function createRecentChatElement(chat: RecentChat, on_open: (chat: RecentChat) => void): JQuery<HTMLElement> {
@@ -1510,328 +1121,6 @@ function mountDrawerEnhancements(onDrawerOpen?: (drawerId: string) => void): { d
         }
       });
       original_toggle_attributes.clear();
-    },
-  };
-}
-
-async function showFailsafeRestoreConfirm(
-  store: ReturnType<typeof useModernLayoutStore>,
-): Promise<void> {
-  const host_window = getHostWindow() as any;
-  const st = host_window.SillyTavern;
-  const POPUP_TYPE = st?.POPUP_TYPE;
-  const POPUP_RESULT = st?.POPUP_RESULT;
-
-  if (typeof st?.callGenericPopup !== 'function') {
-    if (host_window.confirm('将立即还原原始布局，确认继续？')) {
-      store.disableModernLayout();
-      toastr.warning('已关闭现代化界面。', SCRIPT_NAME);
-    }
-    return;
-  }
-
-  const result = await st.callGenericPopup(
-    `将立即还原 ${getHostProductName(getHostDocument())} 原始布局，并保持关闭状态。之后可在酒馆助手设置里重新启用。`,
-    POPUP_TYPE?.CONFIRM ?? 'confirm',
-    undefined,
-    { okButton: '关闭并还原', cancelButton: '取消' },
-  );
-
-  if (result === true || result === (POPUP_RESULT?.AFFIRMATIVE ?? 1)) {
-    store.disableModernLayout();
-    toastr.warning('已关闭现代化界面。', SCRIPT_NAME);
-  }
-}
-
-function mountFailsafeRestore(store: ReturnType<typeof useModernLayoutStore>): { destroy: () => void } {
-  const host_document = getHostDocument();
-  const host_window = getHostWindow();
-  let typed_buffer = '';
-  let is_prompt_open = false;
-
-  const openConfirm = async () => {
-    if (is_prompt_open || !store.is_active) {
-      return;
-    }
-    is_prompt_open = true;
-    try {
-      await showFailsafeRestoreConfirm(store);
-    } finally {
-      is_prompt_open = false;
-    }
-  };
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey || event.key.length !== 1) {
-      return;
-    }
-    typed_buffer = `${typed_buffer}${event.key.toLowerCase()}`.slice(-FAILSAFE_KEY_SEQUENCE.length);
-    if (typed_buffer === FAILSAFE_KEY_SEQUENCE) {
-      typed_buffer = '';
-      openConfirm();
-    }
-  };
-
-  const appendShortcut = (panel: Element) => {
-    const shortcuts = panel.querySelector<HTMLElement>('.welcomeShortcuts');
-    if (!shortcuts || shortcuts.querySelector(`.${FAILSAFE_SHORTCUT_CLASS}`)) {
-      return;
-    }
-
-    const button = host_document.createElement('button');
-    button.type = 'button';
-    button.className = `menu_button menu_button_icon ${FAILSAFE_SHORTCUT_CLASS}`;
-    button.title = '关闭现代化界面并还原原始布局';
-    button.setAttribute('aria-label', '重置界面');
-    const icon = host_document.createElement('i');
-    icon.className = 'fa-solid fa-arrow-rotate-left';
-    icon.setAttribute('aria-hidden', 'true');
-    const label = host_document.createElement('span');
-    label.textContent = '重置界面';
-    button.append(icon, label);
-    shortcuts.append(button);
-  };
-
-  const scanForWelcomePanels = (root: ParentNode) => {
-    if (root instanceof host_window.Element && root.matches('.welcomePanel')) {
-      appendShortcut(root);
-    }
-    root.querySelectorAll('.welcomePanel').forEach(appendShortcut);
-  };
-
-  const onFailsafeShortcutClick = (event: MouseEvent) => {
-    const target = event.target instanceof host_window.Element ? event.target : null;
-    if (!target?.closest(`.${FAILSAFE_SHORTCUT_CLASS}`)) {
-      return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    openConfirm();
-  };
-
-  scanForWelcomePanels(host_document);
-  const welcome_observer = new host_window.MutationObserver(mutations => {
-    mutations.forEach(mutation => {
-      mutation.addedNodes.forEach(node => {
-        if (node instanceof host_window.Element) {
-          scanForWelcomePanels(node);
-        }
-      });
-    });
-  });
-  const chat = host_document.querySelector('#chat');
-  if (chat) {
-    welcome_observer.observe(chat, { childList: true, subtree: true });
-  }
-
-  host_document.addEventListener('keydown', onKeyDown, true);
-  host_document.addEventListener('click', onFailsafeShortcutClick, true);
-
-  return {
-    destroy: () => {
-      welcome_observer.disconnect();
-      host_document.removeEventListener('keydown', onKeyDown, true);
-      host_document.removeEventListener('click', onFailsafeShortcutClick, true);
-      host_document.querySelectorAll(`.${FAILSAFE_SHORTCUT_CLASS}`).forEach(button => button.remove());
-    },
-  };
-}
-
-type FloatingInlineStyles = {
-  maxWidth: string;
-  maxHeight: string;
-  left: string;
-  top: string;
-};
-
-type FloatingStyleRecord = {
-  original: FloatingInlineStyles;
-  applied: Partial<FloatingInlineStyles>;
-};
-
-function setTrackedFloatingStyle(
-  element: HTMLElement,
-  property: keyof FloatingInlineStyles,
-  value: string,
-  records: Map<HTMLElement, FloatingStyleRecord>,
-) {
-  let record = records.get(element);
-  if (!record) {
-    record = {
-      original: {
-        maxWidth: element.style.maxWidth,
-        maxHeight: element.style.maxHeight,
-        left: element.style.left,
-        top: element.style.top,
-      },
-      applied: {},
-    };
-    records.set(element, record);
-  } else if (record.applied[property] !== undefined && element.style[property] !== record.applied[property]) {
-    record.original[property] = element.style[property];
-  }
-  if (element.style[property] !== value) {
-    element.style[property] = value;
-  }
-  record.applied[property] = value;
-}
-
-function clampFloatingElement(element: HTMLElement, records: Map<HTMLElement, FloatingStyleRecord>) {
-  const host_window = element.ownerDocument.defaultView ?? getHostWindow();
-  const style = host_window.getComputedStyle(element);
-  if (
-    style.display === 'none' ||
-    style.visibility === 'hidden' ||
-    (style.position !== 'absolute' && style.position !== 'fixed')
-  ) {
-    return;
-  }
-
-  const rect = element.getBoundingClientRect();
-  if (rect.width < 8 || rect.height < 8) {
-    return;
-  }
-
-  const margin = 8;
-  const max_width = Math.max(160, host_window.innerWidth - margin * 2);
-  const max_height = Math.max(120, host_window.innerHeight - margin * 2);
-  const max_width_value = `${max_width}px`;
-  const max_height_value = `${max_height}px`;
-
-  const next_left = Math.min(Math.max(rect.left, margin), host_window.innerWidth - Math.min(rect.width, max_width) - margin);
-  const next_top = Math.min(Math.max(rect.top, margin), host_window.innerHeight - Math.min(rect.height, max_height) - margin);
-  const should_adjust_left = Math.abs(next_left - rect.left) > 1;
-  const should_adjust_top = Math.abs(next_top - rect.top) > 1;
-  const offset_parent = (should_adjust_left || should_adjust_top) && style.position === 'absolute' ? element.offsetParent : null;
-  const offset_parent_rect = offset_parent?.getBoundingClientRect();
-  let left_value: string | undefined;
-  let top_value: string | undefined;
-
-  if (should_adjust_left) {
-    const margin_left = parseCssPixelValue(style.marginLeft, 0);
-    const left =
-      style.position === 'fixed'
-        ? next_left
-        : offset_parent && offset_parent_rect
-          ? next_left - offset_parent_rect.left - offset_parent.clientLeft + offset_parent.scrollLeft - margin_left
-          : next_left + host_window.scrollX - margin_left;
-    left_value = `${left}px`;
-  }
-  if (should_adjust_top) {
-    const margin_top = parseCssPixelValue(style.marginTop, 0);
-    const top =
-      style.position === 'fixed'
-        ? next_top
-        : offset_parent && offset_parent_rect
-          ? next_top - offset_parent_rect.top - offset_parent.clientTop + offset_parent.scrollTop - margin_top
-          : next_top + host_window.scrollY - margin_top;
-    top_value = `${top}px`;
-  }
-
-  setTrackedFloatingStyle(element, 'maxWidth', max_width_value, records);
-  setTrackedFloatingStyle(element, 'maxHeight', max_height_value, records);
-  if (left_value !== undefined) {
-    setTrackedFloatingStyle(element, 'left', left_value, records);
-  }
-  if (top_value !== undefined) {
-    setTrackedFloatingStyle(element, 'top', top_value, records);
-  }
-}
-
-function mountFloatingMenuPositioner(): { destroy: () => void } {
-  const host_document = getHostDocument();
-  const host_window = host_document.defaultView ?? window;
-  const selectors = [
-    '.select2-container--open',
-    '.select2-dropdown',
-    '.ui-autocomplete',
-    '.list-group',
-    '#export_format_popup',
-    '#rawPromptPopup',
-  ];
-  const selector = selectors.join(', ');
-  const style_records = new Map<HTMLElement, FloatingStyleRecord>();
-  let frame = 0;
-
-  const clampAll = () => {
-    frame = 0;
-    style_records.forEach((_, element) => {
-      if (!element.isConnected) {
-        style_records.delete(element);
-      }
-    });
-    host_document.querySelectorAll<HTMLElement>(selector).forEach(element => {
-      clampFloatingElement(element, style_records);
-    });
-  };
-
-  const hasTrackedFloating = () => {
-    for (const element of style_records.keys()) {
-      if (element.isConnected) return true;
-    }
-    return false;
-  };
-
-  const schedule = (force = false) => {
-    if (host_document.body.classList.contains(BODY_CLASS_RESIZING)) {
-      return;
-    }
-    if (frame !== 0) {
-      return;
-    }
-    // 没有正在显示的浮层时不必为每次点击/聚焦跑一遍全文档查询。
-    if (!force && !hasTrackedFloating()) {
-      return;
-    }
-    frame = host_window.requestAnimationFrame(clampAll);
-  };
-
-  const containsFloatingElement = (node: Node) =>
-    node instanceof host_window.Element && (node.matches(selector) || Boolean(node.querySelector(selector)));
-  const observer = new host_window.MutationObserver(mutations => {
-    for (const mutation of mutations) {
-      for (const node of mutation.addedNodes) {
-        if (containsFloatingElement(node)) {
-          schedule(true);
-          return;
-        }
-      }
-    }
-  });
-  observer.observe(host_document.body, { childList: true });
-  const handlePopupInput = (event: Event) => {
-    if (
-      event.target instanceof host_window.Element &&
-      event.target.matches('.ui-autocomplete-input, .select2-search__field')
-    ) {
-      schedule(true);
-    }
-  };
-  const handleGlobalPointer = () => schedule();
-  const handleGlobalResize = () => schedule();
-  host_document.addEventListener('click', handleGlobalPointer, true);
-  host_document.addEventListener('focusin', handleGlobalPointer, true);
-  host_document.addEventListener('input', handlePopupInput, true);
-  host_window.addEventListener('resize', handleGlobalResize);
-
-  return {
-    destroy: () => {
-      if (frame !== 0) {
-        host_window.cancelAnimationFrame(frame);
-      }
-      observer.disconnect();
-      host_document.removeEventListener('click', handleGlobalPointer, true);
-      host_document.removeEventListener('focusin', handleGlobalPointer, true);
-      host_document.removeEventListener('input', handlePopupInput, true);
-      host_window.removeEventListener('resize', handleGlobalResize);
-      style_records.forEach((record, element) => {
-        (Object.keys(record.applied) as Array<keyof FloatingInlineStyles>).forEach(property => {
-          if (element.style[property] === record.applied[property]) {
-            element.style[property] = record.original[property];
-          }
-        });
-      });
-      style_records.clear();
     },
   };
 }
@@ -2959,8 +2248,8 @@ function mountActiveRuntime(store: ReturnType<typeof useModernLayoutStore>): { d
     cleanups.push(mountExtensionSettings(store).destroy);
     cleanups.push(mountMenuCleanerCompatibility().destroy);
     cleanups.push(mountSidebarNavSizer().destroy);
-    cleanups.push(mountFailsafeRestore(store).destroy);
-    cleanups.push(mountFloatingMenuPositioner().destroy);
+    cleanups.push(mountFailsafeRestore(store, getHostProductName).destroy);
+    cleanups.push(mountFloatingMenuPositioner(BODY_CLASS_RESIZING).destroy);
     cleanups.push(mountQuickReplyController(store).destroy);
     cleanups.push(mountResponsiveMode(store).destroy);
     cleanups.push(mountResizeHandles(store).destroy);

@@ -662,16 +662,17 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer
   z-index: var(--th-modern-z-sticky, 4);
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  /* 抽屉本身可能很窄（和视口宽度无关），所以按容器宽度而不是媒体查询来裁剪次要信息；
-     同时允许换行，避免分页控件被 overflow 静默裁掉后看不见也滚不到。 */
+  justify-content: space-between;
+  gap: 0.4rem;
   container-type: inline-size;
-  flex-wrap: wrap;
-  row-gap: 0.3rem;
+  flex-wrap: nowrap;
   min-width: 0;
-  padding: 0.26rem 0.38rem;
+  padding: 0.35rem 0.5rem;
   border-top: 1px solid var(--th-modern-wi-border);
   background-color: var(--th-modern-wi-panel);
+  --th-wi-pager-height: 30px;
+  --th-wi-pager-surface: color-mix(in srgb, var(--SmartThemeBodyColor) 5%, transparent);
+  --th-wi-pager-surface-hover: color-mix(in srgb, var(--SmartThemeBodyColor) 11%, transparent);
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer:empty {
@@ -679,12 +680,12 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination {
-  display: inline-flex;
+  display: flex;
   flex: 1 1 auto;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.35rem;
   min-width: 0;
-  min-height: var(--th-modern-wi-control-size);
+  min-height: var(--th-wi-pager-height);
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -695,55 +696,162 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs {
-  display: inline-flex;
-  flex-wrap: wrap;
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 0.25rem;
-  row-gap: 0.3rem;
-  min-height: var(--th-modern-wi-control-size);
+  gap: 0.35rem;
+  min-height: var(--th-wi-pager-height);
 }
 
-body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-size-changer,
-body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination select {
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-size-changer {
+  display: inline-flex;
+  align-items: center;
   flex: 0 0 auto;
+  margin-inline-start: auto;
+  margin-block: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination select {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  display: inline-block;
   width: auto;
-  max-width: 5.5rem;
+  min-width: 0;
+  max-width: none;
+  height: var(--th-wi-pager-height);
+  min-height: var(--th-wi-pager-height);
+  margin: 0;
+  padding: 0 1.65rem 0 0.6rem !important;
+  border: 1px solid var(--th-modern-wi-border) !important;
+  border-radius: 8px !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background-color: var(--th-wi-pager-surface) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%23b8b8b8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.5rem center !important;
+  background-size: 0.72rem 0.72rem !important;
+  box-shadow: none !important;
+  color: var(--SmartThemeBodyColor);
+  font-size: calc(var(--mainFontSize) * 0.811);
+  line-height: normal;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color var(--th-modern-motion-duration, 160ms) var(--th-modern-ease-standard, ease),
+    border-color var(--th-modern-motion-duration, 160ms) var(--th-modern-ease-standard, ease);
+}
+
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination select:hover {
+  background-color: var(--th-wi-pager-surface-hover) !important;
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-pages ul {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.18rem;
+  gap: 2px;
+  margin: 0;
+  padding: 2px;
+  list-style: none;
+  border: 1px solid var(--th-modern-wi-border);
+  border-radius: 8px;
+  background-color: var(--th-wi-pager-surface);
+}
+
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-pages li {
+  display: inline-flex;
   margin: 0;
   padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-pages li.is-elided {
   display: none;
 }
 
-body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-pages a,
-body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-size-changer,
-body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination select {
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-pages a {
   box-sizing: border-box;
-  min-height: 1.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--th-wi-pager-height) - 4px);
+  height: calc(var(--th-wi-pager-height) - 6px);
+  min-height: calc(var(--th-wi-pager-height) - 6px);
   margin: 0;
+  padding: 0 0.42rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--SmartThemeBodyColor);
+  font-size: calc(var(--mainFontSize) * 0.811);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--th-modern-motion-duration, 160ms) var(--th-modern-ease-standard, ease),
+    color var(--th-modern-motion-duration, 160ms) var(--th-modern-ease-standard, ease),
+    opacity var(--th-modern-motion-duration, 160ms) var(--th-modern-ease-standard, ease);
+}
+
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-pages a:hover {
+  background-color: var(--th-wi-pager-surface-hover);
+}
+
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-pages li.active > a {
+  background-color: color-mix(in srgb, var(--th-modern-accent, var(--SmartThemeQuoteColor)) 22%, transparent);
+  color: var(--SmartThemeBodyColor);
+  font-weight: 600;
+}
+
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-pages li.disabled > a {
+  opacity: 0.34;
+  pointer-events: none;
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-nav {
   color: var(--th-modern-wi-muted);
   font-size: calc(var(--mainFontSize) * 0.811);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer .th-modern-wi-page-jump-slot {
+  display: inline-flex;
+  align-items: center;
+  margin-inline: 2px;
+  padding-inline: 2px;
+  border-inline: 1px solid color-mix(in srgb, var(--SmartThemeBodyColor) 10%, transparent);
+}
+
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-page-jump {
+  box-sizing: border-box;
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.1rem;
+  height: calc(var(--th-wi-pager-height) - 6px);
+  padding: 0 0.38rem 0 0.2rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
   color: var(--th-modern-wi-muted);
   font-size: calc(var(--mainFontSize) * 0.811);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  cursor: text;
+  transition: background-color var(--th-modern-motion-duration, 160ms) var(--th-modern-ease-standard, ease);
+}
+
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-page-jump:hover,
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-page-jump:focus-within {
+  background-color: var(--th-wi-pager-surface-hover);
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-page-jump[hidden] {
@@ -752,15 +860,37 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-page-jump[h
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-page-jump-input {
   box-sizing: border-box;
-  width: 3.4rem;
-  height: 1.85rem;
+  width: 1.75rem;
+  height: 100%;
+  min-height: 0;
   margin: 0;
-  padding: 0 0.35rem;
-  border: 1px solid var(--th-modern-wi-border);
-  border-radius: 7px;
-  background-color: var(--th-modern-wi-button-bg);
+  padding: 0 0.1rem !important;
+  border: 0 !important;
+  border-radius: 4px;
+  background: transparent !important;
+  box-shadow: none !important;
   color: var(--SmartThemeBodyColor);
+  font-size: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-page-jump-input::-webkit-outer-spin-button,
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-page-jump-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-page-jump-input:focus {
+  outline: none !important;
+}
+
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-page-jump-total {
+  color: var(--th-modern-wi-muted);
+  user-select: none;
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-toolbar .menu_button {
@@ -2145,48 +2275,17 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-active-edit
   }
 
   body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination {
-    flex: 1 1 12rem;
+    flex: 1 1 auto;
     justify-content: flex-start;
-    min-height: var(--th-modern-wi-control-size);
+    min-height: var(--th-wi-pager-height);
   }
 
   body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs {
     display: flex;
     flex: 1 1 auto;
     align-items: center;
-    gap: 0.25rem;
-    min-height: 1.75rem;
-  }
-
-  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-pages ul {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    margin: 0;
-    padding: 0;
-  }
-
-  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-pages li,
-  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-pages a,
-  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-size-changer,
-  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination select {
-    min-width: 1.9rem;
-    min-height: 1.75rem;
-  }
-
-  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-pages a,
-  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-size-changer,
-  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination select {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding-inline: 0.5rem;
-    border: 1px solid var(--th-modern-wi-border);
-    border-radius: 8px;
-    background-color: var(--th-modern-wi-button-bg);
-    color: var(--SmartThemeBodyColor);
-    line-height: 1.2;
-    text-decoration: none;
+    gap: 0.3rem;
+    min-height: var(--th-wi-pager-height);
   }
 
   body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-nav {
@@ -2532,34 +2631,23 @@ body.th-modern-enabled .th-modern-wi-no-world :is(.th-modern-wi-toolbar, #world_
   }
 }
 
-/* ---------- 分页条：窄抽屉拆成「翻页 + 每页条数」/「跳页」两行 ---------- */
+/* ---------- 分页条：保持紧凑单行，窄容器裁剪次要文本与首尾页按钮 ---------- */
 @container (max-width: 40rem) {
-  /* 第一行：翻页按钮靠左、每页条数靠右 */
-  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination {
-    flex: 1 1 100%;
-  }
-
-  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs {
-    display: flex;
-    width: 100%;
-  }
-
-  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-size-changer,
-  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination select {
-    margin-inline-start: auto;
-  }
-
-  /* 「1-25 .. 33」条目区间与右侧总页数重复，窄抽屉让位给翻页按钮；
+  /* 「1-25 .. 33」条目区间与右侧总页数重复，窄抽屉让位给单行分页控件；
      :not(:has(select)) 兜底：万一宿主把每页条数下拉放在 nav 里，就整块保留。 */
   body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer .paginationjs-nav:not(:has(select)) {
     display: none;
   }
+}
 
-  /* 第二行：跳页独占一行靠右，上方一条细分隔线把两组分开 */
-  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer .th-modern-wi-page-jump {
-    flex: 1 1 100%;
-    justify-content: flex-end;
-    padding-top: 0.4rem;
-    border-top: 1px solid var(--th-modern-wi-border);
+@container (max-width: 16rem) {
+  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination .paginationjs-pages li.th-wi-pg-edge {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer {
+    --th-wi-pager-height: 36px;
   }
 }
