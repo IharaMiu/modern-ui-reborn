@@ -2504,9 +2504,16 @@ export function mountWorldInfoEditor(store: Store): { destroy: () => void } {
     let worldSelects: ReturnType<typeof mountMobileWorldSelects> | undefined;
     let observedWorldInfo: HTMLElement | null = null;
     let scheduledSync = 0;
-    let drawerRetry = 0;
+    let drawerRetries: number[] = [];
 
     const findWorldInfo = () => hostDocument.querySelector<HTMLElement>('#WorldInfo');
+
+    const clearDrawerRetries = () => {
+        for (const timer of drawerRetries) {
+            hostWindow.clearTimeout(timer);
+        }
+        drawerRetries = [];
+    };
 
     const unmount = (): boolean => {
         const didMount = controller?.destroy() ?? false;
@@ -2540,7 +2547,6 @@ export function mountWorldInfoEditor(store: Store): { destroy: () => void } {
             unmount();
         }
         observeWorldInfo(worldInfo);
-        syncWorldSelects(shouldEnable, store.settings.modernWorldSelect);
         const isOpen = worldInfo?.classList.contains('openDrawer') ?? false;
         worldInfo?.classList.toggle(WORLD_INFO_ENABLED_CLASS, shouldEnable && (isOpen || Boolean(controller)));
         if (shouldEnable && isOpen) {
@@ -2551,14 +2557,21 @@ export function mountWorldInfoEditor(store: Store): { destroy: () => void } {
         } else if (unmount()) {
             refreshOriginalEditor(hostDocument);
         }
+        syncWorldSelects(shouldEnable, store.settings.modernWorldSelect);
     };
 
     const handleDocumentClick = (event: MouseEvent) => {
         const target = targetToElement(event.target);
         if (!target?.closest('#WIDrawerIcon, .drawer-toggle:has(#WIDrawerIcon), [data-target="WorldInfo"]')) return;
         scheduleSync();
-        hostWindow.clearTimeout(drawerRetry);
-        drawerRetry = hostWindow.setTimeout(scheduleSync, 180);
+        clearDrawerRetries();
+        for (const delay of [120, 260]) {
+            const timer = hostWindow.setTimeout(() => {
+                drawerRetries = drawerRetries.filter(id => id !== timer);
+                scheduleSync();
+            }, delay);
+            drawerRetries.push(timer);
+        }
     };
     hostDocument.addEventListener('click', handleDocumentClick, true);
 
@@ -2573,13 +2586,25 @@ export function mountWorldInfoEditor(store: Store): { destroy: () => void } {
     // 启动时面板可能尚未创建，宿主也可能替换整个面板或延迟填充编辑区。
     // 观察整个 body 的 childList 会在流式输出时被逐帧触发，这里先用 id 集合做 O(1) 命中，
     // 再排除聊天区/提示条（世界书面板不会出现在里面），最后才退到 querySelector。
-    const WORLD_INFO_IDS = new Set(['WorldInfo', 'world_popup', 'world_popup_entries_list', 'world_editor_select']);
-    const WORLD_INFO_SELECTOR = '#WorldInfo, #world_popup, #world_popup_entries_list, #world_editor_select';
+    const WORLD_INFO_IDS = new Set([
+        'WorldInfo',
+        'wi-holder',
+        'wiTopBlock',
+        'WIMultiSelector',
+        'world_info',
+        'world_popup',
+        'world_create_button',
+        'world_popup_entries_list',
+        'world_editor_select',
+    ]);
+    const WORLD_INFO_SELECTOR =
+        '#WorldInfo, #wi-holder, #wiTopBlock, #WIMultiSelector, #world_info, #world_popup, #world_create_button, #world_popup_entries_list, #world_editor_select';
     const nodeTouchesWorldInfo = (node: Node): boolean => {
-        if (!(node instanceof HTMLElement)) return false;
-        if (WORLD_INFO_IDS.has(node.id)) return true;
-        if (node.closest('#chat, #toast-container')) return false;
-        return node.firstElementChild ? node.querySelector(WORLD_INFO_SELECTOR) !== null : false;
+        if (node.nodeType !== 1) return false;
+        const element = node as HTMLElement;
+        if (WORLD_INFO_IDS.has(element.id)) return true;
+        if (element.closest('#chat, #toast-container')) return false;
+        return element.firstElementChild ? element.querySelector(WORLD_INFO_SELECTOR) !== null : false;
     };
     const documentObserver = new hostWindow.MutationObserver(mutations => {
         for (const mutation of mutations) {
@@ -2623,7 +2648,7 @@ export function mountWorldInfoEditor(store: Store): { destroy: () => void } {
             observer?.disconnect();
             documentObserver.disconnect();
             hostDocument.removeEventListener('click', handleDocumentClick, true);
-            hostWindow.clearTimeout(drawerRetry);
+            clearDrawerRetries();
             if (scheduledSync) {
                 hostWindow.cancelAnimationFrame(scheduledSync);
                 scheduledSync = 0;

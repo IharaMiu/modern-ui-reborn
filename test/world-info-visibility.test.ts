@@ -119,9 +119,20 @@ for (const width of [1280, 800, 390]) {
         delayedPopup.remove();
         const controller = mountWorldInfoEditor({is_active:true, settings:{modernWorldInfoEditor:true, modernWorldSelect:true}});
         await tick();
+        initialPanel.classList.remove('openDrawer');
         document.body.prepend(initialPanel);
-        await tick();
         initialPanel.append(delayedPopup);
+        await tick();
+        check(!initialPanel.classList.contains('th-modern-world-select-custom') && !initialPanel.querySelector('.th-modern-mobile-world-control'), 'closed startup panel is left untouched for host parking');
+        const startupParked = ['world_info', 'world_editor_select'].map(id => {
+          const el = document.getElementById(id);
+          const record = { el, parent: el.parentNode, next: el.nextSibling };
+          el.remove();
+          return record;
+        });
+        await tick();
+        initialPanel.classList.add('openDrawer');
+        for (const item of startupParked) item.parent.insertBefore(item.el, item.next);
         await tick(); checkSelectors('initial selectors visible');
         const panel = document.getElementById('WorldInfo');
         const multiButton = panel.querySelector('.th-modern-wi-multi-toggle');
@@ -325,6 +336,40 @@ for (const width of [1280, 800, 390]) {
         check(editorSelect.value === 'new-B' && nativeRefreshes === 5 && visible(replacementList.querySelector('.world_entry')), 'reopening restores a temporarily detached selector and its entries');
         await tick();
         check(nativeRefreshes === 5, 'entry recovery produces one native reload');
+        {
+          // Simulate TauriTavern synchronously parking selectors + Select2 via { parent, nextSibling } on close,
+          // then unparking asynchronously after openDrawer is restored.
+          const nodesToPark = [];
+          for (const id of ['world_info', 'world_editor_select']) {
+            const sel = document.getElementById(id);
+            const s2 = sel.nextElementSibling?.classList.contains('select2-container') ? sel.nextElementSibling : null;
+            if (s2) nodesToPark.push(s2);
+            nodesToPark.push(sel);
+          }
+          const parkedRecords = nodesToPark.map(node => {
+            const record = { node, parent: node.parentNode, next: node.nextSibling };
+            node.remove();
+            return record;
+          });
+          replacementPanel.classList.remove('openDrawer');
+          await tick();
+          replacementPanel.classList.add('openDrawer');
+          await tick();
+          for (const record of parkedRecords.reverse()) {
+            record.parent.insertBefore(record.node, record.next);
+          }
+          await tick();
+          checkSelectors('synchronous nextSibling parking and delayed unpark restores both selectors');
+          check(!replacementPanel.querySelector('.th-modern-mobile-world-parked-anchor'), 'parked anchors cleaned up after unpark');
+
+          // Verify CSS :has() atomic fallback: if a trigger wrapper is abruptly dropped, Select2/source is never left hidden on that frame.
+          const editorS2 = editorSelect.nextElementSibling?.classList.contains('select2-container') ? editorSelect.nextElementSibling : editorSelect;
+          const droppedCtrl = replacementPanel.querySelector('.th-modern-mobile-world-control[data-source="world_editor_select"]');
+          droppedCtrl.remove();
+          check(getComputedStyle(editorS2).display !== 'none', 'CSS :has() immediately reveals native/Select2 control when modern trigger is absent');
+          await tick();
+          checkSelectors('dropped trigger wrapper self-heals on next frame');
+        }
         editorSelect.options[1].remove();
         await tick();
         check(enhancer.selectedWorldName === '' && nativeRefreshes === 5, 'removing the selected book leaves no book selected');

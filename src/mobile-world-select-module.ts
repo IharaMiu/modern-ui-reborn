@@ -6,11 +6,13 @@ const SOURCE_CLASS = 'th-modern-mobile-world-source';
 const NATIVE_SOURCE_CLASS = 'th-modern-mobile-world-source-native';
 const SELECT2_SOURCE_CLASS = 'th-modern-mobile-world-select2-source';
 const CONTROL_CLASS = 'th-modern-mobile-world-control';
+const PARKED_ANCHOR_CLASS = 'th-modern-mobile-world-parked-anchor';
 const PICKER_CLASS = 'th-modern-mobile-world-picker';
 const CUSTOM_MODE_CLASS = 'th-modern-world-select-custom';
 const GLOBAL_FAVORITES_KEY = 'th_modern_world_book_favorites';
 const RENAME_INTENT_TIMEOUT_MS = 30_000;
 const SEARCH_DELAY_MS = 90;
+const PANEL_OPEN_VERIFY_DELAYS_MS = [120, 260];
 const PICKER_ROW_HEIGHT = 52;
 const VIRTUAL_LIST_THRESHOLD = 128;
 const ROW_OVERSCAN = 4;
@@ -149,6 +151,15 @@ function targetToElement(target: EventTarget | null): Element | null {
   return candidate.nodeType === 3 ? candidate.parentElement ?? null : null;
 }
 
+function isElementNode(node: unknown): node is HTMLElement {
+  return Boolean(node && typeof node === 'object' && (node as Node).nodeType === 1);
+}
+
+function isInsideClosedWorldInfo(element: Element): boolean {
+  const worldInfo = element.closest('#WorldInfo');
+  return Boolean(worldInfo && !worldInfo.classList.contains('openDrawer'));
+}
+
 class MobileWorldSelectManager {
   private readonly document: Document;
   private readonly window: HostWindow;
@@ -156,6 +167,8 @@ class MobileWorldSelectManager {
   private readonly panelObserver: MutationObserver;
   private readonly documentObserver: MutationObserver;
   private readonly controllers: MobileWorldSelectController[] = [];
+  private readonly parkedAnchors = new Map<string, Set<HTMLElement>>();
+  private openVerifyTimers: number[] = [];
   private observedWorldInfo: Element | null = null;
   private readonly lastTabs = new Map<string, PickerTab>();
   private favorites = new Set<string>();
@@ -173,19 +186,42 @@ class MobileWorldSelectManager {
     this.window = getHostWindow() as HostWindow;
     this.panelObserver = new this.window.MutationObserver(() => {
       if (!this.document.querySelector('#WorldInfo.openDrawer')) {
+        this.clearOpenVerifyTimers();
         this.closePicker();
+        // 抽屉关闭时立即卸载 #WorldInfo 内的现代选择器：
+        // 若源节点仍在 DOM 中，立刻移除 wrapper 可避免宿主稍后暂存时将 wrapper 记作 nextSibling；
+        // 若宿主已同步暂存源节点并留下 wrapper，则将其降级为隐藏锚点保留在原父节点，防止宿主恢复时 insertBefore 报错。
+        this.unmountClosedWorldInfoControllers();
         return;
       }
-      // 抽屉打开过程中宿主会重建/搬移节点，现代触发按钮可能在这期间被挤掉，
-      // 而源 select 仍被现代模式 CSS 藏着——结果就是一个空框。打开时补一次校验。
+      // 抽屉打开过程中宿主会恢复暂存节点或执行 slideToggle(200)，立即刷新并在动画窗口后补校验。
       this.scheduleControllerRefresh();
+      this.scheduleOpenPanelVerification();
     });
     const selector = `#WorldInfo, .${CONTROL_CLASS}, .select2-container, ${CONTROLLER_CONFIGS.map(config => config.selector).join(', ')}`;
+    const isRelevantNode = (node: Node): boolean => {
+      if (!isElementNode(node) || node.classList.contains(PARKED_ANCHOR_CLASS)) {
+        return false;
+      }
+      if (node.matches(selector)) {
+        return true;
+      }
+      return node.firstElementChild !== null && node.querySelector(selector) !== null;
+    };
     this.documentObserver = new this.window.MutationObserver(mutations => {
-      if (mutations.some(mutation => [...mutation.addedNodes, ...mutation.removedNodes].some(node =>
-        node instanceof this.window.HTMLElement && (node.matches(selector) || node.querySelector(selector)),
-      ))) {
-        this.scheduleControllerRefresh();
+      for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) {
+          if (isRelevantNode(node)) {
+            this.scheduleControllerRefresh();
+            return;
+          }
+        }
+        for (const node of mutation.removedNodes) {
+          if (isRelevantNode(node)) {
+            this.scheduleControllerRefresh();
+            return;
+          }
+        }
       }
     });
   }
@@ -200,6 +236,7 @@ class MobileWorldSelectManager {
   destroy(): void {
     this.panelObserver.disconnect();
     this.documentObserver.disconnect();
+    this.clearOpenVerifyTimers();
     if (this.controllerRefreshFrame) {
       this.window.cancelAnimationFrame(this.controllerRefreshFrame);
       this.controllerRefreshFrame = 0;
@@ -208,6 +245,7 @@ class MobileWorldSelectManager {
     this.clearRenameIntent();
     this.closePicker();
     this.unmountControllers();
+    this.clearAllParkedAnchors();
     this.document.querySelector('#WorldInfo')?.classList.remove(CUSTOM_MODE_CLASS);
   }
 
@@ -290,9 +328,15 @@ class MobileWorldSelectManager {
   }
 
   private applyEnabledState(): void {
-    this.document.querySelector('#WorldInfo')?.classList.toggle(CUSTOM_MODE_CLASS, this.enabled);
+    const worldInfo = this.document.querySelector('#WorldInfo');
+    const shouldMarkWorldInfo = this.enabled && Boolean(worldInfo?.classList.contains('openDrawer'));
+    if (worldInfo && worldInfo.classList.contains(CUSTOM_MODE_CLASS) !== shouldMarkWorldInfo) {
+      worldInfo.classList.toggle(CUSTOM_MODE_CLASS, shouldMarkWorldInfo);
+    }
     if (!this.enabled) {
+      this.clearOpenVerifyTimers();
       this.unmountControllers();
+      this.clearAllParkedAnchors();
       return;
     }
     this.mountControllers();
@@ -305,6 +349,7 @@ class MobileWorldSelectManager {
     if (!this.enabled) return;
     const worldInfo = this.document.querySelector('#WorldInfo');
     if (worldInfo !== this.observedWorldInfo) {
+      this.clearOpenVerifyTimers();
       this.closePicker();
       this.panelObserver.disconnect();
       this.observedWorldInfo = worldInfo;
@@ -312,45 +357,167 @@ class MobileWorldSelectManager {
         this.panelObserver.observe(worldInfo, { attributes: true, attributeFilter: ['class'] });
       }
     }
+    const isWorldInfoOpen = Boolean(worldInfo?.classList.contains('openDrawer'));
+
     for (let index = this.controllers.length - 1; index >= 0; index -= 1) {
       const controller = this.controllers[index];
-      if (controller.source.isConnected) {
+      if (controller.source.isConnected && !isInsideClosedWorldInfo(controller.source)) {
         controller.syncSelect2Container();
+        this.clearParkedAnchors(controller.config.key);
         continue;
       }
       if (this.isPickerFor(controller)) {
         this.closePicker();
       }
-      controller.destroy();
+      const anchor = controller.destroy({ preserveConnectedAnchor: !controller.source.isConnected });
+      if (anchor) {
+        this.trackParkedAnchor(controller.config.key, anchor);
+      }
       this.controllers.splice(index, 1);
     }
 
     for (const config of CONTROLLER_CONFIGS) {
       for (const source of this.document.querySelectorAll<HTMLSelectElement>(config.selector)) {
-        if (source.closest('.template_element') || this.controllers.some(controller => controller.source === source)) {
+        if (
+          source.closest('.template_element') ||
+          isInsideClosedWorldInfo(source) ||
+          this.controllers.some(controller => controller.source === source)
+        ) {
           continue;
         }
         const controller = new MobileWorldSelectController(this, source, config);
         controller.mount();
         controller.setNativeMode(!this.enabled);
         this.controllers.push(controller);
+        this.clearParkedAnchors(config.key);
       }
     }
 
     // 兜底：源还带着「现代模式」标记却没有对应控制器，说明触发按钮在宿主重建节点时丢了。
-    // 直接解除标记让原生下拉回来，避免停在「select 被藏起来、按钮又不在」的空框状态。
+    // 直接解除源与关联 Select2 容器的隐藏标记让原生下拉回来，避免停在空框状态。
     for (const source of this.document.querySelectorAll<HTMLElement>(`.${SOURCE_CLASS}`)) {
       if (source.closest('.template_element') || this.controllers.some(controller => controller.source === source)) {
         continue;
       }
       source.classList.remove(SOURCE_CLASS);
+      let sibling = source.nextElementSibling;
+      while (sibling && (sibling.classList.contains(CONTROL_CLASS) || sibling.classList.contains(PARKED_ANCHOR_CLASS))) {
+        sibling = sibling.nextElementSibling;
+      }
+      if (sibling?.classList.contains(SELECT2_SOURCE_CLASS)) {
+        sibling.classList.remove(SELECT2_SOURCE_CLASS);
+      }
       if (!this.missingControlNotified) {
         this.missingControlNotified = true;
         console.warn('[现代化界面] 世界书选择器控件缺失，已回退为原生下拉。', source.id || source.className);
       }
     }
 
-    worldInfo?.classList.toggle(CUSTOM_MODE_CLASS, true);
+    for (const controller of this.controllers) {
+      controller.ensureSurfaceCustomClass();
+    }
+    if (worldInfo && worldInfo.classList.contains(CUSTOM_MODE_CLASS) !== isWorldInfoOpen) {
+      worldInfo.classList.toggle(CUSTOM_MODE_CLASS, isWorldInfoOpen);
+    }
+  }
+
+  private unmountClosedWorldInfoControllers(): void {
+    const worldInfo = this.document.querySelector('#WorldInfo');
+    if (worldInfo && !worldInfo.classList.contains('openDrawer') && worldInfo.classList.contains(CUSTOM_MODE_CLASS)) {
+      worldInfo.classList.remove(CUSTOM_MODE_CLASS);
+    }
+    for (let index = this.controllers.length - 1; index >= 0; index -= 1) {
+      const controller = this.controllers[index];
+      const inClosedWorldInfo = !controller.source.isConnected
+        ? controller.belongsToWorldInfo()
+        : isInsideClosedWorldInfo(controller.source);
+      if (!inClosedWorldInfo) {
+        continue;
+      }
+      if (this.isPickerFor(controller)) {
+        this.closePicker();
+      }
+      const anchor = controller.destroy({ preserveConnectedAnchor: !controller.source.isConnected });
+      if (anchor) {
+        this.trackParkedAnchor(controller.config.key, anchor);
+      }
+      this.controllers.splice(index, 1);
+    }
+  }
+
+  private scheduleOpenPanelVerification(): void {
+    this.clearOpenVerifyTimers();
+    for (const delay of PANEL_OPEN_VERIFY_DELAYS_MS) {
+      const timer = this.window.setTimeout(() => {
+        this.openVerifyTimers = this.openVerifyTimers.filter(id => id !== timer);
+        if (!this.enabled || !this.document.querySelector('#WorldInfo.openDrawer')) {
+          return;
+        }
+        if (this.needsWorldInfoControllerHeal()) {
+          this.mountControllers();
+        }
+      }, delay);
+      this.openVerifyTimers.push(timer);
+    }
+  }
+
+  private clearOpenVerifyTimers(): void {
+    for (const timer of this.openVerifyTimers) {
+      this.window.clearTimeout(timer);
+    }
+    this.openVerifyTimers = [];
+  }
+
+  private needsWorldInfoControllerHeal(): boolean {
+    const worldInfo = this.document.querySelector('#WorldInfo.openDrawer');
+    if (!worldInfo) {
+      return false;
+    }
+    if (!worldInfo.classList.contains(CUSTOM_MODE_CLASS)) {
+      return true;
+    }
+    for (const config of CONTROLLER_CONFIGS) {
+      for (const source of worldInfo.querySelectorAll<HTMLSelectElement>(config.selector)) {
+        if (source.closest('.template_element')) {
+          continue;
+        }
+        const controller = this.controllers.find(item => item.source === source);
+        if (!controller || !controller.isHealthy()) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private trackParkedAnchor(key: string, anchor: HTMLElement): void {
+    let anchors = this.parkedAnchors.get(key);
+    if (!anchors) {
+      anchors = new Set();
+      this.parkedAnchors.set(key, anchors);
+    }
+    anchors.add(anchor);
+  }
+
+  private clearParkedAnchors(key: string): void {
+    const anchors = this.parkedAnchors.get(key);
+    if (!anchors) {
+      return;
+    }
+    for (const anchor of anchors) {
+      anchor.remove();
+    }
+    anchors.clear();
+    this.parkedAnchors.delete(key);
+  }
+
+  private clearAllParkedAnchors(): void {
+    for (const anchors of this.parkedAnchors.values()) {
+      for (const anchor of anchors) {
+        anchor.remove();
+      }
+    }
+    this.parkedAnchors.clear();
   }
 
   private unmountControllers(): void {
@@ -503,6 +670,7 @@ class MobileWorldSelectController {
   private nativeChangeHandler?: () => void;
   private syncFrame = 0;
   private nativeMode = false;
+  private belongsToWorldInfoPanel = false;
   private nativeSourceAttributes?: { tabIndex: string | null; ariaHidden: string | null };
 
   constructor(manager: MobileWorldSelectManager, source: HTMLSelectElement, config: ControllerConfig) {
@@ -519,6 +687,8 @@ class MobileWorldSelectController {
       return;
     }
 
+    this.belongsToWorldInfoPanel =
+      Boolean(this.source.closest('#WorldInfo')) || this.config.key === 'global' || this.config.key === 'editor';
     this.source.classList.add(SOURCE_CLASS);
     this.surface =
       this.source.closest<HTMLElement>('#WorldInfo, .character_world, .persona_world') ??
@@ -583,7 +753,7 @@ class MobileWorldSelectController {
     this.syncTrigger();
   }
 
-  destroy(): void {
+  destroy(options?: { preserveConnectedAnchor?: boolean }): HTMLElement | undefined {
     if (this.syncFrame) {
       this.window.cancelAnimationFrame(this.syncFrame);
       this.syncFrame = 0;
@@ -598,7 +768,20 @@ class MobileWorldSelectController {
     }
     this.trigger?.removeEventListener('click', this.openPicker);
     this.nativeReturn?.removeEventListener('click', this.returnToCustomMode);
-    this.wrapper?.remove();
+    let preservedAnchor: HTMLElement | undefined;
+    if (options?.preserveConnectedAnchor && this.wrapper?.isConnected) {
+      // 宿主暂存源 select 时可能已把 wrapper 记为 insertBefore 的 nextSibling，
+      // 降级为隐藏空锚点留在原父节点，待该选择器重新挂载后再清理。
+      const anchor = this.wrapper;
+      anchor.replaceChildren();
+      anchor.className = PARKED_ANCHOR_CLASS;
+      anchor.removeAttribute('data-source');
+      anchor.hidden = true;
+      anchor.setAttribute('aria-hidden', 'true');
+      preservedAnchor = anchor;
+    } else {
+      this.wrapper?.remove();
+    }
     this.wrapper = undefined;
     this.trigger = undefined;
     this.primaryText = undefined;
@@ -612,6 +795,41 @@ class MobileWorldSelectController {
     this.surface?.classList.remove(CUSTOM_MODE_CLASS);
     this.surface = undefined;
     this.nativeMode = false;
+    return preservedAnchor;
+  }
+
+  belongsToWorldInfo(): boolean {
+    return this.belongsToWorldInfoPanel;
+  }
+
+  ensureSurfaceCustomClass(): void {
+    if (this.nativeMode || !this.surface) {
+      return;
+    }
+    if (this.surface.id === 'WorldInfo' && !this.surface.classList.contains('openDrawer')) {
+      return;
+    }
+    if (!this.surface.classList.contains(CUSTOM_MODE_CLASS)) {
+      this.surface.classList.add(CUSTOM_MODE_CLASS);
+    }
+  }
+
+  isHealthy(): boolean {
+    if (!this.source.isConnected || !this.wrapper?.isConnected || this.wrapper.hidden) {
+      return false;
+    }
+    if (!this.source.classList.contains(SOURCE_CLASS)) {
+      return false;
+    }
+    const select2Container = this.findSelect2Container();
+    if (select2Container !== this.select2Container) {
+      return false;
+    }
+    if (select2Container && !select2Container.classList.contains(SELECT2_SOURCE_CLASS)) {
+      return false;
+    }
+    const anchor = select2Container ?? this.source;
+    return anchor.nextElementSibling === this.wrapper;
   }
 
   getOptions(): PickerOption[] {
@@ -703,12 +921,26 @@ class MobileWorldSelectController {
   }
 
   syncSelect2Container(): void {
+    if (typeof this.source.closest === 'function') {
+      const nextSurface =
+        this.source.closest<HTMLElement>('#WorldInfo, .character_world, .persona_world') ??
+        this.source.parentElement ??
+        undefined;
+      if (nextSurface && nextSurface !== this.surface) {
+        this.surface = nextSurface;
+      }
+      if (!this.source.classList.contains(SOURCE_CLASS)) {
+        this.source.classList.add(SOURCE_CLASS);
+      }
+    }
     const select2Container = this.findSelect2Container();
     const containerChanged = select2Container !== this.select2Container;
     if (containerChanged) {
       this.select2Container?.classList.remove(SELECT2_SOURCE_CLASS);
       this.select2Container = select2Container;
       this.select2Container?.classList.add(SELECT2_SOURCE_CLASS);
+    } else if (this.select2Container?.classList.contains?.(SELECT2_SOURCE_CLASS) === false) {
+      this.select2Container.classList.add(SELECT2_SOURCE_CLASS);
     }
     const anchor = this.select2Container ?? this.source;
     // 宿主可能保留 select，却删除或搬移旁边的现代按钮。
@@ -757,8 +989,11 @@ class MobileWorldSelectController {
   }
 
   private findSelect2Container(): HTMLElement | undefined {
-    const next = this.source.nextElementSibling;
-    return next instanceof this.window.HTMLElement && next.classList.contains('select2-container') ? next : undefined;
+    let next = this.source.nextElementSibling;
+    while (next && (next.classList.contains(CONTROL_CLASS) || next.classList.contains(PARKED_ANCHOR_CLASS))) {
+      next = next.nextElementSibling;
+    }
+    return isElementNode(next) && next.classList.contains('select2-container') ? next : undefined;
   }
 
   private triggerSourceChange(): void {

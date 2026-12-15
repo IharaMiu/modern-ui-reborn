@@ -111,6 +111,7 @@ export const PLUGIN_ID = 'modern-ui';
 export const PLUGIN_VERSION = __PLUGIN_VERSION__;
 
 let is_drawer_fullscreen_mode = false;
+let is_closing_drawer_via_toggle = false;
 
 type RuntimeDisposer = (options?: { unregisterUnique?: boolean }) => void;
 
@@ -746,7 +747,7 @@ function setDrawerFullscreen(content: Element, fullscreen: boolean) {
   applyDrawerFullscreenContent(content);
 }
 
-function closeDrawerContent(content: Element) {
+function closeDrawerContent(content: Element, options?: { useNativeToggle?: boolean }) {
   if (getFullscreenDrawerContent() === content) {
     removeDrawerFullscreenContent();
   }
@@ -756,10 +757,31 @@ function closeDrawerContent(content: Element) {
     return;
   }
   removeDockedDrawerPin(content as HTMLElement);
-  $content.removeClass('openDrawer pinnedOpen').addClass('closedDrawer');
-  const $icon = $content.closest('.drawer').find('.drawer-icon').first();
-  if ($icon.hasClass('openIcon')) {
-    $icon.removeClass('openIcon').addClass('closedIcon');
+
+  // 点击标题栏关闭按钮时优先走宿主原生 drawer-toggle，确保 TauriTavern Panel Runtime 的驻留/恢复状态机同步；
+  // 若无原生处理器接管（如独立测试夹具或动画锁未立即移除 openDrawer），再回退为类名切换。
+  if (options?.useNativeToggle && !is_closing_drawer_via_toggle) {
+    const drawer = content.closest('.drawer');
+    const toggle =
+      drawer?.querySelector<HTMLElement>(':scope > .drawer-toggle') ??
+      drawer?.querySelector<HTMLElement>('.drawer-toggle');
+    const clickTarget = toggle?.querySelector<HTMLElement>('.drawer-icon') ?? toggle;
+    if (clickTarget) {
+      is_closing_drawer_via_toggle = true;
+      try {
+        clickTarget.click();
+      } finally {
+        is_closing_drawer_via_toggle = false;
+      }
+    }
+  }
+
+  if ($content.hasClass('openDrawer')) {
+    $content.removeClass('openDrawer pinnedOpen').addClass('closedDrawer');
+    const $icon = $content.closest('.drawer').find('.drawer-icon').first();
+    if ($icon.hasClass('openIcon')) {
+      $icon.removeClass('openIcon').addClass('closedIcon');
+    }
   }
   syncDrawerOpenState();
 }
@@ -967,6 +989,9 @@ function mountDrawerEnhancements(onDrawerOpen?: (drawerId: string) => void): { d
   };
 
   const handleDrawerActionClick = (event: MouseEvent) => {
+    if (is_closing_drawer_via_toggle) {
+      return;
+    }
     const target = event.target instanceof host_window.Element ? event.target : null;
     const drawer_toggle = target?.closest<HTMLElement>('#top-settings-holder > .drawer > .drawer-toggle, #top-settings-holder .drawer-toggle');
     const drawer_opener = target?.closest<HTMLElement>('.drawer-opener');
@@ -1019,7 +1044,7 @@ function mountDrawerEnhancements(onDrawerOpen?: (drawerId: string) => void): { d
       return;
     }
 
-    closeDrawerContent(content);
+    closeDrawerContent(content, { useNativeToggle: true });
     scheduleReconcileDrawerFullscreen();
   };
 
