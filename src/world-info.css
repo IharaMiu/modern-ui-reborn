@@ -1117,7 +1117,8 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .world_entry > form.world
   cursor: pointer !important;
 }
 
-body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .world_entry > form.world_entry_form > .inline-drawer > .inline-drawer-header > :not(.drag-handle):not(.th-modern-wi-row-summary) {
+/* 只有插件摘要已挂上时才隐藏原生标题栏元素；摘要缺失（宿主重绘尚未补挂）时退回原生标题，避免整行空白。 */
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .world_entry > form.world_entry_form > .inline-drawer > .inline-drawer-header:has(> .th-modern-wi-row-summary) > :not(.drag-handle):not(.th-modern-wi-row-summary) {
   display: none !important;
 }
 

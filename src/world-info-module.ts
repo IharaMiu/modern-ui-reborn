@@ -755,15 +755,22 @@ function updateEntrySummary(entry: HTMLElement, source: ParentNode = entry): voi
     // 摘要只保留「标题/备注 + 顺序」，其余字段留给条目编辑面板。
     const title = summary.querySelector<HTMLElement>('.th-modern-wi-row-title');
     const stats = summary.querySelector<HTMLElement>('.th-modern-wi-row-stats');
+    // 只在内容变化时写 DOM：列表观察器会监听条目子树，无变化写入会造成自触发循环。
     if (title) {
-        title.textContent = getEntryTitle(entry, source);
+        const nextTitle = getEntryTitle(entry, source);
+        if (title.textContent !== nextTitle) title.textContent = nextTitle;
     }
     if (stats) {
-        stats.textContent = order ? `#${order}` : '';
+        const nextStats = order ? `#${order}` : '';
+        if (stats.textContent !== nextStats) stats.textContent = nextStats;
     }
     if (state) {
         entry.dataset.thModernEntryState = state;
     }
+}
+
+function hasEntrySummary(entry: HTMLElement): boolean {
+    return Boolean(entry.querySelector(':scope > form.world_entry_form > .inline-drawer > .inline-drawer-header > .th-modern-wi-row-summary'));
 }
 
 function ensureEntrySummary(document: Document, entry: HTMLElement): void {
@@ -1830,7 +1837,23 @@ class NativeWorldInfoEnhancer {
         }
 
         this.observer = new this.window.MutationObserver(mutations => {
-            const structureChanged = mutations.some(mutation => mutation.addedNodes.length > 0 || mutation.removedNodes.length > 0);
+            // 宿主（TauriTavern 懒渲染/原生重绘）可能在条目内部原地重建标题栏，
+            // 这类子树变化会把插件摘要一起冲掉；只有出现缺摘要的条目时才补挂，避免自触发循环。
+            let structureChanged = false;
+            let entryLostSummary = false;
+            for (const mutation of mutations) {
+                if (mutation.addedNodes.length === 0 && mutation.removedNodes.length === 0) continue;
+                const target = mutation.target;
+                if (target === this.observedList || target === this.listPane || this.observedEditorSelect?.contains(target)) {
+                    structureChanged = true;
+                    continue;
+                }
+                const entry = target.nodeType === 1 ? (target as Element).closest<HTMLElement>('.world_entry') : null;
+                if (entry && this.observedList?.contains(entry) && !hasEntrySummary(entry)) {
+                    entryLostSummary = true;
+                }
+            }
+            if (entryLostSummary) this.scheduleEnhance();
             if (structureChanged && !this.findWorldInfo()?.classList.contains('openDrawer')) this.checkEntriesOnOpen = true;
             if (mutations.some(mutation => this.observedEditorSelect?.contains(mutation.target))) {
                 this.restoreNativeWorldEditor();
@@ -1857,7 +1880,7 @@ class NativeWorldInfoEnhancer {
         if (this.listPane) {
             this.observer.observe(this.listPane, { childList: true });
         }
-        if (list) this.observer.observe(list, { childList: true });
+        if (list) this.observer.observe(list, { childList: true, subtree: true });
         if (editorSelect) this.observer.observe(editorSelect, { childList: true, subtree: true });
         this.observedList = list;
         this.observedEditorSelect = editorSelect;

@@ -152,6 +152,14 @@ for (const width of [1280, 800, 390]) {
         const first = addEntry(1, 'Book A', 'Entry one');
         const third = addEntry(3, 'Book A', 'Entry three');
         await tick();
+        // 宿主在条目内部原地重建表单（懒渲染/重绘）时，摘要标题必须自动补回，而不是整行空白。
+        const rebuiltForm = third.querySelector('form.world_entry_form').cloneNode(false);
+        rebuiltForm.innerHTML = '<div class="inline-drawer"><div class="inline-drawer-header"><textarea name="comment"></textarea><button type="button" class="move_entry_button"></button></div></div>';
+        rebuiltForm.querySelector('textarea').value = 'Entry three';
+        rebuiltForm.querySelector('.move_entry_button').dataset.currentWorld = 'Book A';
+        third.querySelector('form.world_entry_form').replaceWith(rebuiltForm);
+        await tick();
+        check(third.querySelector('.th-modern-wi-row-title')?.textContent === 'Entry three', 'in-place host re-render restores the entry title summary');
         const summary = entry => entry.querySelector('.th-modern-wi-row-summary');
         if (!matchMedia('(max-width:899.98px)').matches) {
           check(enhancer.selectedEntry === first, 'desktop picks the first row of the current book after a stale row');
