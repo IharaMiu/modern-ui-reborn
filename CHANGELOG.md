@@ -4,6 +4,29 @@
 
 ---
 
+## [v0.3.2] - 2026-12-26
+
+### 智械核芯 · 星仪引擎适配
+
+- 新增 `src/omnic-compat.css`（零 `:has()`、绝不对 `.mes` 施加 `contain: layout`），自动响应 [智械核芯 · 星仪引擎 (omnic-core-engine)](https://github.com/KenTkymms/omnic-core-engine) `v4.0.0` 的去模糊（`st-oce-tt-strip-blur`）、静态模糊层（`st-oce-static-blur`）、去阴影（`st-oce-tt-strip-shadow`）、减动效（`st-oce-tt-reduce-motion`）、流式帧预算减负（`st-oce-streaming`）、移动端输入法防抖（`st-oce-ime-shifting`）及沉浸阅读模式（`st-oce-immersive-ready`）。
+- 对齐虚拟列表固有高度变量（`--oce-vlist-chars` / `--oce-vlist-wi` / `--oce-vlist-prompts`），并适配星仪引擎在快速回复栏、世界书、预设、API 与扩展设置中的入口和折叠条。
+
+### 大世界书与现代化预设性能优化
+
+- **大世界书渲染与标题修复**：
+  - 世界书条目观察器改为增量队列 `dirtyEntries` + 每帧 6ms 时间片分帧渲染 + 模板克隆 `cloneNode(true)`，跳过离屏 `.dormant` 占位条目与插件自身摘要变更，消除大世界书加载时的主线程阻塞。
+  - 监听 `.world_entry` 的 `class` 变化以感知 TauriTavern `.dormant` 唤醒，保留非选中条目的已缓存标题不被宿主重绘/模板空值冲掉，并对未解析标题增加 `120ms` / `360ms` 轻量复检。
+  - 将每条 `.inline-drawer-header:has(> .th-modern-wi-row-summary)` 替换为脚本维护的 `.th-modern-wi-has-summary` 类，并为非 `.dormant` 未选中条目开启 `content-visibility: auto; contain: style;`。
+  - 修复 TauriTavern 面板暂存（parking）导致世界书选择器丢失以及宿主原地重绘冲掉条目标题的问题。
+- **现代化预设优化**：
+  - 抽屉关闭时跳过切聊天/切预设触发的全量快照哈希与 DOM 重建，忽略 `#completion_prompt_manager` 内部重绘；抽屉打开时合并宿主连续双事件为单次 `scheduleSync(16)`。
+  - 流式输出期间（`st-oce-streaming`）暂停预设脏检查轮询；复用预计算列表签名、消除嵌套 `scrollTop` 双重回流、单趟 O(N) 预计算分组统计，并为未选中提示词行开启 `content-visibility: auto; contain: style;`。
+  - 补齐切预设 1500ms 超时兜底刷新及 `destroy()` 定时器清理。
+- **全局运行时减负**：
+  - 移除 `failsafe-restore.ts` 对 `#chat` 的 `subtree: true` 监听；全局 `body` 观察器按 record 级别跳过 `#chat` / `#toast-container`；收窄 `#top-settings-holder` 观察范围；`mountQuickReplyController` 缓存观察目标并批量前置布局读取，消除多次强制同步回流。
+
+---
+
 ## [v0.3.1] - 2026-12-14
 
 ### 世界书分页与界面优化
