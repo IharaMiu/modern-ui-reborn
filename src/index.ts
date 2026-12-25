@@ -46,6 +46,7 @@ import './extension-settings.css';
 import './preset.css';
 import './moonlit-compat.css';
 import './quicker-api-compat.css';
+import './omnic-compat.css';
 
 const BODY_CLASS_ENABLED = 'th-modern-enabled';
 const BODY_CLASS_PERSONA_MANAGEMENT = 'th-modern-persona-management';
@@ -1085,24 +1086,27 @@ function mountDrawerEnhancements(onDrawerOpen?: (drawerId: string) => void): { d
     observeDrawerContentClasses();
   };
 
-  enhanceAndObserveDrawers();
   const observer =
     holder instanceof host_window.HTMLElement
       ? new host_window.MutationObserver(mutations => {
-          if (
-            mutations.some(
-              mutation =>
-                mutation.type === 'childList' &&
-                (mutation.target === holder ||
-                  (mutation.target instanceof host_window.Element &&
-                    mutation.target.matches('#top-settings-holder > .drawer'))),
-            )
-          ) {
-            enhanceAndObserveDrawers();
-          }
+            enhanceAndObserveAll();
         })
       : undefined;
-  observer?.observe(holder, { childList: true, subtree: true });
+  const observeDrawerStructure = () => {
+    if (!observer || !(holder instanceof host_window.HTMLElement)) {
+      return;
+    }
+    observer.disconnect();
+    observer.observe(holder, { childList: true });
+    holder
+      .querySelectorAll<HTMLElement>(':scope > .drawer')
+      .forEach(drawer => observer.observe(drawer, { childList: true }));
+  };
+  const enhanceAndObserveAll = () => {
+    enhanceAndObserveDrawers();
+    observeDrawerStructure();
+  };
+  enhanceAndObserveAll();
   const body_class_observer = new host_window.MutationObserver(() => {
     scheduleReconcileDrawerFullscreen();
   });
@@ -1171,6 +1175,31 @@ function mountQuickReplyController(store: ReturnType<typeof useModernLayoutStore
 
   const resize_observer = new host_window.ResizeObserver(() => schedule());
   const local_observer = new host_window.MutationObserver(schedule);
+  let observed_resize_targets: HTMLElement[] = [];
+  let observed_local_target: HTMLElement | null = null;
+
+  const syncObservedTargets = (next_resize_targets: HTMLElement[], next_local_target: HTMLElement | null) => {
+    const resize_changed =
+      next_resize_targets.length !== observed_resize_targets.length ||
+      next_resize_targets.some((el, idx) => el !== observed_resize_targets[idx]);
+    if (resize_changed) {
+      resize_observer.disconnect();
+      next_resize_targets.forEach(el => resize_observer.observe(el));
+      observed_resize_targets = next_resize_targets;
+    }
+    if (next_local_target !== observed_local_target) {
+      local_observer.disconnect();
+      if (next_local_target) {
+        local_observer.observe(next_local_target, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['class', 'hidden', 'style'],
+        });
+      }
+      observed_local_target = next_local_target;
+    }
+  };
 
   const restoreManagedBar = () => {
     if (!managed_bar) {
@@ -1238,23 +1267,13 @@ function mountQuickReplyController(store: ReturnType<typeof useModernLayoutStore
     const valid_form_sheld = form_sheld instanceof host_window.HTMLElement ? form_sheld : null;
     const valid_bar = bar instanceof host_window.HTMLElement ? bar : null;
 
-    resize_observer.disconnect();
-    local_observer.disconnect();
-    [valid_form_sheld, valid_send_form, valid_bar, ...(valid_bar ? Array.from(valid_bar.children) : [])].forEach(
-      element => {
-        if (element instanceof host_window.HTMLElement) {
-          resize_observer.observe(element);
-        }
-      },
-    );
-    if (valid_send_form) {
-      local_observer.observe(valid_send_form, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['class', 'hidden', 'style'],
-      });
-    }
+    const next_resize_targets = [
+      valid_form_sheld,
+      valid_send_form,
+      valid_bar,
+      ...(valid_bar ? Array.from(valid_bar.children) : []),
+    ].filter((element): element is HTMLElement => element instanceof host_window.HTMLElement);
+    syncObservedTargets(next_resize_targets, valid_send_form);
 
     manageBar(valid_bar);
     if (!valid_send_form || !valid_bar) {
@@ -1294,18 +1313,13 @@ function mountQuickReplyController(store: ReturnType<typeof useModernLayoutStore
       valid_bar.setAttribute('aria-hidden', managed_bar.ariaHidden);
     }
 
-    const form_height = Math.ceil(
-      valid_form_sheld?.getBoundingClientRect().height ?? valid_send_form.getBoundingClientRect().height,
-    );
-    setHostCssVariable(INPUT_HEIGHT_VARIABLE, `${Math.max(0, form_height)}px`);
-
+    // Batch all layout reads before CSS variable writes to avoid forced synchronous layouts.
     const send_form_rect = valid_send_form.getBoundingClientRect();
+    const form_height = Math.ceil(
+      valid_form_sheld?.getBoundingClientRect().height ?? send_form_rect.height,
+    );
     const input_stack_offset = Math.max(0, Math.ceil(send_form_rect.bottom - getVisibleInputStackTop(valid_send_form)));
-    setHostCssVariable(INPUT_STACK_OFFSET_VARIABLE, `${input_stack_offset}px`);
-
     const natural_bar_height = has_content ? Math.max(0, Math.ceil(valid_bar.scrollHeight)) : 0;
-    setHostCssVariable(QUICK_REPLY_MAX_HEIGHT_VARIABLE, `${natural_bar_height}px`);
-
     const toggle_height = toggle.hidden ? 0 : Math.ceil(toggle.getBoundingClientRect().height || 26);
     const rendered_bar_height = Math.ceil(valid_bar.getBoundingClientRect().height);
     const externally_collapsed = !collapsed && natural_bar_height > 1 && rendered_bar_height <= 1;
@@ -1314,6 +1328,10 @@ function mountQuickReplyController(store: ReturnType<typeof useModernLayoutStore
       host_window.getComputedStyle(host_document.body).getPropertyValue('--th-modern-input-toolbar-gap'), 8,
     );
     const reserve_height = has_content ? Math.max(toggle_height, quick_reply_height) + toolbar_gap : 0;
+
+    setHostCssVariable(INPUT_HEIGHT_VARIABLE, `${Math.max(0, form_height)}px`);
+    setHostCssVariable(INPUT_STACK_OFFSET_VARIABLE, `${input_stack_offset}px`);
+    setHostCssVariable(QUICK_REPLY_MAX_HEIGHT_VARIABLE, `${natural_bar_height}px`);
     setHostCssVariable(QUICK_REPLY_RESERVE_HEIGHT_VARIABLE, `${reserve_height}px`);
   };
 
@@ -1325,20 +1343,33 @@ function mountQuickReplyController(store: ReturnType<typeof useModernLayoutStore
   }
 
   const containsQuickReplyStructure = (node: Node): boolean => {
-    if (!(node instanceof host_window.HTMLElement)) {
+    if (node.nodeType !== 1) {
       return false;
     }
-    return (
-      node.matches('#form_sheld, #send_form, #qr--bar') ||
-      node.querySelector('#form_sheld, #send_form, #qr--bar') !== null
-    );
+    const element = node as HTMLElement;
+    const id = element.id;
+    if (id === 'form_sheld' || id === 'send_form' || id === 'qr--bar') {
+      return true;
+    }
+    return element.firstElementChild !== null && element.querySelector('#form_sheld, #send_form, #qr--bar') !== null;
   };
   const structure_observer = new host_window.MutationObserver(records => {
-    const structure_changed = records.some(record =>
-      [...record.addedNodes, ...record.removedNodes].some(containsQuickReplyStructure),
-    );
-    if (structure_changed) {
-      schedule();
+    for (const record of records) {
+      if (record.target instanceof host_window.Element && record.target.closest('#chat, #toast-container')) {
+        continue;
+      }
+      for (const node of record.addedNodes) {
+        if (containsQuickReplyStructure(node)) {
+          schedule();
+          return;
+        }
+      }
+      for (const node of record.removedNodes) {
+        if (containsQuickReplyStructure(node)) {
+          schedule();
+          return;
+        }
+      }
     }
   });
   structure_observer.observe(host_document.body, {
@@ -1532,25 +1563,37 @@ function mountSidebarNavSizer(): { destroy: () => void } {
   const holder_observer =
     holder instanceof host_window.HTMLElement
       ? new host_window.MutationObserver(mutations => {
-          if (
-            mutations.some(
-              mutation =>
-                mutation.target === holder ||
-                (mutation.target instanceof host_window.Element &&
-                  mutation.target.matches('#top-settings-holder > .drawer')),
-            )
-          ) {
+          const structureChanged = mutations.some(mutation => mutation.type === 'childList');
+          if (structureChanged) {
+            observeHolderAndDrawers();
             observeDrawerToggles();
-            schedule();
           }
+          schedule();
         })
       : undefined;
-  holder_observer?.observe(holder!, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: ['class', 'style', 'hidden'],
-  });
+  const observeHolderAndDrawers = () => {
+    if (!holder_observer || !(holder instanceof host_window.HTMLElement)) {
+      return;
+    }
+    holder_observer.disconnect();
+    // Observe only holder + direct .drawer/.drawer-toggle nodes (never deep drawer-content subtrees).
+    holder_observer.observe(holder, { childList: true });
+    holder.querySelectorAll<HTMLElement>(':scope > .drawer').forEach(drawer => {
+      holder_observer.observe(drawer, {
+        childList: true,
+        attributes: true,
+        attributeFilter: ['class', 'style', 'hidden'],
+      });
+      const toggle = drawer.querySelector<HTMLElement>(':scope > .drawer-toggle');
+      if (toggle) {
+        holder_observer.observe(toggle, {
+          attributes: true,
+          attributeFilter: ['class', 'style', 'hidden'],
+        });
+      }
+    });
+  };
+  observeHolderAndDrawers();
   observeDrawerToggles();
   const body_observer = new host_window.MutationObserver(() => {
     schedule();

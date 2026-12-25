@@ -1178,6 +1178,18 @@ body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-pm.is
   display: none !important;
 }
 
+@supports (content-visibility: auto) {
+  body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-pm-list > .th-modern-pm-row:not(.is-active) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 38px;
+    contain: style;
+  }
+
+  body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-pm-unused-item {
+    contain: style;
+  }
+}
+
 /* ---------- 旧 WebView2 回退：color-mix() 不可用 ---------- */
 @supports not (color: color-mix(in srgb, red 50%, blue)) {
   body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled {

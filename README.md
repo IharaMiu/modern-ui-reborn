@@ -23,6 +23,8 @@
 
 支持与 [ST-Quicker-Api](https://github.com/qianzhuowo/ST-Quicker-Api) 同时启用：API 管理面板保留在来源设置区，适应桌面窄栏和移动端宽度；发送栏闪电入口使用现代化界面的图标尺寸，并位于发送按钮之前。配置、密钥和预设联动仍由 Quicker Api 管理。
 
+支持与 [智械核芯 · 星仪引擎 (omnic-core-engine)](https://github.com/KenTkymms/omnic-core-engine) 同时启用：现代化界面自动响应星仪引擎的去模糊、静态模糊层、去阴影、减动效、流式降载、输入法防抖、沉浸阅读和虚拟列表高度对齐等性能状态，并适配星仪引擎在快速回复栏、世界书、预设、API 与扩展设置中的入口和折叠条。
+
 ### 方式一：在酒馆中在线安装
 
 1. 打开 SillyTavern 或 TauriTavern 的「扩展程序」面板，点击「安装扩展程序」或「从 URL 安装」。

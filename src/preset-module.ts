@@ -506,6 +506,7 @@ export class PresetEditor {
 
   /** 基准干净快照，用于零误报判断未保存修改。 */
   private lastCleanSnapshot = '';
+  private baselineStale = false;
   private boundHostEvents: Array<{ event: string; handler: (...args: any[]) => void }> = [];
   private destroyed = false;
 
@@ -524,9 +525,20 @@ export class PresetEditor {
       if (this.dirtyInterval && !isOpen) this.stopDirtyPolling();
       if (isOpen && mutations.some(mutation => mutation.target === panel && !mutation.oldValue?.split(/\s+/).includes('openDrawer'))) {
         this.sync();
-      } else {
-        this.scheduleSync();
+        return;
       }
+      if (!isOpen) {
+        // 抽屉关闭时忽略 #completion_prompt_manager 内部重绘（例如聊天发消息/重算 Token），
+        // 仅标记签名失效，等用户打开抽屉时再一次性渲染。
+        const touchedPanelOrSettings = mutations.some(
+          mutation => mutation.target === panel || mutation.target === this.observedSettings,
+        );
+        if (!touchedPanelOrSettings) {
+          this.listSignature = '';
+          return;
+        }
+      }
+      this.scheduleSync();
     });
     this.bindHostEventListeners();
   }
@@ -548,6 +560,10 @@ export class PresetEditor {
     if (this.scheduledSync) {
       this.window.clearTimeout(this.scheduledSync);
       this.scheduledSync = 0;
+    }
+    if (this.presetSwitchTimer) {
+      this.window.clearTimeout(this.presetSwitchTimer);
+      this.presetSwitchTimer = 0;
     }
     this.unbindHostEventListeners();
     this.observer.disconnect();
@@ -606,9 +622,29 @@ export class PresetEditor {
         this.isSwitchingPreset = false;
         this.presetSwitchTimer = 0;
         this.shell?.classList.remove('is-loading-preset');
+        this.listSignature = '';
+        if (this.panel?.classList.contains('openDrawer')) {
+          this.scheduleSync(0);
+        }
       }, 1500);
       if (this.shell) {
         this.shell.classList.add('is-loading-preset');
+      }
+    };
+
+    const scheduleHostRefresh = (resetBaseline: boolean, clearEditingPrompt = false) => {
+      try {
+        if (clearEditingPrompt) this.editingPrompt = null;
+        if (resetBaseline) this.baselineStale = true;
+        this.listSignature = '';
+        // 抽屉关闭时跳过全量快照哈希和列表 DOM 重建，避免切聊天/切预设在后台卡顿。
+        if (!this.panel?.classList.contains('openDrawer')) {
+          return;
+        }
+        // 合并宿主连续派发的双事件（如 oai_preset_changed_after + preset_changed / chatLoaded + chat_id_changed）。
+        this.scheduleSync(16);
+      } catch (error) {
+        console.error('[现代化预设] 预设切换刷新异常：', error);
       }
     };
 
@@ -626,38 +662,15 @@ export class PresetEditor {
       this.selected.clear();
       this.editingId = null;
       this.editingPrompt = null;
-      try {
-        this.resetCleanBaseline();
-        if (this.shell?.isConnected) {
-          this.renderList();
-          this.scheduleDirtyCheck(400);
-        } else {
-          this.scheduleSync();
-        }
-      } catch (error) {
-        console.error('[现代化预设] 预设切换刷新异常：', error);
-      }
+      scheduleHostRefresh(true);
     };
 
     const onImportReady = () => {
-      this.resetCleanBaseline();
-      if (this.shell?.isConnected) {
-        this.editingPrompt = null;
-        this.renderList();
-        this.scheduleDirtyCheck(400);
-      } else {
-        this.scheduleSync();
-      }
+      scheduleHostRefresh(true, true);
     };
 
     const onChatChanged = () => {
-      if (!this.localDirty) this.resetCleanBaseline();
-      if (this.shell?.isConnected) {
-        this.renderList();
-        this.scheduleDirtyCheck(400);
-      } else {
-        this.scheduleSync();
-      }
+      scheduleHostRefresh(!this.localDirty);
     };
 
     const events: Array<[string, (...args: any[]) => void]> = [
@@ -743,11 +756,16 @@ export class PresetEditor {
     this.applyTab();
 
     if (isPanelOpen) {
+      if (this.baselineStale) {
+        this.baselineStale = false;
+        this.resetCleanBaseline();
+      }
       this.loadCollapsed();
       this.groups = getPromptGroups(pm.serviceSettings);
-      if (this.buildListSignature() !== this.listSignature ||
+      const nextSignature = this.buildListSignature();
+      if (nextSignature !== this.listSignature ||
         (this.search && pm.serviceSettings.prompts.some((prompt, index) => prompt.content !== this.promptContents[index]))) {
-        this.renderList();
+        this.renderList(nextSignature);
       } else {
         this.syncEditor();
       }
@@ -943,6 +961,10 @@ export class PresetEditor {
           this.isSwitchingPreset = false;
           this.presetSwitchTimer = 0;
           this.shell?.classList.remove('is-loading-preset');
+          this.listSignature = '';
+          if (this.panel?.classList.contains('openDrawer')) {
+            this.scheduleSync(0);
+          }
         }, 1500);
         if (this.shell) {
           this.shell.classList.add('is-loading-preset');
@@ -1176,8 +1198,8 @@ export class PresetEditor {
         this.stopDirtyPolling();
         return;
       }
-      // 页面在后台隐藏时跳过脏检查，减少移动端与后台标签页的无效唤醒。
-      if (this.document.hidden) return;
+      // 页面在后台隐藏或星仪引擎标记流式输出期间跳过脏检查，减少移动端与流式帧预算的无效唤醒。
+      if (this.document.hidden || this.document.documentElement?.classList.contains('st-oce-streaming')) return;
       // 只有宿主数据真的变了才重建列表；否则每次心跳都跑一遍完整 sync 纯属空转。
       const hostChanged = !this.localDirty && !this.applyTimer && this.checkDirtyState() === true;
       this.runDirtyCheck();
@@ -1489,7 +1511,7 @@ export class PresetEditor {
     );
   }
 
-  private renderList(): void {
+  private renderList(precomputedSignature?: string): void {
     const pm = this.promptManager;
     const list = this.list;
     if (!pm || !list) return;
@@ -1520,7 +1542,7 @@ export class PresetEditor {
     this.renderedRows.clear();
     this.unusedSection = this.createUnusedSection(pm, known);
     list.replaceChildren(this.unusedSection, ...(this.dropLine ? [this.dropLine] : []));
-    this.renderFilteredRows();
+    this.renderFilteredRows(true);
     list.scrollTop = scrollTop;
 
     const countLabel = this.tabButtons.get('prompts')?.querySelector('.th-modern-preset-tab-count');
@@ -1528,14 +1550,31 @@ export class PresetEditor {
     if (this.tokenTotal) this.tokenTotal.textContent = pm.tokenUsage ? `总 Token：${pm.tokenUsage}` : '';
     this.renderBatchBar();
     this.syncEditor();
-    this.listSignature = this.buildListSignature();
+    this.listSignature = precomputedSignature ?? this.buildListSignature();
   }
 
-  private renderFilteredRows(): void {
+  private buildGroupStates(): Map<string, { enabled: number; total: number }> {
+    const states = new Map<string, { enabled: number; total: number }>();
+    for (const group of this.groups) {
+      states.set(group.id, { enabled: 0, total: 0 });
+    }
+    for (const row of this.rows) {
+      if (row.kind !== 'prompt') continue;
+      for (const ancestorId of row.ancestors) {
+        const stat = states.get(ancestorId);
+        if (!stat) continue;
+        stat.total += 1;
+        if (row.enabled) stat.enabled += 1;
+      }
+    }
+    return states;
+  }
+
+  private renderFilteredRows(preserveScrollManagedByCaller = false): void {
     const { list, promptManager: pm, unusedSection } = this;
     if (!list || !pm || !unusedSection) return;
 
-    const scrollTop = list.scrollTop;
+    const scrollTop = preserveScrollManagedByCaller ? 0 : list.scrollTop;
     this.visibleRows = this.computeVisibleRows();
     const visible = new Set(this.visibleRows);
     for (const [row, element] of this.renderedRows) {
@@ -1551,6 +1590,7 @@ export class PresetEditor {
     }
     empty?.remove();
     const counts = pm.tokenHandler?.getCounts?.() ?? {};
+    const groupStates = this.groups.length ? this.buildGroupStates() : undefined;
     const pending = this.document.createDocumentFragment();
     for (const row of this.visibleRows) {
       const existing = this.renderedRows.get(row);
@@ -1558,12 +1598,16 @@ export class PresetEditor {
         if (pending.firstChild) list.insertBefore(pending, existing);
         continue;
       }
-      const element = row.kind === 'group' ? this.createGroupRow(row) : this.createPromptRow(pm, row, counts[row.identifier]);
+      const element = row.kind === 'group'
+        ? this.createGroupRow(row, groupStates?.get(row.group.id))
+        : this.createPromptRow(pm, row, counts[row.identifier]);
       this.renderedRows.set(row, element);
       pending.append(element);
     }
     if (pending.firstChild) list.insertBefore(pending, unusedSection);
-    list.scrollTop = scrollTop;
+    if (!preserveScrollManagedByCaller) {
+      list.scrollTop = scrollTop;
+    }
   }
 
   private getGroupState(group: PromptGroupData): { enabled: number; total: number } {
@@ -1572,10 +1616,10 @@ export class PresetEditor {
     return { enabled, total: ids.length };
   }
 
-  private createGroupRow(row: GroupRow): HTMLElement {
+  private createGroupRow(row: GroupRow, precomputedState?: { enabled: number; total: number }): HTMLElement {
     const { group } = row;
     const collapsed = this.isCollapsed(group);
-    const state = this.getGroupState(group);
+    const state = precomputedState ?? this.getGroupState(group);
     const element = makeElement(this.document, 'div', 'th-modern-pm-row is-group-header');
     element.tabIndex = 0;
     element.setAttribute('role', 'option');

@@ -196,3 +196,54 @@ test('late host loading cannot revive a destroyed preset editor', async () => {
     assert.equal(editor.hostLoading, false);
   }
 });
+
+test('host preset and chat events defer work while drawer is closed and coalesce when open', () => {
+  const handlers = new Map<string, () => void>();
+  let renders = 0;
+  let baselineResets = 0;
+  const scheduled: number[] = [];
+  let isOpen = false;
+  const editor: any = {
+    hostEventSource: { on: (event: string, handler: () => void) => handlers.set(event, handler) },
+    boundHostEvents: [],
+    panel: { classList: { contains: (cls: string) => cls === 'openDrawer' && isOpen } },
+    shell: { isConnected: true, classList: { add() {}, remove() {} } },
+    window: { clearTimeout() {}, setTimeout: () => 1 },
+    selected: new Set(),
+    localDirty: false,
+    baselineStale: false,
+    listSignature: 'sig',
+    editRevision: 0,
+    presetSwitchTimer: 0,
+    renderList() { renders++; },
+    resetCleanBaseline() { baselineResets++; },
+    scheduleSync(delay = 120) { scheduled.push(delay); },
+  };
+  prototype.bindHostEventListeners.call(editor);
+
+  // Drawer closed: chat and preset events invalidate signature/baseline without rendering or hashing.
+  handlers.get('chatLoaded')!();
+  handlers.get('chat_id_changed')!();
+  handlers.get('oai_preset_changed_after')!();
+  assert.equal(renders, 0);
+  assert.equal(baselineResets, 0);
+  assert.equal(scheduled.length, 0);
+  assert.equal(editor.baselineStale, true);
+  assert.equal(editor.listSignature, '');
+
+  // Drawer open: dual events coalesce via scheduleSync(16) instead of double synchronous renderList().
+  isOpen = true;
+  handlers.get('oai_preset_changed_after')!();
+  handlers.get('preset_changed')!();
+  assert.equal(renders, 0);
+  assert.deepEqual(scheduled, [16, 16]);
+});
+
+test('preset.css enables content-visibility for unselected prompt rows', () => {
+  const css = readFileSync(new URL('../src/preset.css', import.meta.url), 'utf8');
+  assert.match(
+    css,
+    /\.th-modern-pm-list\s*>\s*\.th-modern-pm-row:not\(\.is-active\)\s*\{[^}]*content-visibility:\s*auto/s,
+    'unselected preset rows should use content-visibility: auto',
+  );
+});

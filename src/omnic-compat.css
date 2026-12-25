@@ -1,0 +1,170 @@
+/* Compatibility with KenTkymms/omnic-core-engine (Chrono Astrolabe Engine v4.0+).
+ * - Zero :has() selectors and never applies contain: layout to .mes.
+ * - Honors omnic-core-engine GPU/blur/shadow/motion/streaming/IME performance states
+ *   on Modern UI Reborn chrome surfaces.
+ * - Keeps omnic-core-engine entry buttons, fold bars, and settings cards aligned
+ *   inside Modern UI Reborn drawers and composer layouts.
+ */
+
+/* 1. Strip live backdrop-filter when Omnic disables blur or uses static pre-blurred layer. */
+html.st-oce-tt-on:is(.st-oce-tt-strip-blur, .st-oce-static-blur) body.th-modern-enabled :is(
+  #send_form,
+  #qr--bar > .qr--buttons .qr--button,
+  #top-settings-holder,
+  #top-settings-holder > .drawer > .drawer-content,
+  #th-modern-sidebar,
+  #WorldInfo.th-modern-wi-enabled .inline-drawer:not(.world_entry .inline-drawer) > .inline-drawer-content
+) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.st-oce-tt-on.st-oce-tt-strip-blur body.th-modern-enabled :is(
+  #top-settings-holder,
+  #top-settings-holder > .drawer > .drawer-content,
+  #th-modern-sidebar
+) {
+  background: var(--th-modern-surface, var(--SmartThemeBlurTintColor));
+}
+
+/* 2. Strip shadows across Modern UI Reborn design tokens and chrome when Omnic strips shadows. */
+html.st-oce-tt-on.st-oce-tt-strip-shadow body.th-modern-enabled {
+  --th-modern-elevation-1: 0 0 0 transparent;
+  --th-modern-elevation-2: 0 0 0 transparent;
+  --th-modern-elevation-3: 0 0 0 transparent;
+  --th-modern-input-shadow: 0 0 0 transparent;
+  --th-modern-soft-shadow: 0 0 0 transparent;
+  --th-modern-glass-highlight: 0 0 0 transparent;
+  --th-modern-glass-shadow: 0 0 0 transparent;
+}
+
+html.st-oce-tt-on.st-oce-tt-strip-shadow body.th-modern-enabled :is(
+  #th-modern-sidebar,
+  #top-settings-holder,
+  #top-settings-holder > .drawer > .drawer-content,
+  #send_form,
+  #qr--bar > .qr--buttons .qr--button,
+  .th-modern-recent-chat
+) {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* 3. Mirror reduced motion on Modern UI Reborn chrome when Omnic reduces motion. */
+html.st-oce-tt-on.st-oce-tt-reduce-motion body.th-modern-enabled {
+  --th-modern-motion-fast: 1ms;
+  --th-modern-motion-duration: 1ms;
+  --th-modern-motion-slow: 1ms;
+  scroll-behavior: auto;
+}
+
+html.st-oce-tt-on.st-oce-tt-reduce-motion body.th-modern-enabled :is(
+  #th-modern-sidebar,
+  #top-settings-holder,
+  #top-settings-holder > .drawer > .drawer-toggle,
+  #top-settings-holder > .drawer > .drawer-content,
+  #send_form,
+  #qr--bar,
+  #qr--bar > .qr--buttons .qr--button
+) {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+}
+
+/* 4. Streaming-focus frame budget relief: avoid expensive blur/transition recomposites
+ *    on surrounding Modern UI chrome while tokens stream into #chat. */
+html.st-oce-tt-on.st-oce-tt-stream-focus.st-oce-streaming body.th-modern-enabled :is(
+  #send_form,
+  #qr--bar > .qr--buttons .qr--button,
+  #top-settings-holder,
+  #th-modern-sidebar
+) {
+  transition: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 5. Suppress layout transitions during mobile IME shift. */
+html.st-oce-tt-on.st-oce-ime-shifting body.th-modern-enabled :is(
+  #th-modern-sidebar,
+  #top-settings-holder,
+  #sheld,
+  #form_sheld,
+  #send_form,
+  #qr--bar
+) {
+  transition: none !important;
+}
+
+/* 6. Virtual list intrinsic size alignment for Modern UI Reborn card/list layouts. */
+html.st-oce-tt-on.st-oce-tt-vlists body.th-modern-enabled {
+  --oce-vlist-chars: 184px;
+  --oce-vlist-wi: 52px;
+  --oce-vlist-prompts: 44px;
+}
+
+/* 7. Omnic Quick Reply bar entry & fallback bar alignment inside Modern UI composer. */
+body.th-modern-enabled #qr--bar > #omnic-entry-qr-slot {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+}
+
+body.th-modern-enabled #qr--bar #omnic-entry-qr-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  max-height: 32px;
+  margin: 0;
+  padding: 4px 10px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  border-radius: 999px;
+}
+
+body.th-modern-enabled #omnic-qr-fallback-bar {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* 8. Omnic fold bars & search bars inside Modern UI drawers (when native panels are shown). */
+body.th-modern-enabled #rm_api_block #omnic-api-fold-toggle {
+  box-sizing: border-box;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+html.st-oce-tt-on.st-oce-api-folded body.th-modern-enabled #rm_api_block [data-oce-api-hide="1"] {
+  display: none !important;
+}
+
+body.th-modern-enabled #WorldInfo :is(#omnic-wi-fold-bar, #omnic-wi-scope-bar),
+body.th-modern-enabled #left-nav-panel :is(#omnic-pm-fold-toggle, #omnic-pm-search-bar) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+body.th-modern-enabled #extensions_settings #omnic-core-ext-settings,
+body.th-modern-enabled #extensions_settings2 #omnic-core-ext-settings {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* 9. Immersive read mode on mobile: let Omnic slide #form_sheld and #top-settings-holder cleanly. */
+html.st-oce-tt-on.st-oce-immersive-ready.st-oce-immersive-bars-hidden body.th-modern-enabled #th-modern-quick-reply-toggle {
+  pointer-events: none !important;
+  opacity: 0 !important;
+}

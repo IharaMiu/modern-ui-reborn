@@ -210,6 +210,9 @@ class MobileWorldSelectManager {
     };
     this.documentObserver = new this.window.MutationObserver(mutations => {
       for (const mutation of mutations) {
+        if (mutation.target instanceof this.window.Element && mutation.target.closest('#chat, #toast-container')) {
+          continue;
+        }
         for (const node of mutation.addedNodes) {
           if (isRelevantNode(node)) {
             this.scheduleControllerRefresh();

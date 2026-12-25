@@ -130,7 +130,9 @@ export function mountFailsafeRestore(
   );
   const chat = host_document.querySelector('#chat');
   if (chat) {
-    welcome_observer.observe(chat, { childList: true, subtree: true });
+    // .welcomePanel is a top-level child of #chat; avoid subtree observation so
+    // streaming tokens inside .mes do not trigger MutationObserver callbacks.
+    welcome_observer.observe(chat, { childList: true });
   }
 
   host_document.addEventListener('keydown', onKeyDown, true);

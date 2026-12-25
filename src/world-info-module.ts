@@ -16,6 +16,35 @@ const ROOT_DETAIL_OPEN_CLASS = 'th-modern-wi-mobile-detail-open';
 const NATIVE_EDITOR_LOADING_CLASS = 'th-modern-wi-native-editor-loading';
 const TABS_READY_FLAG = 'thModernTabsReady';
 const SUMMARY_LAYOUT_VERSION = '2026-12-07-title-order-v4';
+const SUMMARY_HEADER_CLASS = 'th-modern-wi-has-summary';
+const ENHANCE_BATCH_MIN = 32;
+const ENHANCE_BUDGET_MS = 6;
+const TITLE_RECHECK_DELAYS_MS = [120, 360] as const;
+
+const summaryTemplates = new WeakMap<Document, HTMLElement>();
+
+function createSummaryNode(document: Document): HTMLElement {
+    let template = summaryTemplates.get(document);
+    if (!template) {
+        template = makeElement(document, 'div', 'th-modern-wi-row-summary');
+        template.tabIndex = 0;
+        template.setAttribute('role', 'button');
+        template.setAttribute('aria-label', '打开世界书条目');
+        template.dataset.layoutVersion = SUMMARY_LAYOUT_VERSION;
+        template.innerHTML = [
+            '<span class="th-modern-wi-row-leading" aria-hidden="true">',
+            '<span class="th-modern-wi-select-dot"></span>',
+            '<span class="th-modern-wi-entry-state-icon"></span>',
+            '</span>',
+            '<span class="th-modern-wi-row-text">',
+            '<strong class="th-modern-wi-row-title"></strong>',
+            '<span class="th-modern-wi-row-stats"></span>',
+            '</span>',
+        ].join('');
+        summaryTemplates.set(document, template);
+    }
+    return template.cloneNode(true) as HTMLElement;
+}
 const CONDITIONAL_READY_FLAG = 'thModernConditionalReady';
 const SHORTCUT_SYNC_READY_FLAG = 'thModernShortcutSyncReady';
 const ENTRY_LAYOUT_VERSION = '2026-07-08-tabs-v4';
@@ -699,18 +728,31 @@ function bindConditionalFields(entry: HTMLElement, editor: HTMLElement): void {
     sync();
 }
 
-function getEntryTitle(entry: HTMLElement, source: ParentNode = entry): string {
+function getEntryTitle(entry: HTMLElement, source: ParentNode = entry): { text: string; resolved: boolean } {
     const selector = 'textarea[name="comment"]';
-    const activeEditor = entry.classList.contains(SELECTED_ENTRY_CLASS)
+    const isSelected = entry.classList.contains(SELECTED_ENTRY_CLASS);
+    const activeEditor = isSelected
         ? entry.ownerDocument.querySelector('.th-modern-wi-native-editor')
         : null;
     const input = source.querySelector<HTMLTextAreaElement>(selector)
         ?? (entry !== source ? entry.querySelector<HTMLTextAreaElement>(selector) : null)
         ?? activeEditor?.querySelector<HTMLTextAreaElement>(selector);
-    if (input) {
-        entry.dataset.thModernTitle = input.value.trim();
+    const comment = input ? input.value.trim() : '';
+    if (comment) {
+        entry.dataset.thModernTitle = comment;
+        return { text: comment, resolved: true };
     }
-    return entry.dataset.thModernTitle || `UID ${getEntryUid(entry) ?? ''}`.trim();
+    if (input && isSelected) {
+        // 选中条目被用户主动清空备注时才清除缓存；非选中条目保留已有缓存，避免宿主重绘/惰性加载期间用空值冲掉标题。
+        entry.dataset.thModernTitle = '';
+    }
+    const cached = entry.dataset.thModernTitle?.trim();
+    if (cached) {
+        return { text: cached, resolved: true };
+    }
+    const uid = getEntryUid(entry);
+    const fallback = uid !== undefined ? `UID ${uid}` : '';
+    return { text: fallback, resolved: false };
 }
 
 function isDepthPosition(position: HTMLSelectElement | null): boolean {
@@ -727,10 +769,10 @@ function isDepthPosition(position: HTMLSelectElement | null): boolean {
         || positionText.includes('深度');
 }
 
-function updateEntrySummary(entry: HTMLElement, source: ParentNode = entry): void {
-    const summary = entry.querySelector<HTMLElement>('.th-modern-wi-row-summary');
+function updateEntrySummary(entry: HTMLElement, source: ParentNode = entry, existingSummary?: HTMLElement | null): boolean {
+    const summary = existingSummary ?? entry.querySelector<HTMLElement>('.th-modern-wi-row-summary');
     if (!summary) {
-        return;
+        return true;
     }
 
     const isSelected = entry.classList.contains(SELECTED_ENTRY_CLASS);
@@ -755,10 +797,12 @@ function updateEntrySummary(entry: HTMLElement, source: ParentNode = entry): voi
     // 摘要只保留「标题/备注 + 顺序」，其余字段留给条目编辑面板。
     const title = summary.querySelector<HTMLElement>('.th-modern-wi-row-title');
     const stats = summary.querySelector<HTMLElement>('.th-modern-wi-row-stats');
+    let titleResolved = true;
     // 只在内容变化时写 DOM：列表观察器会监听条目子树，无变化写入会造成自触发循环。
     if (title) {
-        const nextTitle = getEntryTitle(entry, source);
-        if (title.textContent !== nextTitle) title.textContent = nextTitle;
+        const result = getEntryTitle(entry, source);
+        titleResolved = result.resolved;
+        if (title.textContent !== result.text) title.textContent = result.text;
     }
     if (stats) {
         const nextStats = order ? `#${order}` : '';
@@ -767,41 +811,34 @@ function updateEntrySummary(entry: HTMLElement, source: ParentNode = entry): voi
     if (state) {
         entry.dataset.thModernEntryState = state;
     }
+    return titleResolved;
 }
 
 function hasEntrySummary(entry: HTMLElement): boolean {
     return Boolean(entry.querySelector(':scope > form.world_entry_form > .inline-drawer > .inline-drawer-header > .th-modern-wi-row-summary'));
 }
 
-function ensureEntrySummary(document: Document, entry: HTMLElement): void {
+function ensureEntrySummary(document: Document, entry: HTMLElement): boolean {
     const header = entry.querySelector<HTMLElement>(':scope > form.world_entry_form > .inline-drawer > .inline-drawer-header');
     if (!header) {
-        return;
+        return false;
     }
 
-    let summary = header.querySelector<HTMLElement>('.th-modern-wi-row-summary');
-    if (!summary) {
-        summary = makeElement(document, 'div', 'th-modern-wi-row-summary');
-        summary.tabIndex = 0;
-        summary.setAttribute('role', 'button');
-        summary.setAttribute('aria-label', '打开世界书条目');
-        header.append(summary);
+    let summary = header.querySelector<HTMLElement>(':scope > .th-modern-wi-row-summary');
+    if (!summary || summary.dataset.layoutVersion !== SUMMARY_LAYOUT_VERSION) {
+        const nextSummary = createSummaryNode(document);
+        if (summary) {
+            summary.replaceWith(nextSummary);
+        } else {
+            header.append(nextSummary);
+        }
+        summary = nextSummary;
     }
-    if (summary.dataset.layoutVersion !== SUMMARY_LAYOUT_VERSION) {
-        summary.innerHTML = [
-            '<span class="th-modern-wi-row-leading" aria-hidden="true">',
-            '<span class="th-modern-wi-select-dot"></span>',
-            '<span class="th-modern-wi-entry-state-icon"></span>',
-            '</span>',
-            '<span class="th-modern-wi-row-text">',
-            '<strong class="th-modern-wi-row-title"></strong>',
-            '<span class="th-modern-wi-row-stats"></span>',
-            '</span>',
-        ].join('');
-        summary.dataset.layoutVersion = SUMMARY_LAYOUT_VERSION;
+    if (!header.classList.contains(SUMMARY_HEADER_CLASS)) {
+        header.classList.add(SUMMARY_HEADER_CLASS);
     }
 
-    updateEntrySummary(entry);
+    return updateEntrySummary(entry, entry, summary);
 }
 
 function showPanel(entry: HTMLElement, panelName: string, root: ParentNode = entry): void {
@@ -1094,6 +1131,12 @@ class NativeWorldInfoEnhancer {
     private pendingEditorRetry = 0;
     private editorRetryRevision = 0;
     private nativeEditorToggleEntry?: HTMLElement;
+    private readonly dirtyEntries = new Set<HTMLElement>();
+    private readonly unresolvedTitleEntries = new Set<HTMLElement>();
+    private needsFullEntryScan = false;
+    private isEnhancing = false;
+    private titleRecheckTimer = 0;
+    private titleRecheckAttempt = 0;
 
     constructor() {
         this.document = getHostDocument();
@@ -1138,6 +1181,7 @@ class NativeWorldInfoEnhancer {
         this.bindResponsiveMode();
         this.bindEvents();
         this.restoreNativeWorldEditor();
+        this.needsFullEntryScan = true;
         this.enhanceEntries();
         if (!this.isNarrowMode()) {
             this.selectFirstEntry();
@@ -1180,6 +1224,10 @@ class NativeWorldInfoEnhancer {
             this.window.cancelAnimationFrame(this.pendingEnhance);
             this.pendingEnhance = 0;
         }
+        this.clearTitleRecheck();
+        this.dirtyEntries.clear();
+        this.unresolvedTitleEntries.clear();
+        this.needsFullEntryScan = false;
         if (this.documentClickHandler) {
             this.document.removeEventListener('click', this.documentClickHandler, true);
             this.documentClickHandler = undefined;
@@ -1208,6 +1256,8 @@ class NativeWorldInfoEnhancer {
 
         for (const entry of this.document.querySelectorAll<HTMLElement>('.world_entry')) {
             entry.classList.remove(SELECTED_ENTRY_CLASS, SELECTED_ROW_CLASS, NATIVE_EDITOR_LOADING_CLASS);
+            entry.querySelector(`:scope > form.world_entry_form > .inline-drawer > .inline-drawer-header.${SUMMARY_HEADER_CLASS}`)
+                ?.classList.remove(SUMMARY_HEADER_CLASS);
         }
         this.observedList = undefined;
         this.observedEditorSelect = undefined;
@@ -1837,28 +1887,76 @@ class NativeWorldInfoEnhancer {
         }
 
         this.observer = new this.window.MutationObserver(mutations => {
-            // 宿主（TauriTavern 懒渲染/原生重绘）可能在条目内部原地重建标题栏，
-            // 这类子树变化会把插件摘要一起冲掉；只有出现缺摘要的条目时才补挂，避免自触发循环。
+            if (this.isEnhancing) {
+                return;
+            }
+            // 仅增量收集新增/被宿主原地重绘/从 .dormant 唤醒的条目，避免大世界书加载时每帧全量 O(N) 扫描。
             let structureChanged = false;
-            let entryLostSummary = false;
+            let selectChanged = false;
+            let queuedDirty = false;
             for (const mutation of mutations) {
-                if (mutation.addedNodes.length === 0 && mutation.removedNodes.length === 0) continue;
                 const target = mutation.target;
-                if (target === this.observedList || target === this.listPane || this.observedEditorSelect?.contains(target)) {
+                if (mutation.type === 'attributes') {
+                    if (
+                        target.nodeType === 1
+                        && (target as HTMLElement).classList.contains('world_entry')
+                        && !(target as HTMLElement).classList.contains('dormant')
+                        && (target as HTMLElement).parentElement === this.observedList
+                    ) {
+                        this.dirtyEntries.add(target as HTMLElement);
+                        queuedDirty = true;
+                    }
+                    continue;
+                }
+                if (mutation.addedNodes.length === 0 && mutation.removedNodes.length === 0) continue;
+                if (this.observedEditorSelect?.contains(target)) {
+                    selectChanged = true;
                     structureChanged = true;
                     continue;
                 }
+                if (target === this.listPane) {
+                    structureChanged = true;
+                    this.needsFullEntryScan = true;
+                    continue;
+                }
+                if (target === this.observedList) {
+                    structureChanged = true;
+                    for (const node of mutation.addedNodes) {
+                        if (node.nodeType === 1 && (node as HTMLElement).classList.contains('world_entry')) {
+                            this.dirtyEntries.add(node as HTMLElement);
+                            queuedDirty = true;
+                        }
+                    }
+                    continue;
+                }
+                if (target.nodeType === 1 && (target as Element).closest('.th-modern-wi-row-summary')) {
+                    continue;
+                }
+                const onlyOwnSummaryMutation =
+                    (mutation.addedNodes.length === 0 || Array.from(mutation.addedNodes).every(
+                        n => n.nodeType === 1 && (n as HTMLElement).classList.contains('th-modern-wi-row-summary'),
+                    ))
+                    && (mutation.removedNodes.length === 0 || Array.from(mutation.removedNodes).every(
+                        n => n.nodeType === 1 && (n as HTMLElement).classList.contains('th-modern-wi-row-summary'),
+                    ));
+                if (onlyOwnSummaryMutation) {
+                    continue;
+                }
                 const entry = target.nodeType === 1 ? (target as Element).closest<HTMLElement>('.world_entry') : null;
-                if (entry && this.observedList?.contains(entry) && !hasEntrySummary(entry)) {
-                    entryLostSummary = true;
+                if (entry && entry.parentElement === this.observedList) {
+                    if (!hasEntrySummary(entry)) {
+                        entry.querySelector(`:scope > form.world_entry_form > .inline-drawer > .inline-drawer-header.${SUMMARY_HEADER_CLASS}`)
+                            ?.classList.remove(SUMMARY_HEADER_CLASS);
+                    }
+                    this.dirtyEntries.add(entry);
+                    queuedDirty = true;
                 }
             }
-            if (entryLostSummary) this.scheduleEnhance();
             if (structureChanged && !this.findWorldInfo()?.classList.contains('openDrawer')) this.checkEntriesOnOpen = true;
-            if (mutations.some(mutation => this.observedEditorSelect?.contains(mutation.target))) {
+            if (selectChanged) {
                 this.restoreNativeWorldEditor();
             }
-            if (structureChanged) this.scheduleEnhance();
+            if (structureChanged || queuedDirty) this.scheduleEnhance();
         });
         this.observeNativeEditor();
         this.observePopup();
@@ -1880,10 +1978,18 @@ class NativeWorldInfoEnhancer {
         if (this.listPane) {
             this.observer.observe(this.listPane, { childList: true });
         }
-        if (list) this.observer.observe(list, { childList: true, subtree: true });
+        if (list) {
+            this.observer.observe(list, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ['class'],
+            });
+        }
         if (editorSelect) this.observer.observe(editorSelect, { childList: true, subtree: true });
         this.observedList = list;
         this.observedEditorSelect = editorSelect;
+        if (list) this.needsFullEntryScan = true;
         if (selectReplaced) this.restoreNativeWorldEditor();
     }
 
@@ -1940,18 +2046,113 @@ class NativeWorldInfoEnhancer {
         });
     }
 
+    private clearTitleRecheck(): void {
+        if (this.titleRecheckTimer) {
+            this.window.clearTimeout(this.titleRecheckTimer);
+            this.titleRecheckTimer = 0;
+        }
+        this.titleRecheckAttempt = 0;
+    }
+
+    private scheduleTitleRecheck(): void {
+        if (!this.mounted || this.titleRecheckTimer || this.unresolvedTitleEntries.size === 0) {
+            return;
+        }
+        const delay = TITLE_RECHECK_DELAYS_MS[Math.min(this.titleRecheckAttempt, TITLE_RECHECK_DELAYS_MS.length - 1)];
+        this.titleRecheckTimer = this.window.setTimeout(() => {
+            this.titleRecheckTimer = 0;
+            if (!this.mounted) return;
+            const list = this.findEntriesList();
+            const remaining: HTMLElement[] = [];
+            this.isEnhancing = true;
+            try {
+                for (const entry of this.unresolvedTitleEntries) {
+                    if (!entry.isConnected || (list && entry.parentElement !== list)) {
+                        continue;
+                    }
+                    if (entry.classList.contains('dormant')) {
+                        continue;
+                    }
+                    const resolved = ensureEntrySummary(this.document, entry);
+                    if (!resolved) {
+                        remaining.push(entry);
+                    }
+                }
+            } finally {
+                this.isEnhancing = false;
+            }
+            this.unresolvedTitleEntries.clear();
+            for (const entry of remaining) {
+                this.unresolvedTitleEntries.add(entry);
+            }
+            this.titleRecheckAttempt += 1;
+            if (this.unresolvedTitleEntries.size > 0 && this.titleRecheckAttempt < TITLE_RECHECK_DELAYS_MS.length) {
+                this.scheduleTitleRecheck();
+            }
+        }, delay);
+    }
+
     private enhanceEntries(): void {
         const list = this.findEntriesList();
         if (!list) {
             return;
         }
 
-        for (const entry of list.querySelectorAll<HTMLElement>(':scope > .world_entry')) {
-            ensureEntrySummary(this.document, entry);
-            if (this.multiSelect || this.selectedUids.size > 0) {
-                const uid = getEntryUid(entry);
-                entry.classList.toggle(SELECTED_ROW_CLASS, uid !== undefined && this.selectedUids.has(uid));
+        if (this.needsFullEntryScan) {
+            this.needsFullEntryScan = false;
+            for (const child of list.children) {
+                if (child.classList.contains('world_entry')) {
+                    this.dirtyEntries.add(child as HTMLElement);
+                }
             }
+        }
+
+        if (this.dirtyEntries.size === 0) {
+            return;
+        }
+
+        const start = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        let processed = 0;
+        const syncMulti = this.multiSelect || this.selectedUids.size > 0;
+        this.isEnhancing = true;
+        try {
+            for (const entry of this.dirtyEntries) {
+                this.dirtyEntries.delete(entry);
+                if (!entry.isConnected || entry.parentElement !== list) {
+                    continue;
+                }
+                if (entry.classList.contains('dormant')) {
+                    continue;
+                }
+                const resolved = ensureEntrySummary(this.document, entry);
+                if (!resolved) {
+                    this.unresolvedTitleEntries.add(entry);
+                } else {
+                    this.unresolvedTitleEntries.delete(entry);
+                }
+                if (syncMulti) {
+                    const uid = getEntryUid(entry);
+                    entry.classList.toggle(SELECTED_ROW_CLASS, uid !== undefined && this.selectedUids.has(uid));
+                }
+                processed += 1;
+                if (
+                    processed >= ENHANCE_BATCH_MIN
+                    && this.dirtyEntries.size > 0
+                    && ((typeof performance !== 'undefined' ? performance.now() : Date.now()) - start) >= ENHANCE_BUDGET_MS
+                ) {
+                    break;
+                }
+            }
+        } finally {
+            this.isEnhancing = false;
+        }
+
+        if (this.unresolvedTitleEntries.size > 0) {
+            this.titleRecheckAttempt = 0;
+            this.scheduleTitleRecheck();
+        }
+        if (this.dirtyEntries.size > 0) {
+            this.scheduleEnhance();
         }
     }
 
@@ -2030,6 +2231,10 @@ class NativeWorldInfoEnhancer {
         this.worldRevision += 1;
         this.clearSelection();
         this.cancelPendingSummaryUpdates();
+        this.clearTitleRecheck();
+        this.dirtyEntries.clear();
+        this.unresolvedTitleEntries.clear();
+        this.needsFullEntryScan = true;
         this.selectedUids.clear();
         pendingActiveTabsByUid.clear();
         for (const entry of this.document.querySelectorAll<HTMLElement>('.world_entry')) {
@@ -2374,7 +2579,7 @@ class NativeWorldInfoEnhancer {
         for (const uid of uids) {
             const entry = list?.querySelector<HTMLElement>(`.world_entry[uid="${uid}"]`);
             if (entry && getEntryWorldName(entry) === worldName) {
-                names.push(getEntryTitle(entry));
+                names.push(getEntryTitle(entry).text);
             } else {
                 names.push('');
                 missing.push(uid);
@@ -2631,6 +2836,9 @@ export function mountWorldInfoEditor(store: Store): { destroy: () => void } {
     };
     const documentObserver = new hostWindow.MutationObserver(mutations => {
         for (const mutation of mutations) {
+            if (mutation.target.nodeType === 1 && (mutation.target as HTMLElement).closest('#chat, #toast-container')) {
+                continue;
+            }
             for (const node of mutation.addedNodes) {
                 if (nodeTouchesWorldInfo(node)) {
                     scheduleSync();
