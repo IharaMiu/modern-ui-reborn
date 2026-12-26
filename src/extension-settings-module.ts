@@ -119,6 +119,8 @@ export function mountExtensionSettings(store: Store): { destroy: () => void } {
   let navigation: HTMLElement | null = null;
   let navigationList: HTMLElement | null = null;
   let navigationCount: HTMLElement | null = null;
+  let navigationSearchInput: HTMLInputElement | null = null;
+  let searchQuery = '';
   let columns: HTMLElement[] = [];
   let entries: ExtensionEntry[] = [];
   let entryHosts = new Set<HTMLElement>();
@@ -284,6 +286,22 @@ export function mountExtensionSettings(store: Store): { destroy: () => void } {
     return false;
   }
 
+  function applyNavigationFilter(): void {
+    if (!navigationList) {
+      return;
+    }
+
+    const query = searchQuery;
+    navigationList.querySelectorAll<HTMLButtonElement>(`.${NAV_ITEM_CLASS}`).forEach(button => {
+      if (!query) {
+        button.hidden = false;
+        return;
+      }
+      const text = normalizeText(button.textContent).toLowerCase();
+      button.hidden = !text.includes(query);
+    });
+  }
+
   function updateNavigationState(): void {
     navigationList?.querySelectorAll<HTMLButtonElement>(`.${NAV_ITEM_CLASS}`).forEach(button => {
       const isActive = button.dataset.extensionKey === selectedKey;
@@ -346,6 +364,7 @@ export function mountExtensionSettings(store: Store): { destroy: () => void } {
         .find(button => button.dataset.cleanerSubgroupId === focusedSubgroup)?.focus({ preventScroll: true });
     }
     navigationCount.textContent = String(entries.length);
+    applyNavigationFilter();
     updateNavigationState();
   }
 
@@ -585,6 +604,12 @@ export function mountExtensionSettings(store: Store): { destroy: () => void } {
     }
   }
 
+  function handleSearchInput(event: Event): void {
+    const input = event.currentTarget instanceof hostWindow.HTMLInputElement ? event.currentTarget : null;
+    searchQuery = normalizeText(input?.value).toLowerCase();
+    applyNavigationFilter();
+  }
+
   function createNavigation(): HTMLElement {
     const nav = hostDocument.createElement('nav');
     nav.className = NAV_CLASS;
@@ -598,12 +623,26 @@ export function mountExtensionSettings(store: Store): { destroy: () => void } {
     count.className = NAV_COUNT_CLASS;
     header.append(title, count);
 
+    const searchWrap = hostDocument.createElement('div');
+    searchWrap.className = 'th-modern-extension-nav-search';
+    const searchIcon = hostDocument.createElement('i');
+    searchIcon.className = 'fa-solid fa-magnifying-glass';
+    searchIcon.setAttribute('aria-hidden', 'true');
+    const searchInput = hostDocument.createElement('input');
+    searchInput.type = 'search';
+    searchInput.className = 'th-modern-extension-nav-search-input';
+    searchInput.placeholder = '筛选扩展...';
+    searchInput.setAttribute('aria-label', '筛选扩展设置');
+    searchInput.addEventListener('input', handleSearchInput);
+    searchWrap.append(searchIcon, searchInput);
+
     const list = hostDocument.createElement('div');
     list.className = NAV_LIST_CLASS;
-    nav.append(header, list);
+    nav.append(header, searchWrap, list);
     nav.addEventListener('click', handleNavigationClick);
     navigationList = list;
     navigationCount = count;
+    navigationSearchInput = searchInput;
     return nav;
   }
 
@@ -674,6 +713,7 @@ export function mountExtensionSettings(store: Store): { destroy: () => void } {
       openFrame = 0;
     }
 
+    navigationSearchInput?.removeEventListener('input', handleSearchInput);
     navigation?.removeEventListener('click', handleNavigationClick);
     navigation?.remove();
     entries.forEach(entry => {
@@ -696,6 +736,8 @@ export function mountExtensionSettings(store: Store): { destroy: () => void } {
     navigation = null;
     navigationList = null;
     navigationCount = null;
+    navigationSearchInput = null;
+    searchQuery = '';
     columns = [];
     entries = [];
     entryHosts.clear();

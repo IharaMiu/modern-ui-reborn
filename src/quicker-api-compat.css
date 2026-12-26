@@ -4,8 +4,10 @@ body.th-modern-enabled #rm_api_block #quicker_api {
   box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
+  border: 1px solid var(--th-modern-border-subtle);
   border-radius: var(--th-modern-radius-sm);
-  background: var(--th-modern-surface);
+  background: var(--th-modern-surface-card, var(--th-modern-surface));
+  box-shadow: var(--th-modern-card-rim);
 }
 
 body.th-modern-enabled #quicker_api :is(input, select, .quicker-api__row) {

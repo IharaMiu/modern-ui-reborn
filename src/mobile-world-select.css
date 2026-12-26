@@ -40,22 +40,25 @@ body.th-modern-enabled .th-modern-mobile-world-trigger {
   min-height: 42px !important;
   max-height: 42px !important;
   margin: 0;
-  padding: 0.36rem 0.62rem !important;
-  border: 1px solid var(--SmartThemeBorderColor);
-  border: 1px solid color-mix(in srgb, var(--th-modern-select-accent) 32%, var(--th-modern-select-border));
-  border-radius: 9px;
+  padding: 0.36rem 0.68rem !important;
+  border: 1px solid var(--th-modern-border-subtle, var(--SmartThemeBorderColor));
+  border-radius: var(--th-modern-radius-sm, 10px);
   background: var(--SmartThemeBlurTintColor);
-  background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 76%, var(--th-modern-select-accent) 6%);
+  background: var(--th-modern-surface-control, color-mix(in srgb, var(--SmartThemeBlurTintColor) 76%, var(--th-modern-select-accent) 6%));
+  box-shadow: var(--th-modern-card-rim, none);
   color: var(--SmartThemeBodyColor);
   text-align: left;
   touch-action: manipulation;
+  transition:
+    background-color var(--th-modern-motion-duration) var(--th-modern-ease-standard),
+    border-color var(--th-modern-motion-duration) var(--th-modern-ease-standard),
+    transform var(--th-modern-motion-fast) var(--th-modern-ease-standard);
 }
 
 body.th-modern-enabled .th-modern-mobile-world-trigger:hover {
-  border-color: var(--SmartThemeBorderColor);
-  border-color: color-mix(in srgb, var(--th-modern-select-accent) 58%, var(--th-modern-select-border));
+  border-color: var(--th-modern-border-accent, var(--th-modern-select-accent));
   background: var(--SmartThemeBlurTintColor);
-  background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 70%, var(--th-modern-select-accent) 11%);
+  background: var(--th-modern-surface-control-hover, color-mix(in srgb, var(--SmartThemeBlurTintColor) 70%, var(--th-modern-select-accent) 11%));
 }
 
 body.th-modern-enabled .th-modern-mobile-world-trigger:active {
@@ -614,27 +617,27 @@ body.th-modern-enabled .th-modern-mobile-world-picker-row-label {
 }
 
 body.th-modern-enabled .th-modern-mobile-world-picker-row-check {
-  color: var(--SmartThemeQuoteColor);
-  font-size: calc(var(--mainFontSize) * 0.875);
+  display: none;
 }
 
 body.th-modern-enabled .th-modern-mobile-world-picker-favorite {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 52px;
+  align-self: center;
+  justify-self: center;
+  width: 34px;
+  height: 34px;
   margin: 0;
   padding: 0;
   border: 0;
-  border-left: 1px solid var(--SmartThemeBorderColor);
-  border-left: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 28%, transparent);
-  border-radius: 0;
+  border-radius: var(--th-modern-radius-xs, 8px);
   background: transparent;
   color: var(--SmartThemeBodyColor);
   color: color-mix(in srgb, var(--SmartThemeBodyColor) 48%, transparent);
   font-size: calc(var(--mainFontSize) * 0.96);
   touch-action: manipulation;
+  transition: background-color var(--th-modern-motion-duration), color var(--th-modern-motion-duration);
 }
 
 body.th-modern-enabled .th-modern-mobile-world-picker-favorite[aria-pressed='true'] {

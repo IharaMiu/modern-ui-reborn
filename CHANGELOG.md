@@ -4,6 +4,29 @@
 
 ---
 
+## [v0.4.0] - 2026-12-26
+
+### 全界面现代化重构
+
+- **统一设计系统与核心布局外壳**（`src/style.css`、`src/quicker-api-compat.css`、`src/omnic-compat.css`）：
+  - 建立分层语义令牌体系（`--th-modern-surface-base/card/elevated/control/active`、`--th-modern-border-subtle/strong/accent`、`--th-modern-card-rim`、`--th-modern-focus-ring`），保留浅色模式、精简特效、星仪引擎降载与旧 WebView2 回退。
+  - 侧边栏桌面导航新增 `3px` 左侧强调指示条；最近聊天升级为 `36px` 圆角头像、消息数药丸徽章与左侧激活条；边缘拖拽手柄改为静息态极简细线、悬停高亮展开。
+  - 抽屉标题栏升级为粘性吸顶顶栏，区分静态分区标题（`h4` / `.standoutHeader`）与可折叠手风琴卡片，补全全局抽屉滑块与表单控件样式。
+  - 升级悬浮/置底/单行输入框的毛玻璃内高光与聚焦光晕，修复固定置底输入框在主聊天铺满模式下的宽度对齐；去除桌面 API 列表框厚重内阴影并规范按钮尺寸。
+- **现代化界面设置面板**（`src/panel/Panel.vue`）：
+  - 重构为现代卡片化仪表盘：顶部总开关 Hero 卡与实时状态药丸、全套自定义胶囊开关、带 `px` 单位后缀的数值胶囊、去重留白滑块与双列「增强子模块」图标卡片网格。
+- **扩展设置中心**（`src/extension-settings-module.ts`、`src/extension-settings.css`）：
+  - 侧栏导航新增实时扩展筛选框（`.th-modern-extension-nav-search`），兼容菜单精简器子分组与延迟扫描；桌面端将激活扩展的顶层标题栏重塑为不可折叠的详情卡片标题栏，统一全端表单与按钮尺寸。
+- **角色管理与用户设定**（`src/character-management.css`、`src/management.css`）：
+  - 统一卡片、选中态左强调条、头像环、删除红态按钮与 Token 计数胶囊；修复角色管理顶部操作栏固定宽度图标按钮被通用 `padding` 挤压变小的问题，并优化单栏模式编辑区高度。
+- **世界书与世界书选择器**（`src/world-info.css`、`src/mobile-world-select.css`）：
+  - 顶部全局配置折叠条升级为 `42px` 圆角毛玻璃按钮；条目状态图标升级为语义发光圆点，顺序号改为药丸标签；详情页布尔开关统一封装为紧凑卡片控件；选择器移除表格感竖线与重复对勾。
+- **预设编辑器与 SPreset 兼容**（`src/preset.css`、`test/spreset-compat.test.ts`）：
+  - 为「参数」与「高级」标签页补全卡片化 `.range-block`、统一滑块与居中数值框样式；升级提示词页标签栏、角色/深度/触发器语义徽章与悬停操作区渐变遮罩。
+  - 修复在提示词页接入 `SPreset Editor` 等第三方横幅时，`flex: 1 1 100%` 在纵向列中被拉伸导致大块留白的问题，并新增自动化浏览器回归测试。
+
+---
+
 ## [v0.3.2] - 2026-12-26
 
 ### 智械核芯 · 星仪引擎适配

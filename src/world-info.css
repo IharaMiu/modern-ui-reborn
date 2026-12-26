@@ -1,13 +1,13 @@
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled {
-  --th-modern-wi-panel: color-mix(in srgb, var(--SmartThemeBlurTintColor) 86%, transparent);
-  --th-modern-wi-panel-soft: color-mix(in srgb, var(--SmartThemeBlurTintColor) 68%, transparent);
-  --th-modern-wi-card: color-mix(in srgb, var(--SmartThemeBlurTintColor) 56%, var(--SmartThemeBodyColor) 3%);
-  --th-modern-wi-border: color-mix(in srgb, var(--SmartThemeBorderColor) 78%, transparent);
-  --th-modern-wi-muted: color-mix(in srgb, var(--SmartThemeBodyColor) 58%, transparent);
-  --th-modern-wi-accent: var(--SmartThemeQuoteColor);
-  --th-modern-wi-button-bg: color-mix(in srgb, var(--SmartThemeBlurTintColor) 62%, var(--SmartThemeBodyColor) 6%);
-  --th-modern-wi-button-bg-hover: color-mix(in srgb, var(--th-modern-wi-accent) 16%, var(--SmartThemeBlurTintColor) 62%);
-  --th-modern-wi-control-size: 2rem;
+  --th-modern-wi-panel: var(--th-modern-surface-elevated, color-mix(in srgb, var(--SmartThemeBlurTintColor) 86%, transparent));
+  --th-modern-wi-panel-soft: var(--th-modern-surface-card, color-mix(in srgb, var(--SmartThemeBlurTintColor) 72%, transparent));
+  --th-modern-wi-card: var(--th-modern-surface-card, color-mix(in srgb, var(--SmartThemeBlurTintColor) 56%, var(--SmartThemeBodyColor) 4%));
+  --th-modern-wi-border: var(--th-modern-border-subtle, color-mix(in srgb, var(--SmartThemeBorderColor) 50%, transparent));
+  --th-modern-wi-muted: color-mix(in srgb, var(--SmartThemeBodyColor) 64%, transparent);
+  --th-modern-wi-accent: var(--th-modern-accent, var(--SmartThemeQuoteColor));
+  --th-modern-wi-button-bg: var(--th-modern-surface-control, color-mix(in srgb, var(--SmartThemeBlurTintColor) 68%, var(--SmartThemeBodyColor) 7%));
+  --th-modern-wi-button-bg-hover: var(--th-modern-surface-control-hover, color-mix(in srgb, var(--th-modern-wi-accent) 16%, var(--SmartThemeBlurTintColor) 68%));
+  --th-modern-wi-control-size: 2.1rem;
   --th-modern-wi-native-list-width: minmax(260px, 1fr);
   overflow: hidden;
 }
@@ -83,13 +83,14 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled #wiTopBlock {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(18.5rem, 0.85fr);
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
   margin: 0;
-  padding: 0.38rem 0.5rem;
+  padding: 0.45rem 0.6rem;
   border: 1px solid var(--th-modern-wi-border);
-  border-radius: 8px;
+  border-radius: var(--th-modern-radius-md, 14px);
   background-color: var(--th-modern-wi-panel-soft);
-  transition: all var(--th-modern-motion-duration) ease;
+  box-shadow: var(--th-modern-card-rim, none);
+  transition: border-color var(--th-modern-motion-duration) ease;
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled #wiTopBlock:has(.inline-drawer-icon.up) {
@@ -156,40 +157,33 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .inline-drawer:not(.world
   box-shadow: none !important;
 }
 
-/* 抽屉标题栏与折叠按钮 */
+/* 抽屉标题栏与折叠按钮：圆角毛玻璃按钮，与左侧世界书选择器对齐统一 */
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled #wiTopBlock .inline-drawer > .inline-drawer-toggle,
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .inline-drawer:not(.world_entry .inline-drawer) > .inline-drawer-toggle {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
   width: 100% !important;
-  min-height: var(--th-modern-wi-control-size, 2rem) !important;
-  padding: 0.35rem 0.65rem !important;
+  min-height: 42px !important;
+  padding: 0.4rem 0.78rem !important;
   margin: 0 !important;
-  border: none !important;
-  border-radius: 0 !important;
-  background: linear-gradient( 90deg, var(--SmartThemeBlurTintColor), var(--SmartThemeBlurTintColor) 75%, transparent ) !important;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--SmartThemeQuoteColor) 16%, transparent),
-    color-mix(in srgb, var(--SmartThemeQuoteColor) 5%, transparent) 75%,
-    transparent
-  ) !important;
+  border: 1px solid var(--th-modern-wi-border) !important;
+  border-radius: var(--th-modern-radius-sm, 10px) !important;
+  background: var(--th-modern-wi-button-bg) !important;
   color: var(--SmartThemeBodyColor) !important;
+  box-shadow: var(--th-modern-card-rim, none) !important;
   cursor: pointer !important;
   user-select: none !important;
-  transition: background var(--th-modern-motion-duration) ease, color var(--th-modern-motion-duration) ease !important;
+  transition:
+    background-color var(--th-modern-motion-duration) ease,
+    border-color var(--th-modern-motion-duration) ease,
+    color var(--th-modern-motion-duration) ease !important;
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled #wiTopBlock .inline-drawer > .inline-drawer-toggle:hover,
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .inline-drawer:not(.world_entry .inline-drawer) > .inline-drawer-toggle:hover {
-  background: linear-gradient( 90deg, var(--SmartThemeBlurTintColor), var(--SmartThemeBlurTintColor) 75%, transparent ) !important;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--SmartThemeQuoteColor) 25%, transparent),
-    color-mix(in srgb, var(--SmartThemeQuoteColor) 10%, transparent) 75%,
-    transparent
-  ) !important;
+  border-color: var(--th-modern-border-accent, var(--th-modern-wi-accent)) !important;
+  background: var(--th-modern-wi-button-bg-hover) !important;
   color: var(--SmartThemeEmColor, var(--SmartThemeBodyColor)) !important;
 }
 
@@ -1049,9 +1043,9 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-native-list
   min-height: 0;
   overflow: hidden;
   border: 1px solid var(--th-modern-wi-border);
-  border-radius: 8px;
+  border-radius: var(--th-modern-radius-md, 14px);
   background-color: var(--th-modern-wi-panel-soft);
-  box-shadow: var(--th-modern-glass-shadow);
+  box-shadow: var(--th-modern-card-rim, none);
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-native-editor {
@@ -1059,9 +1053,9 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-native-edit
   min-height: 0;
   overflow: hidden;
   border: 1px solid var(--th-modern-wi-border);
-  border-radius: 8px;
+  border-radius: var(--th-modern-radius-md, 14px);
   background-color: var(--th-modern-wi-panel);
-  box-shadow: var(--th-modern-glass-shadow);
+  box-shadow: var(--th-modern-card-rim, none);
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled #world_popup_entries_list {
@@ -1070,7 +1064,7 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled #world_popup_entries_list
   height: 100%;
   min-height: 0;
   margin: 0;
-  padding: 0.38rem;
+  padding: 0.42rem;
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-gutter: stable;
@@ -1081,12 +1075,16 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled #world_popup_entries_list
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled #world_popup_entries_list .world_entry {
-  margin: 0 0 0.18rem;
+  margin: 0 0 0.24rem;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: 9px;
   background-color: var(--th-modern-wi-card);
   color: var(--SmartThemeBodyColor);
   cursor: pointer !important;
+  transition:
+    background-color var(--th-modern-motion-duration) var(--th-modern-ease-standard),
+    border-color var(--th-modern-motion-duration) var(--th-modern-ease-standard),
+    box-shadow var(--th-modern-motion-duration) var(--th-modern-ease-standard);
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled #world_popup_entries_list .world_entry > form.world_entry_form,
@@ -1098,13 +1096,16 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled #world_popup_entries_list
   box-shadow: none !important;
 }
 
-body.th-modern-enabled #WorldInfo.th-modern-wi-enabled #world_popup_entries_list .world_entry:hover,
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled #world_popup_entries_list .world_entry:hover {
+  border-color: var(--th-modern-wi-border);
+  background-color: var(--th-modern-wi-button-bg-hover);
+}
+
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled #world_popup_entries_list .world_entry.th-modern-wi-selected,
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled #world_popup_entries_list .world_entry.th-modern-wi-row-checked {
-  border-color: var(--SmartThemeBorderColor);
-  border-color: color-mix(in srgb, var(--th-modern-wi-accent) 62%, transparent);
-  background-color: var(--SmartThemeBlurTintColor);
-  background-color: color-mix(in srgb, var(--th-modern-wi-accent) 13%, var(--SmartThemeBlurTintColor) 64%);
+  border-color: var(--th-modern-border-accent, color-mix(in srgb, var(--th-modern-wi-accent) 62%, transparent));
+  background-color: var(--th-modern-surface-active, color-mix(in srgb, var(--th-modern-wi-accent) 16%, var(--SmartThemeBlurTintColor) 70%));
+  box-shadow: inset 3px 0 0 var(--th-modern-wi-accent);
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .world_entry > form.world_entry_form > .inline-drawer > .inline-drawer-header {
@@ -1179,46 +1180,50 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-row-leading
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-entry-state-icon {
-  width: 0.98rem;
-  height: 0.98rem;
-  border: 0.22rem solid var(--th-modern-wi-accent);
+  box-sizing: border-box;
+  width: 0.62rem;
+  height: 0.62rem;
+  border: 0;
   border-radius: 999px;
+  background: var(--th-modern-wi-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--th-modern-wi-accent) 22%, transparent);
+  flex: 0 0 auto;
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .world_entry[data-th-modern-entry-state="constant"] .th-modern-wi-entry-state-icon,
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .world_entry[constant="true"] .th-modern-wi-entry-state-icon {
-  border-color: #3f8cff;
+  background: #3b82f6;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #3b82f6 24%, transparent);
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .world_entry[data-th-modern-entry-state="normal"] .th-modern-wi-entry-state-icon,
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .world_entry[constant="false"] .th-modern-wi-entry-state-icon {
-  border-color: #29c76f;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #22c55e 24%, transparent);
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .world_entry[data-th-modern-entry-state="vectorized"] .th-modern-wi-entry-state-icon {
-  border-color: var(--SmartThemeBorderColor);
-  border-color: color-mix(in srgb, #29c76f 62%, #3f8cff);
+  background: linear-gradient(135deg, #22c55e, #3b82f6);
+  box-shadow: 0 0 0 3px color-mix(in srgb, #14b8a6 24%, transparent);
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .world_entry.disabled .th-modern-wi-row-summary,
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .world_entry[disabled="true"] .th-modern-wi-row-summary {
-  opacity: 0.55;
+  opacity: 0.5;
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-row-text {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
-  align-items: baseline;
+  align-items: center;
   gap: 0.5rem;
   min-width: 0;
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-row-title {
-  font-size: calc(var(--mainFontSize) * 0.96);
-  line-height: 1.2;
-}
-
-body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-row-title {
+  font-size: calc(var(--mainFontSize) * 0.94);
+  font-weight: 600;
+  line-height: 1.25;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1231,8 +1236,12 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-field-label
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-row-stats {
   justify-self: end;
-  font-size: calc(var(--mainFontSize) * 0.747);
-  line-height: 1;
+  padding: 0.14rem 0.42rem;
+  border-radius: var(--th-modern-radius-pill, 999px);
+  background: color-mix(in srgb, var(--SmartThemeBodyColor) 8%, transparent);
+  font-size: calc(var(--mainFontSize) * 0.74);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
   text-align: right;
   white-space: nowrap;
 }
@@ -1350,19 +1359,27 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-tabs {
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-tab {
-  min-width: 3.25rem;
-  height: 1.72rem;
-  padding: 0 0.55rem;
+  min-width: 3.4rem;
+  height: 1.8rem;
+  padding: 0 0.65rem;
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--SmartThemeBodyColor);
+  color: var(--th-modern-wi-muted);
+  font-weight: 500;
   cursor: pointer;
+  transition: background-color var(--th-modern-motion-duration), color var(--th-modern-motion-duration);
+}
+
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-tab:hover {
+  color: var(--SmartThemeBodyColor);
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-tab.active {
-  background-color: var(--SmartThemeBlurTintColor);
-  background-color: color-mix(in srgb, var(--th-modern-wi-accent) 22%, var(--SmartThemeBlurTintColor) 48%);
+  background-color: var(--th-modern-surface-active, color-mix(in srgb, var(--th-modern-wi-accent) 24%, var(--SmartThemeBlurTintColor) 48%));
+  color: var(--SmartThemeEmColor, var(--SmartThemeBodyColor));
+  font-weight: 650;
+  box-shadow: var(--th-modern-card-rim, none);
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-panels {
@@ -1909,17 +1926,32 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-panel .th-m
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-panel .th-modern-wi-prevent-recursion-field,
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-panel .th-modern-wi-delay-recursion-field,
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-panel .th-modern-wi-match-source-field {
-  display: grid !important;
-  grid-template-rows: min-content 1.05rem;
-  justify-items: start;
-  align-self: start;
-  gap: 0.22rem;
-  min-height: 0;
-  overflow: visible;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  gap: 0.45rem;
+  min-height: var(--th-modern-wi-control-size);
+  overflow: hidden;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--th-modern-wi-border);
+  border-radius: 8px;
+  background: var(--th-modern-wi-button-bg);
+  transition: border-color var(--th-modern-motion-duration), background-color var(--th-modern-motion-duration);
+}
+
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-panel :is(
+  .th-modern-wi-selective-field,
+  .th-modern-wi-budget-field,
+  .th-modern-wi-priority-field,
+  .th-modern-wi-use-probability-field,
+  .th-modern-wi-no-recursion-field,
+  .th-modern-wi-prevent-recursion-field,
+  .th-modern-wi-delay-recursion-field,
+  .th-modern-wi-match-source-field
+):hover {
+  border-color: var(--th-modern-border-accent, var(--th-modern-wi-accent));
+  background: var(--th-modern-wi-button-bg-hover);
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-panel-main .th-modern-wi-shortcut-field.th-modern-wi-no-recursion-field input[type="checkbox"],
@@ -2178,6 +2210,8 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-content-pan
   align-self: stretch;
   height: 100% !important;
   min-height: 0;
+  padding: 0.65rem 0.78rem;
+  line-height: 1.6;
   resize: none;
   overflow: auto;
   scrollbar-gutter: stable;

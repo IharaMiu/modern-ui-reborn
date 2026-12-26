@@ -33,16 +33,59 @@ body.th-modern-enabled.th-modern-extension-settings .th-modern-extension-nav {
   grid-row: 2;
   grid-column: 1;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   box-sizing: border-box;
   min-width: 0;
   min-height: 0;
-  padding: 7px;
+  padding: 9px;
   overflow: hidden;
-  border: 1px solid var(--th-modern-line);
-  border-radius: var(--th-modern-radius-sm);
+  border: 1px solid var(--th-modern-border-subtle);
+  border-radius: var(--th-modern-radius-md);
   background: var(--SmartThemeBlurTintColor);
-  background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 72%, transparent);
+  background: var(--th-modern-surface-card);
+  box-shadow: var(--th-modern-card-rim);
+}
+
+body.th-modern-enabled.th-modern-extension-settings .th-modern-extension-nav-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 9px;
+  min-height: 32px;
+  border: 1px solid var(--th-modern-border-subtle);
+  border-radius: var(--th-modern-radius-xs);
+  background: var(--th-modern-surface-control);
+  transition: border-color var(--th-modern-motion-duration), box-shadow var(--th-modern-motion-duration);
+}
+
+body.th-modern-enabled.th-modern-extension-settings .th-modern-extension-nav-search:focus-within {
+  border-color: var(--th-modern-border-accent);
+  box-shadow: var(--th-modern-focus-ring);
+}
+
+body.th-modern-enabled.th-modern-extension-settings .th-modern-extension-nav-search > i {
+  flex: 0 0 auto;
+  font-size: 0.8em;
+  color: color-mix(in srgb, var(--SmartThemeBodyColor) 60%, transparent);
+}
+
+body.th-modern-enabled.th-modern-extension-settings .th-modern-extension-nav-search-input {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+  height: 30px;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--SmartThemeBodyColor) !important;
+  font-size: calc(var(--mainFontSize) * 0.84) !important;
+}
+
+body.th-modern-enabled.th-modern-extension-settings .th-modern-extension-nav-search-input:focus {
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 body.th-modern-enabled.th-modern-extension-settings .th-modern-extension-nav-header {
@@ -92,8 +135,8 @@ body.th-modern-enabled.th-modern-extension-settings .th-modern-extension-nav-ite
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 34px;
-  padding: 7px 9px 7px 12px;
+  min-height: 36px;
+  padding: 7px 10px 7px 13px;
   overflow: hidden;
   border: 1px solid transparent;
   border-radius: var(--th-modern-radius-xs);
@@ -103,9 +146,15 @@ body.th-modern-enabled.th-modern-extension-settings .th-modern-extension-nav-ite
   text-align: left;
   cursor: pointer;
   transition:
-    background-color var(--th-modern-motion-duration),
-    border-color var(--th-modern-motion-duration),
-    color var(--th-modern-motion-duration);
+    background-color var(--th-modern-motion-duration) var(--th-modern-ease-standard),
+    border-color var(--th-modern-motion-duration) var(--th-modern-ease-standard),
+    color var(--th-modern-motion-duration) var(--th-modern-ease-standard);
+}
+
+body.th-modern-enabled.th-modern-extension-settings .th-modern-extension-nav-item[data-cleaner-subgroup-id] {
+  font-size: calc(var(--mainFontSize) * 0.84);
+  font-weight: 700;
+  color: color-mix(in srgb, var(--SmartThemeBodyColor) 78%, transparent);
 }
 
 body.th-modern-enabled.th-modern-extension-settings .th-modern-extension-nav-item::before {
@@ -117,30 +166,28 @@ body.th-modern-enabled.th-modern-extension-settings .th-modern-extension-nav-ite
   border-radius: 999px;
   background: transparent;
   content: '';
+  transition: background-color var(--th-modern-motion-duration);
 }
 
 body.th-modern-enabled.th-modern-extension-settings .th-modern-extension-nav-item:hover {
-  border-color: var(--SmartThemeBorderColor);
-  border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 24%, transparent);
+  border-color: var(--th-modern-border-subtle);
   background: var(--SmartThemeBlurTintColor);
-  background: color-mix(in srgb, var(--SmartThemeQuoteColor) 10%, transparent);
+  background: var(--th-modern-surface-control-hover);
   color: var(--SmartThemeEmColor);
 }
 
 body.th-modern-enabled.th-modern-extension-settings .th-modern-extension-nav-item:focus-visible {
-  border-color: var(--SmartThemeBorderColor);
-  border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 68%, var(--SmartThemeBorderColor));
-  outline: 1px solid var(--SmartThemeBorderColor);
-  outline: 1px solid color-mix(in srgb, var(--SmartThemeQuoteColor) 28%, transparent);
-  outline-offset: 1px;
+  border-color: var(--th-modern-border-accent);
+  box-shadow: var(--th-modern-focus-ring);
+  outline: none;
 }
 
 body.th-modern-enabled.th-modern-extension-settings .th-modern-extension-nav-item.is-active {
-  border-color: var(--SmartThemeBorderColor);
-  border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 42%, var(--SmartThemeBorderColor));
+  border-color: var(--th-modern-border-accent);
   background: var(--SmartThemeBlurTintColor);
-  background: color-mix(in srgb, var(--SmartThemeQuoteColor) 20%, transparent);
+  background: var(--th-modern-surface-active);
   color: var(--SmartThemeEmColor);
+  font-weight: 600;
 }
 
 body.th-modern-enabled.th-modern-extension-settings .th-modern-extension-nav-item.is-active::before {
@@ -231,20 +278,49 @@ body.th-modern-enabled.th-modern-extension-settings
   width: 100%;
   min-width: 0;
   margin: 0;
-  border: 1px solid var(--th-modern-line) !important;
-  border-radius: var(--th-modern-radius-sm) !important;
+  border: 1px solid var(--th-modern-border-subtle) !important;
+  border-radius: var(--th-modern-radius-md) !important;
   background: var(--SmartThemeBlurTintColor) !important;
-  background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 72%, transparent) !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15) !important;
+  background: var(--th-modern-surface-card) !important;
+  box-shadow: var(--th-modern-card-rim), var(--th-modern-elevation-1) !important;
   overflow: visible !important;
 }
 
-/* 桌面端：隐藏顶层抽屉的折叠标题栏（下拉选单），直接展示设置项，由左侧侧边栏负责切换 */
+/* 桌面端：将顶层抽屉标题栏重塑为不可折叠的详情卡片标题栏，保留标题、角标、帮助与重置按钮 */
 body.th-modern-enabled.th-modern-extension-settings
   #rm_extensions_block:not(.th-modern-extension-mobile-accordion)
   .th-modern-extension-drawer-active
   > .inline-drawer-toggle {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: 42px !important;
+  margin: 0 !important;
+  padding: 10px 16px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--th-modern-border-subtle) !important;
+  border-radius: var(--th-modern-radius-md) var(--th-modern-radius-md) 0 0 !important;
+  background: var(--th-modern-surface-elevated) !important;
+  box-shadow: none !important;
+  cursor: default !important;
+  pointer-events: none;
+}
+
+body.th-modern-enabled.th-modern-extension-settings
+  #rm_extensions_block:not(.th-modern-extension-mobile-accordion)
+  .th-modern-extension-drawer-active
+  > .inline-drawer-toggle
+  > .inline-drawer-icon {
   display: none !important;
+}
+
+body.th-modern-enabled.th-modern-extension-settings
+  #rm_extensions_block:not(.th-modern-extension-mobile-accordion)
+  .th-modern-extension-drawer-active
+  > .inline-drawer-toggle
+  :is(a, button, .notes-link, input, select, label) {
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 body.th-modern-enabled.th-modern-extension-settings
@@ -255,9 +331,11 @@ body.th-modern-enabled.th-modern-extension-settings
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
+  margin: 0 !important;
   padding: 14px 16px !important;
   border: none !important;
   background: transparent !important;
+  box-shadow: none !important;
 }
 
 /* 非 inline-drawer 结构的扩展宿主容器 */
@@ -270,11 +348,31 @@ body.th-modern-enabled.th-modern-extension-settings
   min-width: 0;
   margin: 0;
   padding: 14px 16px !important;
-  border: 1px solid var(--th-modern-line) !important;
-  border-radius: var(--th-modern-radius-sm) !important;
+  border: 1px solid var(--th-modern-border-subtle) !important;
+  border-radius: var(--th-modern-radius-md) !important;
   background: var(--SmartThemeBlurTintColor) !important;
-  background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 72%, transparent) !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15) !important;
+  background: var(--th-modern-surface-card) !important;
+  box-shadow: var(--th-modern-card-rim), var(--th-modern-elevation-1) !important;
+}
+
+/* 桌面端扩展详情内表单控件统一规范（跳过自定义开关与头部图标按钮） */
+body.th-modern-enabled.th-modern-extension-settings
+  #rm_extensions_block:not(.th-modern-extension-mobile-accordion)
+  .th-modern-extension-column
+  .menu_button:not(.header-reset) {
+  min-height: 32px;
+  padding: 5px 11px;
+  border: 1px solid var(--th-modern-border-subtle);
+  border-radius: var(--th-modern-radius-xs);
+  background: var(--th-modern-surface-control);
+}
+
+body.th-modern-enabled.th-modern-extension-settings
+  #rm_extensions_block:not(.th-modern-extension-mobile-accordion)
+  .th-modern-extension-column
+  .menu_button:not(.header-reset):hover {
+  border-color: var(--th-modern-border-accent);
+  background: var(--th-modern-surface-control-hover);
 }
 
 body.th-modern-enabled.th-modern-extension-settings .th-modern-extension-layout > hr {
@@ -698,21 +796,20 @@ body.th-modern-enabled.th-modern-extension-settings
     outline: none !important;
   }
 
-  body.th-modern-enabled.th-modern-extension-settings #rm_extensions_block .menu_button,
-  body.th-modern-enabled.th-modern-extension-settings #rm_extensions_block button.menu_button,
+  body.th-modern-enabled.th-modern-extension-settings #rm_extensions_block .menu_button:not(.header-reset),
+  body.th-modern-enabled.th-modern-extension-settings #rm_extensions_block button.menu_button:not(.header-reset),
   body.th-modern-enabled.th-modern-extension-settings #rm_extensions_block input[type='button'].menu_button,
-  body.th-modern-enabled.th-modern-extension-settings #rm_extensions_block button {
+  body.th-modern-enabled.th-modern-extension-settings #rm_extensions_block button:not(.header-reset) {
     box-sizing: border-box !important;
-    min-height: unset !important;
+    min-height: 36px !important;
     height: auto !important;
     width: auto !important;
     white-space: nowrap !important;
-    padding: 3px 8px !important;
+    padding: 6px 12px !important;
     border-radius: var(--th-modern-radius-xs, 6px) !important;
-    border: 1px solid var(--SmartThemeBorderColor) !important;
-    border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 42%, transparent) !important;
+    border: 1px solid var(--th-modern-border-subtle) !important;
     background: var(--SmartThemeBlurTintColor) !important;
-    background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 80%, var(--SmartThemeBodyColor) 20%) !important;
+    background: var(--th-modern-surface-control) !important;
     color: var(--SmartThemeBodyColor) !important;
     font-size: calc(var(--mainFontSize) * 0.88) !important;
     font-weight: 600 !important;
@@ -759,8 +856,8 @@ body.th-modern-enabled.th-modern-extension-settings
     text-align: center !important;
   }
 
-  /* 复选框及标签：整行单列块级对齐，杜绝横向流式挤压错位 */
-  body.th-modern-enabled.th-modern-extension-settings #rm_extensions_block label:has(input[type='checkbox']):not(.modern-switch):not(:has(.modern-switch-slider)),
+  /* 复选框及标签：整行单列块级对齐，杜绝横向流式挤压错位（排除胶囊开关） */
+  body.th-modern-enabled.th-modern-extension-settings #rm_extensions_block label:has(input[type='checkbox']):not(.modern-switch):not(.th-panel-switch):not(:has(.modern-switch-slider)):not(:has(.th-panel-switch-track)),
   body.th-modern-enabled.th-modern-extension-settings #rm_extensions_block label.checkbox_label {
     box-sizing: border-box !important;
     min-height: unset !important;
@@ -791,7 +888,7 @@ body.th-modern-enabled.th-modern-extension-settings
     opacity: 0.75 !important;
   }
 
-  body.th-modern-enabled.th-modern-extension-settings #rm_extensions_block input[type='checkbox']:not(.modern-switch input) {
+  body.th-modern-enabled.th-modern-extension-settings #rm_extensions_block input[type='checkbox']:not(.modern-switch input):not(.th-panel-switch input) {
     flex: 0 0 auto !important;
     width: 16px !important;
     height: 16px !important;

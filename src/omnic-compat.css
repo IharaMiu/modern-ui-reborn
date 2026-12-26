@@ -9,6 +9,7 @@
 /* 1. Strip live backdrop-filter when Omnic disables blur or uses static pre-blurred layer. */
 html.st-oce-tt-on:is(.st-oce-tt-strip-blur, .st-oce-static-blur) body.th-modern-enabled :is(
   #send_form,
+  #nonQRFormItems,
   #qr--bar > .qr--buttons .qr--button,
   #top-settings-holder,
   #top-settings-holder > .drawer > .drawer-content,
@@ -36,6 +37,7 @@ html.st-oce-tt-on.st-oce-tt-strip-shadow body.th-modern-enabled {
   --th-modern-soft-shadow: 0 0 0 transparent;
   --th-modern-glass-highlight: 0 0 0 transparent;
   --th-modern-glass-shadow: 0 0 0 transparent;
+  --th-modern-card-rim: 0 0 0 transparent;
 }
 
 html.st-oce-tt-on.st-oce-tt-strip-shadow body.th-modern-enabled :is(
@@ -43,6 +45,7 @@ html.st-oce-tt-on.st-oce-tt-strip-shadow body.th-modern-enabled :is(
   #top-settings-holder,
   #top-settings-holder > .drawer > .drawer-content,
   #send_form,
+  #nonQRFormItems,
   #qr--bar > .qr--buttons .qr--button,
   .th-modern-recent-chat
 ) {
@@ -76,6 +79,7 @@ html.st-oce-tt-on.st-oce-tt-reduce-motion body.th-modern-enabled :is(
  *    on surrounding Modern UI chrome while tokens stream into #chat. */
 html.st-oce-tt-on.st-oce-tt-stream-focus.st-oce-streaming body.th-modern-enabled :is(
   #send_form,
+  #nonQRFormItems,
   #qr--bar > .qr--buttons .qr--button,
   #top-settings-holder,
   #th-modern-sidebar
