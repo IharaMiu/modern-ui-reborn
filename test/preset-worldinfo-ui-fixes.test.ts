@@ -569,3 +569,51 @@ test('preset params and advanced tabs stay aligned below toolbar without horizon
   assert.equal(metrics.advBelowToolbar, true, 'advanced tab should sit directly below toolbar');
   assert.ok(metrics.advHeight > 400, `advanced tab should fill remaining height (got ${metrics.advHeight}px)`);
 });
+
+test('collapsed sidebar nav icons align vertically with recent chat avatars', { skip: !browser }, () => {
+  const fixture = `<!doctype html><html><head><meta charset="utf-8"><style>
+    :root { --SmartThemeBodyColor:#eee; --SmartThemeBlurTintColor:#252525; --SmartThemeBorderColor:#555; --SmartThemeQuoteColor:#6b8afd; --mainFontSize:14px; }
+    html, body { margin: 0; font-family: sans-serif; font-size: 14px; }
+    ${read('../src/style.css')}
+  </style></head><body class="th-modern-enabled th-modern-two-column th-modern-sidebar-collapsed">
+    <div id="top-settings-holder">
+      <div class="drawer"><div class="drawer-toggle"><div class="drawer-icon"></div><span class="th-modern-topbar-label">AI</span></div></div>
+      <div class="drawer"><div class="drawer-toggle"><div class="drawer-icon"></div><span class="th-modern-topbar-label">API</span></div></div>
+      <div class="drawer"><div class="drawer-toggle"><div class="drawer-icon"></div><span class="th-modern-topbar-label">WI</span></div></div>
+      <div class="drawer"><div class="drawer-toggle"><div class="drawer-icon"></div><span class="th-modern-topbar-label">User</span></div></div>
+      <div class="drawer"><div class="drawer-toggle"><div class="drawer-icon"></div><span class="th-modern-topbar-label">Ext</span></div></div>
+      <div class="drawer"><div class="drawer-toggle"><div class="drawer-icon"></div><span class="th-modern-topbar-label">Persona</span></div></div>
+      <div class="drawer"><div class="drawer-toggle"><div class="drawer-icon"></div><span class="th-modern-topbar-label">Char</span></div></div>
+      <div class="drawer"><div class="drawer-toggle"><div class="drawer-icon"></div><span class="th-modern-topbar-label">Extra1</span></div></div>
+      <div class="drawer"><div class="drawer-toggle"><div class="drawer-icon"></div><span class="th-modern-topbar-label">Extra2</span></div></div>
+      <div class="drawer"><div class="drawer-toggle"><div class="drawer-icon"></div><span class="th-modern-topbar-label">Extra3</span></div></div>
+      <div class="drawer"><div class="drawer-toggle"><div class="drawer-icon"></div><span class="th-modern-topbar-label">Extra4</span></div></div>
+    </div>
+    <div id="th-modern-sidebar" class="th-modern-sidebar recentChat">
+      <div class="th-modern-sidebar-brand"></div>
+      <div class="th-modern-recent-section">
+        <div class="th-modern-recent-list">
+          <div class="th-modern-recent-chat"><div class="th-modern-recent-avatar"></div></div>
+        </div>
+      </div>
+    </div>
+    <pre id="result">PENDING</pre>
+    <script>
+      const iconRect = document.querySelector('#top-settings-holder .drawer-icon').getBoundingClientRect();
+      const avatarRect = document.querySelector('.th-modern-recent-avatar').getBoundingClientRect();
+      const iconCenterX = iconRect.left + iconRect.width / 2;
+      const avatarCenterX = avatarRect.left + avatarRect.width / 2;
+      document.getElementById('result').textContent = JSON.stringify({
+        iconCenterX,
+        avatarCenterX,
+        centerDelta: Math.abs(iconCenterX - avatarCenterX),
+        avatarWidth: avatarRect.width,
+        avatarHeight: avatarRect.height,
+      });
+    </script>
+  </body></html>`;
+
+  const metrics = runBrowserFixture(fixture);
+  assert.ok(metrics.centerDelta <= 1, `collapsed nav icon center (${metrics.iconCenterX}) should align with avatar center (${metrics.avatarCenterX}), delta=${metrics.centerDelta}`);
+  assert.ok(Math.abs(metrics.avatarWidth - metrics.avatarHeight) <= 1, `collapsed avatar should remain square (${metrics.avatarWidth}x${metrics.avatarHeight})`);
+});
