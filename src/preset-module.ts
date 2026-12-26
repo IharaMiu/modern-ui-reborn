@@ -84,7 +84,11 @@ type PresetTab = 'params' | 'prompts' | 'advanced';
 
 type EditorView = 'edit' | 'preview';
 
-type MovedNode = { marker: Comment; node: HTMLElement };
+type MovedNode = {
+  marker: Comment;
+  node: HTMLElement;
+  originalDisplay?: { value: string; priority: string };
+};
 
 type DropTarget = {
   anchorId: string;
@@ -98,6 +102,11 @@ const PROMPT_SECTION_CLASS = 'th-modern-preset-pm-section';
 const NARROW_CLASS = 'th-modern-pm-narrow';
 const DETAIL_OPEN_CLASS = 'th-modern-pm-detail-open';
 const TAB_STORAGE_KEY = 'th-modern-preset-tab';
+const LIST_WIDTH_STORAGE_KEY = 'th-modern-preset-list-width';
+const LIST_MIN_WIDTH = 180;
+const EDITOR_MIN_WIDTH = 260;
+const RESIZER_WIDTH = 10;
+const RESIZER_KEY_STEP = 24;
 const COLLAPSED_STORAGE_PREFIX = 'th-modern-preset-collapsed:';
 const PRESET_RECOVERY_KEY = 'th-modern-preset-recovery';
 const QUICK_EDIT_PROMPTS = ['main', 'nsfw', 'jailbreak'];
@@ -263,20 +272,38 @@ function makeSwitch(document: Document, checked: boolean | 'mixed', title: strin
 }
 
 function moveNode(node: HTMLElement, target: HTMLElement): MovedNode {
+  const originalDisplay = node.style
+    ? {
+        value: node.style.getPropertyValue('display'),
+        priority: node.style.getPropertyPriority('display'),
+      }
+    : undefined;
   const marker = node.ownerDocument.createComment('th-modern-preset');
   node.before(marker);
   target.append(node);
-  return { marker, node };
+  return { marker, node, originalDisplay };
 }
 
 function restoreMovedNode(move: MovedNode | undefined, fallback?: (node: HTMLElement) => void): void {
   if (!move) return;
-  if (move.marker.isConnected) {
-    move.marker.replaceWith(move.node);
+  if (move.marker.parentNode) {
+    move.marker.parentNode.insertBefore(move.node, move.marker);
   } else if (fallback) {
     fallback(move.node);
   }
   move.marker.remove();
+}
+
+function restoreInlineDisplay(
+  node: HTMLElement | null | undefined,
+  original?: { value: string; priority: string },
+): void {
+  if (!node?.style) return;
+  if (original && original.value) {
+    node.style.setProperty('display', original.value, original.priority);
+  } else {
+    node.style.removeProperty('display');
+  }
 }
 
 function getPromptName(prompt: HostPrompt | null, identifier: string): string {
@@ -433,6 +460,8 @@ export class PresetEditor {
   private promptSection?: HTMLElement;
 
   private shell?: HTMLElement;
+  private body?: HTMLElement;
+  private resizer?: HTMLElement;
   private list?: HTMLElement;
   private dropLine?: HTMLElement;
   private editorHeader?: HTMLElement;
@@ -496,6 +525,8 @@ export class PresetEditor {
   private presetSelectCleanup?: () => void;
   private editorApplyPending = false;
   private stopDrag?: () => void;
+  private stopResize?: () => void;
+  private listWidthPx: number | null = null;
   private autoScrollFrame = 0;
   private multiSelect = false;
   private longPress?: { timer: number; x: number; y: number; pointerId: number };
@@ -517,6 +548,10 @@ export class PresetEditor {
     this.customCheckDirty = options.checkDirty;
     const stored = readStorage(TAB_STORAGE_KEY);
     this.tab = TABS.some(tab => tab.id === stored) ? (stored as PresetTab) : 'params';
+    const storedWidth = Number(readStorage(LIST_WIDTH_STORAGE_KEY));
+    if (Number.isFinite(storedWidth) && storedWidth >= LIST_MIN_WIDTH) {
+      this.listWidthPx = Math.round(storedWidth);
+    }
     const HostMutationObserver = (this.window as Window & { MutationObserver: typeof MutationObserver })
       .MutationObserver;
     this.observer = new HostMutationObserver(mutations => {
@@ -835,6 +870,8 @@ export class PresetEditor {
     this.presetSelectCleanup = undefined;
     this.stopDrag?.();
     this.stopDrag = undefined;
+    this.stopResize?.();
+    this.stopResize = undefined;
     this.stopDirtyPolling();
     if (this.presetSwitchTimer) this.window.clearTimeout(this.presetSwitchTimer);
     this.presetSwitchTimer = 0;
@@ -845,17 +882,20 @@ export class PresetEditor {
     this.resizeObserver = undefined;
 
     this.cancelLongPress();
-    restoreMovedNode(this.editAreaMove, node => {
+    const editAreaMove = this.editAreaMove;
+    const inspectMove = this.inspectMove;
+    restoreMovedNode(editAreaMove, node => {
       const popup = this.document.getElementById('completion_prompt_manager_popup');
       if (popup) popup.append(node);
     });
     this.editAreaMove = undefined;
 
-    restoreMovedNode(this.inspectMove, node => {
+    restoreMovedNode(inspectMove, node => {
       const popup = this.document.getElementById('completion_prompt_manager_popup');
       if (popup) popup.prepend(node);
     });
     this.inspectMove = undefined;
+    this.resetRestoredPopupForms(editAreaMove, inspectMove);
     this.previewSource = undefined;
 
     // 绝对安全归位：确保 respective-presets-block 必定回到原生 ai_response_configuration 顶部
@@ -866,7 +906,7 @@ export class PresetEditor {
     });
     this.presetsMove = undefined;
 
-    if (presetsBlock && (this.toolbar?.contains(presetsBlock) || !presetsBlock.isConnected)) {
+    if (presetsBlock && (this.toolbar?.contains(presetsBlock) || !presetsBlock.parentNode)) {
       const container = this.document.getElementById('ai_response_configuration');
       if (container) container.prepend(presetsBlock);
     }
@@ -879,7 +919,7 @@ export class PresetEditor {
     });
     this.pinMove = undefined;
 
-    if (pinNode && (pinNode.parentElement?.classList.contains('th-modern-drawer-actions') || !pinNode.isConnected)) {
+    if (pinNode && (pinNode.parentElement?.classList.contains('th-modern-drawer-actions') || !pinNode.parentNode)) {
       const parent = this.document.getElementById('lm_button_panel_pin_div_parent') ?? this.document.getElementById('left-nav-panel');
       if (parent) parent.prepend(pinNode);
     }
@@ -889,6 +929,8 @@ export class PresetEditor {
     this.tabButtons.clear();
     this.shell?.remove();
     this.shell = undefined;
+    this.body = undefined;
+    this.resizer = undefined;
     this.list = undefined;
     this.unusedSection = undefined;
     this.renderedRows.clear();
@@ -902,13 +944,53 @@ export class PresetEditor {
     this.panel = undefined;
   }
 
+  private resetRestoredPopupForms(editAreaMove?: MovedNode, inspectMove?: MovedNode): void {
+    const prefix = this.promptManager?.configuration?.prefix ?? 'completion_';
+    const editArea = editAreaMove?.node ?? this.document.getElementById(`${prefix}prompt_manager_popup_edit`);
+    if (editArea) {
+      restoreInlineDisplay(editArea, editAreaMove?.originalDisplay);
+      if ('inert' in editArea) {
+        editArea.inert = false;
+      }
+      const forbidBlock =
+        editArea.querySelector?.<HTMLElement>('[id$="prompt_manager_forbid_overrides_block"]') ??
+        this.document.getElementById(`${prefix}prompt_manager_forbid_overrides_block`);
+      if (forbidBlock?.style) {
+        forbidBlock.style.removeProperty('display');
+        forbidBlock.style.removeProperty('width');
+        forbidBlock.style.removeProperty('flex');
+      }
+      const forbidInput =
+        editArea.querySelector?.<HTMLElement>('[id$="prompt_manager_popup_entry_form_forbid_overrides"]') ??
+        this.document.getElementById(`${prefix}prompt_manager_popup_entry_form_forbid_overrides`);
+      if (forbidInput?.style) {
+        forbidInput.style.removeProperty('width');
+        forbidInput.style.removeProperty('height');
+        forbidInput.style.removeProperty('min-width');
+        forbidInput.style.removeProperty('max-width');
+        forbidInput.style.removeProperty('flex');
+        forbidInput.style.removeProperty('transform');
+      }
+      const promptField = (editArea.querySelector?.<HTMLTextAreaElement>('textarea[id$="prompt_manager_popup_entry_form_prompt"]') ??
+        this.document.getElementById(`${prefix}prompt_manager_popup_entry_form_prompt`)) as HTMLTextAreaElement | null;
+      if (promptField) {
+        promptField.disabled = false;
+      }
+    }
+
+    const inspectArea = inspectMove?.node ?? this.document.getElementById(`${prefix}prompt_manager_popup_inspect`);
+    if (inspectArea) {
+      restoreInlineDisplay(inspectArea, inspectMove?.originalDisplay);
+    }
+  }
+
   /* ---------- 顶部工具栏与标签页 ---------- */
 
   /** 面板固定按钮原本单独占一行，并入标题栏操作区。 */
   private ensurePanelPin(panel: HTMLElement): void {
     const pin = this.document.getElementById('lm_button_panel_pin_div');
     const actions = panel.querySelector<HTMLElement>(':scope > .th-modern-drawer-titlebar .th-modern-drawer-actions');
-    if (this.pinMove && this.pinMove.marker.isConnected && this.pinMove.node === pin && pin?.parentElement === actions) return;
+    if (this.pinMove && this.pinMove.marker.parentNode && this.pinMove.node === pin && pin?.parentElement === actions) return;
     restoreMovedNode(this.pinMove);
     this.pinMove = undefined;
     if (pin && actions) {
@@ -1265,6 +1347,7 @@ export class PresetEditor {
     }
 
     const body = makeElement(this.document, 'div', 'th-modern-pm-body');
+    this.body = body;
     const list = makeElement(this.document, 'div', 'th-modern-pm-list');
     list.setAttribute('role', 'listbox');
     list.setAttribute('aria-multiselectable', 'true');
@@ -1281,6 +1364,17 @@ export class PresetEditor {
     this.dropLine = makeElement(this.document, 'div', 'th-modern-pm-drop-line');
     this.list = list;
 
+    const resizer = makeElement(this.document, 'div', 'th-modern-pm-resizer');
+    resizer.setAttribute('role', 'separator');
+    resizer.setAttribute('aria-orientation', 'vertical');
+    resizer.setAttribute('aria-label', '拖动调整提示词列表与编辑区宽度（双击重置）');
+    resizer.title = '拖动调整宽度（双击重置）';
+    resizer.tabIndex = 0;
+    resizer.addEventListener('pointerdown', this.handleResizerPointerDown);
+    resizer.addEventListener('dblclick', this.handleResizerDoubleClick);
+    resizer.addEventListener('keydown', this.handleResizerKeyDown);
+    this.resizer = resizer;
+
     const editor = makeElement(this.document, 'section', 'th-modern-pm-editor');
     this.editorHeader = makeElement(this.document, 'div', 'th-modern-pm-editor-header');
     this.editorHeaderSignature = '';
@@ -1295,9 +1389,10 @@ export class PresetEditor {
     this.editorPlaceholder = makeElement(this.document, 'div', 'th-modern-pm-editor-placeholder');
     editor.append(this.editorHeader, this.editorExtra, this.editorBody, this.editorPlaceholder);
 
-    body.append(list, editor);
+    body.append(list, resizer, editor);
     shell.append(body);
     shell.classList.toggle(MULTISELECT_CLASS, this.multiSelect);
+    this.applyListWidth();
 
     this.editingId = null;
     this.editingPrompt = null;
@@ -1326,7 +1421,75 @@ export class PresetEditor {
     for (const details of this.shell.querySelectorAll<HTMLDetailsElement>('.th-modern-pm-editor-more')) {
       details.open = !narrow;
     }
+    this.applyListWidth();
   }
+
+  private clampListWidth(width: number, containerWidth?: number): number {
+    const total = containerWidth ?? this.body?.getBoundingClientRect().width ?? 0;
+    const max = total > LIST_MIN_WIDTH + EDITOR_MIN_WIDTH + RESIZER_WIDTH
+      ? total - EDITOR_MIN_WIDTH - RESIZER_WIDTH
+      : Math.max(LIST_MIN_WIDTH, width);
+    return Math.round(Math.min(max, Math.max(LIST_MIN_WIDTH, width)));
+  }
+
+  private applyListWidth(containerWidth?: number): void {
+    if (!this.body) return;
+    if (this.listWidthPx === null) {
+      this.body.style.removeProperty('--th-modern-pm-list-width');
+      return;
+    }
+    const clamped = this.clampListWidth(this.listWidthPx, containerWidth);
+    this.body.style.setProperty('--th-modern-pm-list-width', `${clamped}px`);
+  }
+
+  private readonly handleResizerPointerDown = (event: PointerEvent): void => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (!this.body || !this.list || !this.resizer) return;
+    event.preventDefault();
+    this.stopResize?.();
+    const startX = event.clientX;
+    const startWidth = this.list.getBoundingClientRect().width;
+    const bodyWidth = this.body.getBoundingClientRect().width;
+    this.body.classList.add('is-resizing');
+    this.stopResize = trackHostPointerDrag({
+      target: this.resizer,
+      event,
+      cursor: 'col-resize',
+      onMove: moveEvent => {
+        const nextWidth = this.clampListWidth(startWidth + (moveEvent.clientX - startX), bodyWidth);
+        this.listWidthPx = nextWidth;
+        this.applyListWidth(bodyWidth);
+      },
+      onStop: () => {
+        this.body?.classList.remove('is-resizing');
+        this.stopResize = undefined;
+        if (this.listWidthPx !== null) {
+          writeStorage(LIST_WIDTH_STORAGE_KEY, String(this.listWidthPx));
+        }
+      },
+    });
+  };
+
+  private readonly handleResizerDoubleClick = (): void => {
+    this.listWidthPx = null;
+    this.applyListWidth();
+    writeStorage(LIST_WIDTH_STORAGE_KEY, null);
+  };
+
+  private readonly handleResizerKeyDown = (event: KeyboardEvent): void => {
+    if (!this.list || !this.body) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      const current = this.listWidthPx ?? this.list.getBoundingClientRect().width;
+      const delta = event.key === 'ArrowLeft' ? -RESIZER_KEY_STEP : RESIZER_KEY_STEP;
+      this.listWidthPx = this.clampListWidth(current + delta);
+      this.applyListWidth();
+      writeStorage(LIST_WIDTH_STORAGE_KEY, String(this.listWidthPx));
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      this.handleResizerDoubleClick();
+    }
+  };
 
   private buildPromptToolbar(): HTMLElement {
     const toolbar = makeElement(this.document, 'div', 'th-modern-pm-toolbar');

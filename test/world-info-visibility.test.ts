@@ -88,9 +88,11 @@ for (const width of [1280, 800, 390]) {
       const require = name => name === 'vue' ? {watch: (read, callback) => { callback(read()); return () => {}; }}
         : name.includes('mobile-world-select-module') ? selectors
         : name.includes('preset-prompt-model') ? presetModel
+        : name.includes('pointer-drag') ? pointerDrag
         : name.includes('world-info-concurrency') ? concurrency : host;
       const load = code => { const exports = {}; new Function('exports', 'require', code)(exports, require); return exports; };
       const concurrency = load(${JSON.stringify(compile(read('../src/world-info-concurrency.ts')))});
+      const pointerDrag = load(${JSON.stringify(compile(read('../src/pointer-drag.ts')))});
       const presetModel = load(${JSON.stringify(compile(read('../src/preset-prompt-model.ts')))});
       selectors = load(${JSON.stringify(compile(read('../src/mobile-world-select-module.ts') + '\nexport const TestManager = MobileWorldSelectManager;'))});
       let controllerRefreshes = 0;

@@ -138,6 +138,10 @@ export function mountCharacterManagement(store: Store): { destroy: () => void } 
   let panelPinMove: MovedNode | null = null;
   let observedPanel: HTMLElement | null = null;
   let scheduledSync = 0;
+  const touchedPanels = new Set<HTMLElement>();
+  const touchedLists = new Set<HTMLElement>();
+  const touchedEditors = new Set<HTMLElement>();
+  const touchedCounts = new Set<HTMLElement>();
 
   const restoreSummary = () => {
     restoreCharacterSummary(characterSummary);
@@ -174,6 +178,14 @@ export function mountCharacterManagement(store: Store): { destroy: () => void } 
   const clearState = () => {
     restoreSummary();
     restorePanelPin();
+    touchedPanels.forEach(panel => panel.classList.remove(PANEL_CLASS, 'th-modern-character-empty-header'));
+    touchedLists.forEach(list => list.classList.remove(LIST_CLASS));
+    touchedEditors.forEach(editor => editor.classList.remove(EDITOR_CLASS));
+    touchedCounts.forEach(count => count.removeAttribute('data-th-modern-count'));
+    touchedPanels.clear();
+    touchedLists.clear();
+    touchedEditors.clear();
+    touchedCounts.clear();
     hostDocument.querySelector('#right-nav-panel')?.classList.remove('th-modern-character-empty-header');
     hostDocument.querySelector('#bulkSelectedCount')?.removeAttribute('data-th-modern-count');
     toggleHostState(hostDocument, false);
@@ -191,13 +203,19 @@ export function mountCharacterManagement(store: Store): { destroy: () => void } 
 
     toggleHostState(hostDocument, true);
     const panel = hostDocument.querySelector<HTMLElement>('#right-nav-panel');
+    const listBlock = hostDocument.querySelector<HTMLElement>('#rm_characters_block');
+    const editorBlock = hostDocument.querySelector<HTMLElement>('#rm_ch_create_block');
+    if (panel) touchedPanels.add(panel);
+    if (listBlock) touchedLists.add(listBlock);
+    if (editorBlock) touchedEditors.add(editorBlock);
     observePanel(panel);
     syncPanelPin(panel);
     const result = panel?.querySelector<HTMLElement>('#result_info');
     panel?.classList.toggle('th-modern-character-empty-header', !isEditorMode(panel) &&
       !panel?.querySelector('#rm_button_selected_ch h2')?.textContent?.trim() &&
       (!result || hostWindow.getComputedStyle(result).display === 'none'));
-    const count = panel?.querySelector('#bulkSelectedCount');
+    const count = panel?.querySelector<HTMLElement>('#bulkSelectedCount');
+    if (count) touchedCounts.add(count);
     count?.toggleAttribute('data-th-modern-count', Number(count.textContent?.trim()) > 0);
     if (!isEditorMode(panel)) {
       restoreSummary();

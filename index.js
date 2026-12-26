@@ -3249,32 +3249,32 @@ function Ls(e) {
 	return e?.dataset.menuType === "create" || e?.dataset.menuType === "character_edit";
 }
 function Rs(e) {
-	let t = U(), n = W(), r = n.MutationObserver, i = null, a = null, o = null, s = 0, c = () => {
+	let t = U(), n = W(), r = n.MutationObserver, i = null, a = null, o = null, s = 0, c = /* @__PURE__ */ new Set(), l = /* @__PURE__ */ new Set(), u = /* @__PURE__ */ new Set(), d = /* @__PURE__ */ new Set(), f = () => {
 		Ps(i), i = null;
-	}, l = () => {
+	}, p = () => {
 		a &&= (Ns(a), null);
-	}, u = (e) => {
+	}, m = (e) => {
 		let n = t.querySelector("#rm_button_panel_pin_div"), r = e?.querySelector(":scope > .th-modern-drawer-titlebar .th-modern-drawer-actions");
-		a && a.marker.isConnected && a.node === n && a.node.parentElement === r || (l(), n && r && (a = Ms(t, n, r), r.prepend(n)));
-	}, d = () => {
-		c(), l(), t.querySelector("#right-nav-panel")?.classList.remove("th-modern-character-empty-header"), t.querySelector("#bulkSelectedCount")?.removeAttribute("data-th-modern-count"), js(t, !1);
-	}, f = () => {
+		a && a.marker.isConnected && a.node === n && a.node.parentElement === r || (p(), n && r && (a = Ms(t, n, r), r.prepend(n)));
+	}, h = () => {
+		f(), p(), c.forEach((e) => e.classList.remove(Cs, "th-modern-character-empty-header")), l.forEach((e) => e.classList.remove(ws)), u.forEach((e) => e.classList.remove(Ts)), d.forEach((e) => e.removeAttribute("data-th-modern-count")), c.clear(), l.clear(), u.clear(), d.clear(), t.querySelector("#right-nav-panel")?.classList.remove("th-modern-character-empty-header"), t.querySelector("#bulkSelectedCount")?.removeAttribute("data-th-modern-count"), js(t, !1);
+	}, g = () => {
 		if (s = 0, !(e.is_active && e.settings.modernCharacterManagement)) {
-			h(null), d();
+			b(null), h();
 			return;
 		}
 		js(t, !0);
-		let r = t.querySelector("#right-nav-panel");
-		h(r), u(r);
-		let a = r?.querySelector("#result_info");
-		r?.classList.toggle("th-modern-character-empty-header", !Ls(r) && !r?.querySelector("#rm_button_selected_ch h2")?.textContent?.trim() && (!a || n.getComputedStyle(a).display === "none"));
-		let o = r?.querySelector("#bulkSelectedCount");
-		o?.toggleAttribute("data-th-modern-count", Number(o.textContent?.trim()) > 0), Ls(r) ? (i && !Is(t, i) && c(), i ??= Fs(t)) : c();
-	}, p = () => {
-		s ||= n.requestAnimationFrame(f);
-	}, m = new r(p);
-	function h(e) {
-		e !== o && (m.disconnect(), o = e, e && m.observe(e, {
+		let r = t.querySelector("#right-nav-panel"), a = t.querySelector("#rm_characters_block"), o = t.querySelector("#rm_ch_create_block");
+		r && c.add(r), a && l.add(a), o && u.add(o), b(r), m(r);
+		let p = r?.querySelector("#result_info");
+		r?.classList.toggle("th-modern-character-empty-header", !Ls(r) && !r?.querySelector("#rm_button_selected_ch h2")?.textContent?.trim() && (!p || n.getComputedStyle(p).display === "none"));
+		let g = r?.querySelector("#bulkSelectedCount");
+		g && d.add(g), g?.toggleAttribute("data-th-modern-count", Number(g.textContent?.trim()) > 0), Ls(r) ? (i && !Is(t, i) && f(), i ??= Fs(t)) : f();
+	}, v = () => {
+		s ||= n.requestAnimationFrame(g);
+	}, y = new r(v);
+	function b(e) {
+		e !== o && (y.disconnect(), o = e, e && y.observe(e, {
 			attributes: !0,
 			attributeFilter: ["data-menu-type"],
 			childList: !0,
@@ -3282,9 +3282,9 @@ function Rs(e) {
 			subtree: !0
 		}));
 	}
-	let g = Kn(() => [e.is_active, e.settings.modernCharacterManagement], p, { immediate: !0 });
+	let x = Kn(() => [e.is_active, e.settings.modernCharacterManagement], v, { immediate: !0 });
 	return { destroy() {
-		g(), m.disconnect(), s &&= (n.cancelAnimationFrame(s), 0), d();
+		x(), y.disconnect(), s &&= (n.cancelAnimationFrame(s), 0), h();
 	} };
 }
 // src/pointer-drag.ts
@@ -3514,35 +3514,35 @@ function sc(e, t, n) {
 	];
 }
 // src/preset-module.ts
-var cc = "th-modern-preset-enabled", lc = "data-th-preset-tab", uc = "th-modern-preset-pm-section", dc = "th-modern-pm-narrow", fc = "th-modern-pm-detail-open", pc = "th-modern-preset-tab", mc = "th-modern-preset-collapsed:", hc = "th-modern-preset-recovery", gc = [
+var cc = "th-modern-preset-enabled", lc = "data-th-preset-tab", uc = "th-modern-preset-pm-section", dc = "th-modern-pm-narrow", fc = "th-modern-pm-detail-open", pc = "th-modern-preset-tab", mc = "th-modern-preset-list-width", hc = 180, gc = 260, _c = 10, vc = 24, yc = "th-modern-preset-collapsed:", bc = "th-modern-preset-recovery", xc = [
 	"main",
 	"nsfw",
 	"jailbreak"
-], _c = 400, vc = 800, yc = 5e3, bc = 800, xc = 4, Sc = 48, Cc = 1, wc = 450, Tc = 8, Ec = "is-multiselect", Dc = /* @__PURE__ */ new Set(), Oc = {
+], Sc = 400, Cc = 800, wc = 5e3, Tc = 800, Ec = 4, Dc = 48, Oc = 1, kc = 450, Ac = 8, jc = "is-multiselect", Mc = /* @__PURE__ */ new Set(), Nc = {
 	system: "系统",
 	user: "用户",
 	assistant: "AI"
-}, kc = [
+}, Pc = [
 	"normal",
 	"continue",
 	"regenerate",
 	"swipe",
 	"quiet"
-], Ac = {
+], Fc = {
 	normal: "正常",
 	continue: "继续",
 	regenerate: "重新生成",
 	swipe: "滑动",
 	quiet: "静默"
 };
-function jc(e) {
+function Ic(e) {
 	return Array.isArray(e) ? e.filter((e) => typeof e == "string" && e.length > 0) : [];
 }
 function G(e) {
 	let t = e;
 	return t?.dataDetached ? (t.window?.toastr?.warning?.(`只读模式：${t.detachedReason || "未能确认与宿主提示词模块同源"}，修改不会写入宿主。`), !0) : !1;
 }
-function Mc(e, t) {
+function Lc(e, t) {
 	let n = (e) => {
 		if (typeof e == "string") return e.trim();
 		if (e && typeof e == "object") {
@@ -3573,7 +3573,7 @@ function Mc(e, t) {
 		return "";
 	}
 }
-var Nc = [
+var Rc = [
 	{
 		id: "params",
 		label: "参数"
@@ -3586,7 +3586,7 @@ var Nc = [
 		id: "advanced",
 		label: "高级"
 	}
-], Pc = {
+], zc = {
 	"bi-arrow-clockwise": "fa-solid fa-rotate",
 	"bi-arrow-counterclockwise": "fa-solid fa-arrow-rotate-left",
 	"bi-arrow-left": "fa-solid fa-arrow-left",
@@ -3614,16 +3614,16 @@ var Nc = [
 	"bi-x-lg": "fa-solid fa-xmark"
 };
 function K(e) {
-	return Pc[e] ?? (e.startsWith("fa-") ? e : `fa-solid ${e}`);
+	return zc[e] ?? (e.startsWith("fa-") ? e : `fa-solid ${e}`);
 }
-function Fc(e) {
+function Bc(e) {
 	try {
 		return W().localStorage.getItem(e);
 	} catch {
 		return null;
 	}
 }
-function Ic(e, t) {
+function Vc(e, t) {
 	try {
 		let n = W().localStorage;
 		t === null ? n.removeItem(e) : n.setItem(e, t);
@@ -3633,28 +3633,35 @@ function q(e, t, n = "", r = "") {
 	let i = e.createElement(t);
 	return n && (i.className = n), r && (i.textContent = r), i;
 }
-function Lc(e, t, n, r) {
+function Hc(e, t, n, r) {
 	let i = q(e, "button", `th-modern-pm-icon-button ${t}`.trim());
 	return i.type = "button", i.title = n, i.setAttribute("aria-label", n), i.append(q(e, "i", K(r))), i;
 }
-function Rc(e, t, n) {
+function Uc(e, t, n) {
 	let r = q(e, "button", "th-modern-pm-toggle");
 	return r.type = "button", r.setAttribute("role", "switch"), r.setAttribute("aria-checked", t === "mixed" ? "false" : String(t)), r.toggleAttribute("data-mixed", t === "mixed"), r.setAttribute("aria-label", t === "mixed" ? `${n}（部分开启）` : n), r.title = n, r;
 }
-function zc(e, t) {
-	let n = e.ownerDocument.createComment("th-modern-preset");
-	return e.before(n), t.append(e), {
-		marker: n,
-		node: e
+function Wc(e, t) {
+	let n = e.style ? {
+		value: e.style.getPropertyValue("display"),
+		priority: e.style.getPropertyPriority("display")
+	} : void 0, r = e.ownerDocument.createComment("th-modern-preset");
+	return e.before(r), t.append(e), {
+		marker: r,
+		node: e,
+		originalDisplay: n
 	};
 }
-function Bc(e, t) {
-	e && (e.marker.isConnected ? e.marker.replaceWith(e.node) : t && t(e.node), e.marker.remove());
+function Gc(e, t) {
+	e && (e.marker.parentNode ? e.marker.parentNode.insertBefore(e.node, e.marker) : t && t(e.node), e.marker.remove());
 }
-function Vc(e, t) {
+function Kc(e, t) {
+	e?.style && (t && t.value ? e.style.setProperty("display", t.value, t.priority) : e.style.removeProperty("display"));
+}
+function qc(e, t) {
 	return e?.name?.trim() || t;
 }
-function Hc(e) {
+function Jc(e) {
 	let t = 2166136261;
 	for (let n of e) {
 		for (let e = 0; e < n.length; e += 1) t ^= n.charCodeAt(e), t = Math.imul(t, 16777619);
@@ -3662,7 +3669,7 @@ function Hc(e) {
 	}
 	return (t >>> 0).toString(36);
 }
-function Uc(e, t) {
+function Yc(e, t) {
 	try {
 		let n = e.performance?.getEntriesByType?.("resource") ?? [], r = `/scripts/${t}`;
 		for (let e of n) {
@@ -3672,7 +3679,7 @@ function Uc(e, t) {
 	} catch {}
 	return null;
 }
-function Wc(e, t, n) {
+function Xc(e, t, n) {
 	if (!e) return null;
 	try {
 		let r = t.promptManager;
@@ -3694,16 +3701,16 @@ function Wc(e, t, n) {
 	} catch {}
 	return null;
 }
-async function Gc() {
-	let e = W(), t = U(), n = t.baseURI || e.location.href, r = Uc(e, "openai.js") ?? new URL("scripts/openai.js", n).href;
+async function Zc() {
+	let e = W(), t = U(), n = t.baseURI || e.location.href, r = Yc(e, "openai.js") ?? new URL("scripts/openai.js", n).href;
 	try {
-		let i = e.Function("url", "return import(url);"), a = await i(r), o = Uc(e, "preset-manager.js") ?? new URL("scripts/preset-manager.js", n).href, s = {};
+		let i = e.Function("url", "return import(url);"), a = await i(r), o = Yc(e, "preset-manager.js") ?? new URL("scripts/preset-manager.js", n).href, s = {};
 		try {
 			s = await i(o);
 		} catch (e) {
 			console.warn("[现代化预设] 无法加载宿主预设保存接口：", o, e);
 		}
-		let c = Wc(a.promptManager ?? null, e, t);
+		let c = Xc(a.promptManager ?? null, e, t);
 		return c && console.warn("[现代化预设] 提示词模块身份自检失败，已降级为只读模式：", c, r), {
 			getPromptManager: () => a.promptManager ?? e.promptManager ?? null,
 			getPreset: a.getChatCompletionPreset,
@@ -3721,7 +3728,7 @@ async function Gc() {
 		return console.warn("[现代化预设] 无法加载宿主提示词接口：", r, t), { getPromptManager: () => e.promptManager ?? null };
 	}
 }
-var Kc = class {
+var Qc = class {
 	store;
 	options;
 	document = U();
@@ -3739,6 +3746,8 @@ var Kc = class {
 	saveButton;
 	promptSection;
 	shell;
+	body;
+	resizer;
 	list;
 	dropLine;
 	editorHeader;
@@ -3796,6 +3805,8 @@ var Kc = class {
 	presetSelectCleanup;
 	editorApplyPending = !1;
 	stopDrag;
+	stopResize;
+	listWidthPx = null;
 	autoScrollFrame = 0;
 	multiSelect = !1;
 	longPress;
@@ -3808,10 +3819,12 @@ var Kc = class {
 	destroyed = !1;
 	constructor(e, t = {}) {
 		this.store = e, this.options = t, this.customCheckDirty = t.checkDirty;
-		let n = Fc(pc);
-		this.tab = Nc.some((e) => e.id === n) ? n : "params";
-		let r = this.window.MutationObserver;
-		this.observer = new r((e) => {
+		let n = Bc(pc);
+		this.tab = Rc.some((e) => e.id === n) ? n : "params";
+		let r = Number(Bc(mc));
+		Number.isFinite(r) && r >= hc && (this.listWidthPx = Math.round(r));
+		let i = this.window.MutationObserver;
+		this.observer = new i((e) => {
 			let t = this.observedPanel, n = t?.classList.contains("openDrawer");
 			this.dirtyInterval && !n && this.stopDirtyPolling(), n && e.some((e) => e.target === t && !e.oldValue?.split(/\s+/).includes("openDrawer")) ? this.sync() : !n && !e.some((e) => e.target === t || e.target === this.observedSettings) ? this.listSignature = "" : this.scheduleSync();
 		}), this.bindHostEventListeners();
@@ -3836,11 +3849,11 @@ var Kc = class {
 				if (t) {
 					let e = !1;
 					try {
-						this.window.localStorage.setItem(hc, t.value), e = !0;
+						this.window.localStorage.setItem(bc, t.value), e = !0;
 					} catch (n) {
 						console.warn("[现代化界面] 保存预设恢复草稿到 localStorage 失败。", n);
 						try {
-							this.window.localStorage.removeItem(hc), this.window.localStorage.setItem(hc, t.value), e = !0;
+							this.window.localStorage.removeItem(bc), this.window.localStorage.setItem(bc, t.value), e = !0;
 						} catch {}
 					}
 					let n = e ? "切换前内容写回失败，草稿已保存在本机浏览器（键名 th-modern-preset-recovery）。" : "切换前内容写回失败，且浏览器本地存储不可用，请手动备份当前编辑内容。";
@@ -3922,7 +3935,7 @@ var Kc = class {
 		} else this.stopDirtyPolling();
 	}
 	ensureHost() {
-		this.hostLoading || (this.hostLoading = !0, (this.options.loadHost ?? Gc)().then((e) => {
+		this.hostLoading || (this.hostLoading = !0, (this.options.loadHost ?? Zc)().then((e) => {
 			this.destroyed || (this.host = e, this.dataDetached = !!e.detached, this.detachedReason = e.detachedReason ?? "", this.dataDetached && this.window.toastr?.warning?.(`预设编辑器已进入只读模式：${this.detachedReason || "未能确认与宿主提示词模块同源"}。修改不会生效，请使用原生界面或刷新页面。`), this.resetCleanBaseline(), this.scheduleSync());
 		}).catch((e) => {
 			console.warn("[现代化界面] 预设界面无法读取酒馆提示词管理器，已保留原生界面。", e);
@@ -3944,34 +3957,50 @@ var Kc = class {
 		}));
 	}
 	teardown() {
-		this.cancelSaveFeedback(), this.flushEditorApply(), this.presetSelectCleanup?.(), this.presetSelectCleanup = void 0, this.stopDrag?.(), this.stopDrag = void 0, this.stopDirtyPolling(), this.presetSwitchTimer && this.window.clearTimeout(this.presetSwitchTimer), this.presetSwitchTimer = 0, this.isSwitchingPreset = !1, this.dirtyTimer = 0, this.dirtyInterval = 0, this.resizeObserver?.disconnect(), this.resizeObserver = void 0, this.cancelLongPress(), Bc(this.editAreaMove, (e) => {
+		this.cancelSaveFeedback(), this.flushEditorApply(), this.presetSelectCleanup?.(), this.presetSelectCleanup = void 0, this.stopDrag?.(), this.stopDrag = void 0, this.stopResize?.(), this.stopResize = void 0, this.stopDirtyPolling(), this.presetSwitchTimer && this.window.clearTimeout(this.presetSwitchTimer), this.presetSwitchTimer = 0, this.isSwitchingPreset = !1, this.dirtyTimer = 0, this.dirtyInterval = 0, this.resizeObserver?.disconnect(), this.resizeObserver = void 0, this.cancelLongPress();
+		let e = this.editAreaMove, t = this.inspectMove;
+		Gc(e, (e) => {
 			let t = this.document.getElementById("completion_prompt_manager_popup");
 			t && t.append(e);
-		}), this.editAreaMove = void 0, Bc(this.inspectMove, (e) => {
+		}), this.editAreaMove = void 0, Gc(t, (e) => {
 			let t = this.document.getElementById("completion_prompt_manager_popup");
 			t && t.prepend(e);
-		}), this.inspectMove = void 0, this.previewSource = void 0;
-		let e = this.presetsMove?.node ?? this.document.getElementById("respective-presets-block");
-		if (Bc(this.presetsMove, (e) => {
+		}), this.inspectMove = void 0, this.resetRestoredPopupForms(e, t), this.previewSource = void 0;
+		let n = this.presetsMove?.node ?? this.document.getElementById("respective-presets-block");
+		if (Gc(this.presetsMove, (e) => {
 			let t = this.document.getElementById("ai_response_configuration");
 			t && t.prepend(e);
-		}), this.presetsMove = void 0, e && (this.toolbar?.contains(e) || !e.isConnected)) {
-			let t = this.document.getElementById("ai_response_configuration");
-			t && t.prepend(e);
+		}), this.presetsMove = void 0, n && (this.toolbar?.contains(n) || !n.parentNode)) {
+			let e = this.document.getElementById("ai_response_configuration");
+			e && e.prepend(n);
 		}
-		let t = this.pinMove?.node ?? this.document.getElementById("lm_button_panel_pin_div");
-		if (Bc(this.pinMove, (e) => {
+		let r = this.pinMove?.node ?? this.document.getElementById("lm_button_panel_pin_div");
+		if (Gc(this.pinMove, (e) => {
 			let t = this.document.getElementById("lm_button_panel_pin_div_parent") ?? this.document.getElementById("left-nav-panel");
 			t && t.prepend(e);
-		}), this.pinMove = void 0, t && (t.parentElement?.classList.contains("th-modern-drawer-actions") || !t.isConnected)) {
+		}), this.pinMove = void 0, r && (r.parentElement?.classList.contains("th-modern-drawer-actions") || !r.parentNode)) {
 			let e = this.document.getElementById("lm_button_panel_pin_div_parent") ?? this.document.getElementById("left-nav-panel");
-			e && e.prepend(t);
+			e && e.prepend(r);
 		}
-		this.toolbar?.remove(), this.toolbar = void 0, this.tabButtons.clear(), this.shell?.remove(), this.shell = void 0, this.list = void 0, this.unusedSection = void 0, this.renderedRows.clear(), this.promptContents = [], this.editingId = null, this.editingPrompt = null, this.promptSection?.classList.remove(uc), this.promptSection = void 0, this.panel?.classList.remove(cc), this.panel?.removeAttribute(lc), this.panel = void 0;
+		this.toolbar?.remove(), this.toolbar = void 0, this.tabButtons.clear(), this.shell?.remove(), this.shell = void 0, this.body = void 0, this.resizer = void 0, this.list = void 0, this.unusedSection = void 0, this.renderedRows.clear(), this.promptContents = [], this.editingId = null, this.editingPrompt = null, this.promptSection?.classList.remove(uc), this.promptSection = void 0, this.panel?.classList.remove(cc), this.panel?.removeAttribute(lc), this.panel = void 0;
+	}
+	resetRestoredPopupForms(e, t) {
+		let n = this.promptManager?.configuration?.prefix ?? "completion_", r = e?.node ?? this.document.getElementById(`${n}prompt_manager_popup_edit`);
+		if (r) {
+			Kc(r, e?.originalDisplay), "inert" in r && (r.inert = !1);
+			let t = r.querySelector?.("[id$=\"prompt_manager_forbid_overrides_block\"]") ?? this.document.getElementById(`${n}prompt_manager_forbid_overrides_block`);
+			t?.style && (t.style.removeProperty("display"), t.style.removeProperty("width"), t.style.removeProperty("flex"));
+			let i = r.querySelector?.("[id$=\"prompt_manager_popup_entry_form_forbid_overrides\"]") ?? this.document.getElementById(`${n}prompt_manager_popup_entry_form_forbid_overrides`);
+			i?.style && (i.style.removeProperty("width"), i.style.removeProperty("height"), i.style.removeProperty("min-width"), i.style.removeProperty("max-width"), i.style.removeProperty("flex"), i.style.removeProperty("transform"));
+			let a = r.querySelector?.("textarea[id$=\"prompt_manager_popup_entry_form_prompt\"]") ?? this.document.getElementById(`${n}prompt_manager_popup_entry_form_prompt`);
+			a && (a.disabled = !1);
+		}
+		let i = t?.node ?? this.document.getElementById(`${n}prompt_manager_popup_inspect`);
+		i && Kc(i, t?.originalDisplay);
 	}
 	ensurePanelPin(e) {
 		let t = this.document.getElementById("lm_button_panel_pin_div"), n = e.querySelector(":scope > .th-modern-drawer-titlebar .th-modern-drawer-actions");
-		if (!(this.pinMove && this.pinMove.marker.isConnected && this.pinMove.node === t && t?.parentElement === n) && (Bc(this.pinMove), this.pinMove = void 0, t && n)) {
+		if (!(this.pinMove && this.pinMove.marker.parentNode && this.pinMove.node === t && t?.parentElement === n) && (Gc(this.pinMove), this.pinMove = void 0, t && n)) {
 			let e = this.document.createComment("th-modern-preset-pin");
 			t.before(e), n.prepend(t), this.pinMove = {
 				marker: e,
@@ -3982,11 +4011,11 @@ var Kc = class {
 	ensureToolbar(e) {
 		if (this.toolbar?.isConnected && e.parentElement === this.toolbar) return;
 		let t = this.document.getElementById("ai_response_configuration");
-		Bc(this.presetsMove, (e) => {
+		Gc(this.presetsMove, (e) => {
 			t && t.prepend(e);
 		}), this.presetsMove = void 0, this.toolbar && this.toolbar.contains(e) && t && t.prepend(e), this.toolbar?.remove();
 		let n = q(this.document, "div", "th-modern-preset-toolbar");
-		e.before(n), this.presetsMove = zc(e, n), this.presetSelectCleanup?.();
+		e.before(n), this.presetsMove = Wc(e, n), this.presetSelectCleanup?.();
 		{
 			let t = e.querySelector("#settings_preset_openai")?.value ?? "", n = (e) => {
 				let n = e.target;
@@ -3998,7 +4027,7 @@ var Kc = class {
 		}
 		let r = q(this.document, "div", "th-modern-preset-tabs"), i = q(this.document, "div", "th-modern-preset-tablist");
 		i.setAttribute("role", "tablist"), this.tabButtons.clear();
-		for (let e of Nc) {
+		for (let e of Rc) {
 			let t = q(this.document, "button", "th-modern-preset-tab");
 			t.type = "button", t.setAttribute("role", "tab"), t.dataset.tab = e.id, t.append(q(this.document, "span", "", e.label)), e.id === "prompts" && t.append(q(this.document, "span", "th-modern-preset-tab-count")), t.addEventListener("click", () => this.setTab(e.id)), i.append(t), this.tabButtons.set(e.id, t);
 		}
@@ -4015,7 +4044,7 @@ var Kc = class {
 				i?.error?.("宿主预设保存接口不可用，请使用原生保存按钮。");
 				return;
 			}
-			if (Dc.has(t)) {
+			if (Mc.has(t)) {
 				i?.info?.("此预设的上一次保存仍在等待宿主响应，请稍后再试。");
 				return;
 			}
@@ -4023,13 +4052,13 @@ var Kc = class {
 			let a = this.takeSnapshot(), o = this.editRevision, s = !0, c = () => s && e() === t;
 			this.stopSaveFeedback = () => {
 				s = !1;
-			}, this.saveButton.disabled = !0, this.saveButton.textContent = "保存中…", Dc.add(t);
+			}, this.saveButton.disabled = !0, this.saveButton.textContent = "保存中…", Mc.add(t);
 			try {
 				await Vs(async () => {
 					try {
 						await n.savePreset(t, r);
 					} finally {
-						Dc.delete(t);
+						Mc.delete(t);
 					}
 				}, c) && a && (this.lastCleanSnapshot = a, this.localDirty = Hs(o, this.editRevision), this.runDirtyCheck(), i?.success?.("预设已更新"));
 			} catch (e) {
@@ -4043,7 +4072,7 @@ var Kc = class {
 		this.stopSaveFeedback?.(), this.stopSaveFeedback = void 0, this.saveButton && (this.saveButton.disabled = !1, this.saveButton.textContent = "保存预设");
 	}
 	setTab(e) {
-		this.tab !== e && this.flushEditorApply() && (this.tab = e, Ic(pc, e), this.applyTab(), e === "prompts" && (this.activeId = null, this.activeGroupId = null, this.anchorId = null, this.clearSelection(), this.updateNarrow()), this.panel?.querySelector(".scrollableInner")?.scrollTo({ top: 0 }));
+		this.tab !== e && this.flushEditorApply() && (this.tab = e, Vc(pc, e), this.applyTab(), e === "prompts" && (this.activeId = null, this.activeGroupId = null, this.anchorId = null, this.clearSelection(), this.updateNarrow()), this.panel?.querySelector(".scrollableInner")?.scrollTo({ top: 0 }));
 	}
 	applyTab() {
 		this.panel?.setAttribute(lc, this.tab);
@@ -4079,7 +4108,7 @@ var Kc = class {
 				let { prompts: e, prompt_order: n, ...r } = i;
 				t.push(JSON.stringify(r));
 			}
-			return Hc(t);
+			return Jc(t);
 		} catch {
 			return "";
 		}
@@ -4104,9 +4133,9 @@ var Kc = class {
 			if (this.document.hidden || this.document.documentElement?.classList.contains("st-oce-streaming")) return;
 			let e = !this.localDirty && !this.applyTimer && this.checkDirtyState() === !0;
 			this.runDirtyCheck(), e && this.scheduleSync();
-		}, yc), this.scheduleDirtyCheck());
+		}, wc), this.scheduleDirtyCheck());
 	}
-	scheduleDirtyCheck = (e = vc) => {
+	scheduleDirtyCheck = (e = Cc) => {
 		this.toolbar && (this.window.clearTimeout(this.dirtyTimer), this.dirtyTimer = this.window.setTimeout(() => {
 			this.dirtyTimer = 0, this.runDirtyCheck();
 		}, e));
@@ -4131,12 +4160,16 @@ var Kc = class {
 			let e = q(this.document, "div", "th-modern-pm-detached-notice");
 			e.setAttribute("role", "status"), e.textContent = `只读模式：${this.detachedReason || "未能确认与宿主提示词模块同源"}。这里只能查看，改动不会写入宿主。`, n.append(e), this.detachedNotice = e, n.classList.add("is-detached");
 		}
-		let r = q(this.document, "div", "th-modern-pm-body"), i = q(this.document, "div", "th-modern-pm-list");
-		i.setAttribute("role", "listbox"), i.setAttribute("aria-multiselectable", "true"), i.tabIndex = 0, i.style.setProperty("--th-modern-pm-indent-step", `${Cc}rem`), i.addEventListener("click", this.handleListClick), i.addEventListener("pointerdown", this.handleListPointerDown), i.addEventListener("pointerdown", this.handleLongPressStart), i.addEventListener("pointermove", this.handleLongPressMove), i.addEventListener("pointerup", this.cancelLongPress), i.addEventListener("pointercancel", this.cancelLongPress), i.addEventListener("contextmenu", this.handleListContextMenu), i.addEventListener("keydown", this.handleListKeyDown), this.dropLine = q(this.document, "div", "th-modern-pm-drop-line"), this.list = i;
-		let a = q(this.document, "section", "th-modern-pm-editor");
-		this.editorHeader = q(this.document, "div", "th-modern-pm-editor-header"), this.editorHeaderSignature = "", this.editorExtra = q(this.document, "div", "th-modern-pm-editor-extra"), this.editorBody = q(this.document, "div", "th-modern-pm-editor-body"), this.editorBody.addEventListener("input", this.handleEditorInput, !0), this.editorBody.addEventListener("change", this.handleEditorInput, !0), this.editorBody.addEventListener("keydown", this.handleEditorKeyDown, !0), this.editorBody.addEventListener("focusout", this.flushEditorApplyOnFocusOut, !0), this.editorBody.addEventListener("click", this.handleEditorClick, !0), this.editorPlaceholder = q(this.document, "div", "th-modern-pm-editor-placeholder"), a.append(this.editorHeader, this.editorExtra, this.editorBody, this.editorPlaceholder), r.append(i, a), n.append(r), n.classList.toggle(Ec, this.multiSelect), this.editingId = null, this.editingPrompt = null;
-		let o = this.window.ResizeObserver;
-		this.resizeObserver?.disconnect(), this.resizeObserver = o ? new o(() => this.updateNarrow()) : void 0, this.resizeObserver?.observe(n), this.updateNarrow();
+		let r = q(this.document, "div", "th-modern-pm-body");
+		this.body = r;
+		let i = q(this.document, "div", "th-modern-pm-list");
+		i.setAttribute("role", "listbox"), i.setAttribute("aria-multiselectable", "true"), i.tabIndex = 0, i.style.setProperty("--th-modern-pm-indent-step", `${Oc}rem`), i.addEventListener("click", this.handleListClick), i.addEventListener("pointerdown", this.handleListPointerDown), i.addEventListener("pointerdown", this.handleLongPressStart), i.addEventListener("pointermove", this.handleLongPressMove), i.addEventListener("pointerup", this.cancelLongPress), i.addEventListener("pointercancel", this.cancelLongPress), i.addEventListener("contextmenu", this.handleListContextMenu), i.addEventListener("keydown", this.handleListKeyDown), this.dropLine = q(this.document, "div", "th-modern-pm-drop-line"), this.list = i;
+		let a = q(this.document, "div", "th-modern-pm-resizer");
+		a.setAttribute("role", "separator"), a.setAttribute("aria-orientation", "vertical"), a.setAttribute("aria-label", "拖动调整提示词列表与编辑区宽度（双击重置）"), a.title = "拖动调整宽度（双击重置）", a.tabIndex = 0, a.addEventListener("pointerdown", this.handleResizerPointerDown), a.addEventListener("dblclick", this.handleResizerDoubleClick), a.addEventListener("keydown", this.handleResizerKeyDown), this.resizer = a;
+		let o = q(this.document, "section", "th-modern-pm-editor");
+		this.editorHeader = q(this.document, "div", "th-modern-pm-editor-header"), this.editorHeaderSignature = "", this.editorExtra = q(this.document, "div", "th-modern-pm-editor-extra"), this.editorBody = q(this.document, "div", "th-modern-pm-editor-body"), this.editorBody.addEventListener("input", this.handleEditorInput, !0), this.editorBody.addEventListener("change", this.handleEditorInput, !0), this.editorBody.addEventListener("keydown", this.handleEditorKeyDown, !0), this.editorBody.addEventListener("focusout", this.flushEditorApplyOnFocusOut, !0), this.editorBody.addEventListener("click", this.handleEditorClick, !0), this.editorPlaceholder = q(this.document, "div", "th-modern-pm-editor-placeholder"), o.append(this.editorHeader, this.editorExtra, this.editorBody, this.editorPlaceholder), r.append(i, a, o), n.append(r), n.classList.toggle(jc, this.multiSelect), this.applyListWidth(), this.editingId = null, this.editingPrompt = null;
+		let s = this.window.ResizeObserver;
+		this.resizeObserver?.disconnect(), this.resizeObserver = s ? new s(() => this.updateNarrow()) : void 0, this.resizeObserver?.observe(n), this.updateNarrow();
 	}
 	findPromptSection(e) {
 		let t = e;
@@ -4145,10 +4178,53 @@ var Kc = class {
 	}
 	updateNarrow() {
 		if (!this.shell) return;
-		let e = this.shell.getBoundingClientRect().width, t = e > 0 && e < bc;
+		let e = this.shell.getBoundingClientRect().width, t = e > 0 && e < Tc;
 		this.shell.classList.toggle(dc, t), this.shell.classList.toggle(fc, t && this.detailOpen);
 		for (let e of this.shell.querySelectorAll(".th-modern-pm-editor-more")) e.open = !t;
+		this.applyListWidth();
 	}
+	clampListWidth(e, t) {
+		let n = t ?? this.body?.getBoundingClientRect().width ?? 0, r = n > 450 ? n - gc - _c : Math.max(hc, e);
+		return Math.round(Math.min(r, Math.max(hc, e)));
+	}
+	applyListWidth(e) {
+		if (!this.body) return;
+		if (this.listWidthPx === null) {
+			this.body.style.removeProperty("--th-modern-pm-list-width");
+			return;
+		}
+		let t = this.clampListWidth(this.listWidthPx, e);
+		this.body.style.setProperty("--th-modern-pm-list-width", `${t}px`);
+	}
+	handleResizerPointerDown = (e) => {
+		if (e.pointerType === "mouse" && e.button !== 0 || !this.body || !this.list || !this.resizer) return;
+		e.preventDefault(), this.stopResize?.();
+		let t = e.clientX, n = this.list.getBoundingClientRect().width, r = this.body.getBoundingClientRect().width;
+		this.body.classList.add("is-resizing"), this.stopResize = zs({
+			target: this.resizer,
+			event: e,
+			cursor: "col-resize",
+			onMove: (e) => {
+				let i = this.clampListWidth(n + (e.clientX - t), r);
+				this.listWidthPx = i, this.applyListWidth(r);
+			},
+			onStop: () => {
+				this.body?.classList.remove("is-resizing"), this.stopResize = void 0, this.listWidthPx !== null && Vc(mc, String(this.listWidthPx));
+			}
+		});
+	};
+	handleResizerDoubleClick = () => {
+		this.listWidthPx = null, this.applyListWidth(), Vc(mc, null);
+	};
+	handleResizerKeyDown = (e) => {
+		if (this.list && this.body) {
+			if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+				e.preventDefault();
+				let t = this.listWidthPx ?? this.list.getBoundingClientRect().width, n = e.key === "ArrowLeft" ? -24 : vc;
+				this.listWidthPx = this.clampListWidth(t + n), this.applyListWidth(), Vc(mc, String(this.listWidthPx));
+			} else e.key === "Home" && (e.preventDefault(), this.handleResizerDoubleClick());
+		}
+	};
 	buildPromptToolbar() {
 		let e = q(this.document, "div", "th-modern-pm-toolbar"), t = q(this.document, "label", "th-modern-pm-search");
 		t.append(q(this.document, "i", K("bi-search")));
@@ -4262,11 +4338,11 @@ var Kc = class {
 		return e ? this.groups.find((t) => t.id === e) : void 0;
 	}
 	loadCollapsed() {
-		let e = `${mc}${this.document.querySelector("#settings_preset_openai")?.selectedOptions[0]?.textContent ?? ""}`;
+		let e = `${yc}${this.document.querySelector("#settings_preset_openai")?.selectedOptions[0]?.textContent ?? ""}`;
 		if (e !== this.collapsedKey) {
 			this.collapsedKey = e, this.collapsed = /* @__PURE__ */ new Map();
 			try {
-				let t = JSON.parse(Fc(e) ?? "{}");
+				let t = JSON.parse(Bc(e) ?? "{}");
 				if (t && typeof t == "object" && !Array.isArray(t)) for (let [e, n] of Object.entries(t)) typeof n == "boolean" && this.collapsed.set(e, n);
 			} catch {}
 		}
@@ -4276,10 +4352,10 @@ var Kc = class {
 	}
 	toggleCollapsed(e) {
 		let t = this.getGroup(e);
-		t && (this.collapsed.set(e, !this.isCollapsed(t)), Ic(this.collapsedKey, JSON.stringify(Object.fromEntries(this.collapsed))), this.renderList());
+		t && (this.collapsed.set(e, !this.isCollapsed(t)), Vc(this.collapsedKey, JSON.stringify(Object.fromEntries(this.collapsed))), this.renderList());
 	}
 	matchesFilter(e) {
-		return this.onlyEnabled && !e.enabled ? !1 : !this.search || Vc(e.prompt, e.identifier).toLowerCase().includes(this.search) || (e.prompt?.content ?? "").toLowerCase().includes(this.search);
+		return this.onlyEnabled && !e.enabled ? !1 : !this.search || qc(e.prompt, e.identifier).toLowerCase().includes(this.search) || (e.prompt?.content ?? "").toLowerCase().includes(this.search);
 	}
 	computeVisibleRows() {
 		if (this.search || this.onlyEnabled) {
@@ -4363,13 +4439,13 @@ var Kc = class {
 		a.tabIndex = 0, a.setAttribute("role", "option"), a.dataset.groupId = n.id, a.style.setProperty("--th-modern-pm-indent-level", String(e.depth)), a.classList.toggle("is-active", n.id === this.activeGroupId), a.classList.toggle("is-disabled", i.enabled === 0), a.classList.toggle("is-continued", e.continued);
 		let o = q(this.document, "span", "th-modern-pm-handle");
 		o.title = "拖动整组", o.append(q(this.document, "i", K("bi-grip-vertical")));
-		let s = Lc(this.document, "th-modern-pm-collapse", r ? "展开分组" : "折叠分组", r ? "bi-chevron-right" : "bi-chevron-down");
+		let s = Hc(this.document, "th-modern-pm-collapse", r ? "展开分组" : "折叠分组", r ? "bi-chevron-right" : "bi-chevron-down");
 		s.setAttribute("aria-expanded", String(!r)), s.addEventListener("click", (e) => {
 			e.stopPropagation(), this.toggleCollapsed(n.id);
 		});
 		let c = q(this.document, "span", "th-modern-pm-main");
 		c.append(q(this.document, "i", `th-modern-pm-kind ${K(r ? "bi-folder" : "bi-folder2-open")}`), q(this.document, "span", "th-modern-pm-name", n.name || "未命名分组"), q(this.document, "span", "th-modern-pm-group-count", `${i.enabled}/${i.total}`)), n.single_select && c.append(q(this.document, "span", "th-modern-pm-badge is-mode", "单选")), e.continued && c.append(q(this.document, "span", "th-modern-pm-badge", "续"));
-		let l = n.single_select ? i.enabled > 0 : i.enabled === i.total ? !0 : i.enabled ? "mixed" : !1, u = Rc(this.document, l, n.single_select ? "单选组：有选项开启时点击全部关闭，否则开启第一项" : "开启或关闭组内全部条目");
+		let l = n.single_select ? i.enabled > 0 : i.enabled === i.total ? !0 : i.enabled ? "mixed" : !1, u = Uc(this.document, l, n.single_select ? "单选组：有选项开启时点击全部关闭，否则开启第一项" : "开启或关闭组内全部条目");
 		u.disabled = !i.total, u.addEventListener("click", (e) => {
 			e.stopPropagation(), e.preventDefault(), this.toggleGroup(n.id);
 		});
@@ -4385,30 +4461,30 @@ var Kc = class {
 			e.title = "占位条目：内容由酒馆在生成时填入", a.append(e);
 		}
 		let s = q(this.document, "span", "th-modern-pm-main");
-		s.append(q(this.document, "span", "th-modern-pm-name", Vc(i, r))), a.append(s);
+		s.append(q(this.document, "span", "th-modern-pm-name", qc(i, r))), a.append(s);
 		let c = q(this.document, "span", "th-modern-pm-badges");
-		i && !i.marker && i.role && c.append(q(this.document, "span", `th-modern-pm-badge is-role-${i.role}`, Oc[i.role] ?? i.role)), i?.injection_position === 1 && c.append(q(this.document, "span", "th-modern-pm-badge is-depth", `@${i.injection_depth ?? 4}`));
-		let l = jc(i?.injection_trigger);
+		i && !i.marker && i.role && c.append(q(this.document, "span", `th-modern-pm-badge is-role-${i.role}`, Nc[i.role] ?? i.role)), i?.injection_position === 1 && c.append(q(this.document, "span", "th-modern-pm-badge is-depth", `@${i.injection_depth ?? 4}`));
+		let l = Ic(i?.injection_trigger);
 		if (l.length) {
 			let e = q(this.document, "span", "th-modern-pm-badge is-trigger", `⟳ ${l.length}`);
-			e.title = `触发时机：${l.map((e) => Ac[e] ?? e).join(" / ")}`, c.append(e);
+			e.title = `触发时机：${l.map((e) => Fc[e] ?? e).join(" / ")}`, c.append(e);
 		}
 		i || c.append(q(this.document, "span", "th-modern-pm-badge is-warning", "缺失")), a.append(c), a.append(q(this.document, "span", "th-modern-pm-tokens", typeof n == "number" ? String(n) : ""));
 		let u = q(this.document, "span", "th-modern-pm-actions");
 		if (i && !i.marker) {
-			let e = Lc(this.document, "th-modern-pm-copy", "复制条目", "bi-files");
+			let e = Hc(this.document, "th-modern-pm-copy", "复制条目", "bi-files");
 			e.addEventListener("click", (e) => {
 				e.stopPropagation(), this.copyEntries([r]);
 			}), u.append(e);
 		}
 		if (i) {
-			let t = e.isPromptDeletionAllowed(i), n = Lc(this.document, "th-modern-pm-delete", t ? "删除条目" : "移出列表（内置条目不能删除）", t ? "bi-trash3" : "bi-box-arrow-right");
+			let t = e.isPromptDeletionAllowed(i), n = Hc(this.document, "th-modern-pm-delete", t ? "删除条目" : "移出列表（内置条目不能删除）", t ? "bi-trash3" : "bi-box-arrow-right");
 			n.addEventListener("click", (e) => {
 				e.stopPropagation(), this.deleteEntries([r]);
 			}), u.append(n);
 		}
 		a.append(u);
-		let d = Rc(this.document, t.enabled, t.enabled ? "已启用，点击关闭" : "已关闭，点击启用");
+		let d = Uc(this.document, t.enabled, t.enabled ? "已启用，点击关闭" : "已关闭，点击启用");
 		return d.disabled = !i || !e.isPromptToggleAllowed(i), d.addEventListener("click", (e) => {
 			e.stopPropagation(), e.preventDefault(), this.toggleEntry(r);
 		}), a.append(d), a;
@@ -4420,7 +4496,7 @@ var Kc = class {
 		}), r.append(q(this.document, "summary", "", `未加入列表的条目（${n.length}）`));
 		for (let e of n) {
 			let t = q(this.document, "div", "th-modern-pm-unused-item");
-			t.append(q(this.document, "span", "th-modern-pm-name", Vc(e, e.identifier)));
+			t.append(q(this.document, "span", "th-modern-pm-name", qc(e, e.identifier)));
 			let n = q(this.document, "button", "th-modern-pm-unused-add menu_button", "加入");
 			n.type = "button", n.title = "加入到选中条目下方", n.addEventListener("click", () => this.attachEntry(e.identifier)), t.append(n), r.append(t);
 		}
@@ -4510,7 +4586,7 @@ var Kc = class {
 		e ? (this.multiSelect = !0, this.applyMultiSelectState(), this.renderList()) : this.clearSelection();
 	}
 	applyMultiSelectState() {
-		this.shell?.classList.toggle(Ec, this.multiSelect), this.multiButton?.setAttribute("aria-pressed", String(this.multiSelect));
+		this.shell?.classList.toggle(jc, this.multiSelect), this.multiButton?.setAttribute("aria-pressed", String(this.multiSelect));
 	}
 	selectAllVisible() {
 		let e = this.visibleRows.flatMap((e) => e.kind === "prompt" ? [e.identifier] : []), t = e.length > 0 && e.every((e) => this.selected.has(e));
@@ -4532,7 +4608,7 @@ var Kc = class {
 		this.cancelLongPress();
 		let r = this.window.setTimeout(() => {
 			this.longPress = void 0, this.suppressNextClick = !0, this.multiSelect = !0, n.dataset.groupId ? this.toggleGroupSelection(n.dataset.groupId) : n.dataset.id && (this.selected.add(n.dataset.id), this.anchorId = n.dataset.id), this.applyMultiSelectState(), this.renderList(), this.window.navigator.vibrate?.(15);
-		}, wc);
+		}, kc);
 		this.longPress = {
 			timer: r,
 			x: e.clientX,
@@ -4542,7 +4618,7 @@ var Kc = class {
 	};
 	handleLongPressMove = (e) => {
 		let t = this.longPress;
-		t && t.pointerId === e.pointerId && Math.hypot(e.clientX - t.x, e.clientY - t.y) > Tc && this.cancelLongPress();
+		t && t.pointerId === e.pointerId && Math.hypot(e.clientX - t.x, e.clientY - t.y) > Ac && this.cancelLongPress();
 	};
 	cancelLongPress = () => {
 		this.longPress &&= (this.window.clearTimeout(this.longPress.timer), void 0);
@@ -4586,7 +4662,7 @@ var Kc = class {
 			"下移",
 			"fa-solid fa-arrow-down"
 		]]) {
-			let a = Lc(this.document, "", r, i);
+			let a = Hc(this.document, "", r, i);
 			a.dataset.moveDirection = String(n), a.disabled = !oc(this.getOrder(), new Set(t), n), a.addEventListener("click", () => {
 				if (!this.flushEditorApply()) return;
 				let e = oc(this.getOrder(), new Set(t), n);
@@ -4703,7 +4779,7 @@ var Kc = class {
 			t.serviceSettings.prompts.push({
 				...a,
 				identifier: i,
-				name: `${Vc(n, e.identifier)} 副本`,
+				name: `${qc(n, e.identifier)} 副本`,
 				system_prompt: !1,
 				marker: !1
 			}), this.insertNear([{
@@ -4761,7 +4837,7 @@ var Kc = class {
 		let n = e.map((e) => this.getPrompt(e)), r = e.filter((e, r) => {
 			let i = n[r];
 			return !i || t.isPromptDeletionAllowed(i);
-		}), i = e.filter((e) => !r.includes(e)), a = e.slice(0, 3).map((e, t) => Vc(n[t], e)), o = e.length === 1 ? `「${a[0]}」` : `${a.join("、")}${e.length > 3 ? " 等" : ""} ${e.length} 个条目`, s = i.length ? `\n其中 ${i.length} 个是酒馆内置条目，只会移出列表，可在列表底部重新加入。` : "", c = this.captureOperationContext();
+		}), i = e.filter((e) => !r.includes(e)), a = e.slice(0, 3).map((e, t) => qc(n[t], e)), o = e.length === 1 ? `「${a[0]}」` : `${a.join("、")}${e.length > 3 ? " 等" : ""} ${e.length} 个条目`, s = i.length ? `\n其中 ${i.length} 个是酒馆内置条目，只会移出列表，可在列表底部重新加入。` : "", c = this.captureOperationContext();
 		if (!await this.confirm(`确定要删除${o}吗？${s}`) || !c()) return;
 		let l = new Set(r), u = new Set(i), d = this.getOrder(), f = this.rows.flatMap((e) => e.kind === "prompt" ? [e.identifier] : []);
 		for (let e of t.serviceSettings.prompt_order ?? []) {
@@ -4838,7 +4914,7 @@ var Kc = class {
 		let s = e.clientY, c = !1, l = null, u = e.clientY, d = q(this.document, "div", "th-modern-pm-drag-ghost", r ? `移动分组（${a.size} 项）` : `移动 ${a.size} 项`), f = (e) => e.dataset.groupId ? o.has(e.dataset.groupId) : a.has(e.dataset.id ?? ""), p = () => {
 			if (this.autoScrollFrame = 0, !c || !this.list) return;
 			let e = this.list.getBoundingClientRect(), t = 0;
-			u < e.top + Sc && (t = -Math.ceil((e.top + Sc - u) / 3)), u > e.bottom - Sc && (t = Math.ceil((u - e.bottom + Sc) / 3)), t && (this.list.scrollTop += t, l = this.updateDropTarget(u, f, a, o), this.autoScrollFrame = this.window.requestAnimationFrame(p));
+			u < e.top + Dc && (t = -Math.ceil((e.top + Dc - u) / 3)), u > e.bottom - Dc && (t = Math.ceil((u - e.bottom + Dc) / 3)), t && (this.list.scrollTop += t, l = this.updateDropTarget(u, f, a, o), this.autoScrollFrame = this.window.requestAnimationFrame(p));
 		};
 		this.stopDrag?.(), this.stopDrag = zs({
 			target: t,
@@ -4846,7 +4922,7 @@ var Kc = class {
 			cursor: "grabbing",
 			onMove: (e) => {
 				if (u = e.clientY, !c) {
-					if (Math.abs(e.clientY - s) < xc || !this.flushEditorApply()) return;
+					if (Math.abs(e.clientY - s) < Ec || !this.flushEditorApply()) return;
 					c = !0, this.document.body.append(d), this.list?.querySelectorAll(".th-modern-pm-row").forEach((e) => {
 						e.classList.toggle("is-dragging", f(e));
 					});
@@ -4969,7 +5045,7 @@ var Kc = class {
 	renderPreview(e = !1) {
 		let t = this.promptManager, n = this.editingId, r = this.getInspectArea();
 		if (!t || !n || !this.editorBody) return;
-		r && (this.inspectMove ? r.parentElement !== this.editorBody && this.editorBody.append(r) : this.inspectMove = zc(r, this.editorBody));
+		r && (this.inspectMove ? r.parentElement !== this.editorBody && this.editorBody.append(r) : this.inspectMove = Wc(r, this.editorBody));
 		let i = this.getEditArea();
 		i && (i.style.display = "none");
 		let a = t.messages?.hasItemWithIdentifier(n) ? t.messages.getItemByIdentifier(n) : null;
@@ -4981,7 +5057,7 @@ var Kc = class {
 	loadPromptEditor() {
 		let e = this.promptManager, t = this.getEditArea();
 		if (!e || !this.editorBody) return;
-		t && (this.editAreaMove ? t.parentElement !== this.editorBody && this.editorBody.append(t) : this.editAreaMove = zc(t, this.editorBody));
+		t && (this.editAreaMove ? t.parentElement !== this.editorBody && this.editorBody.append(t) : this.editAreaMove = Wc(t, this.editorBody));
 		let n = this.editingPrompt;
 		if (n && (this.editorView === "preview" || !this.isEditable(n))) this.renderPreview(!0);
 		else if (t && n && e.isPromptEditAllowed(n)) {
@@ -5000,7 +5076,7 @@ var Kc = class {
 	}
 	ensureEditFormValues(e) {
 		let t = this.promptManager?.configuration.prefix ?? "completion_", n = this.document.getElementById(`${t}prompt_manager_popup_entry_form_name`), r = this.document.getElementById(`${t}prompt_manager_popup_entry_form_role`), i = this.document.getElementById(`${t}prompt_manager_popup_entry_form_prompt`), a = this.document.getElementById(`${t}prompt_manager_popup_entry_form_injection_position`), o = this.document.getElementById(`${t}prompt_manager_popup_entry_form_injection_depth`), s = this.document.getElementById(`${t}prompt_manager_popup_entry_form_injection_order`), c = this.document.getElementById(`${t}prompt_manager_popup_entry_form_forbid_overrides`), l = this.document.getElementById(`${t}prompt_manager_popup_entry_form_save`);
-		n && n.value !== (e.name ?? "") && (n.value = e.name ?? ""), r && r.value !== (e.role || "system") && (r.value = e.role || "system"), i && (i.value !== (e.content ?? "") && (i.value = e.content ?? ""), i.disabled = e.marker ?? !1), a && typeof e.injection_position == "number" && (a.value = String(e.injection_position)), o && typeof e.injection_depth == "number" && (o.value = String(e.injection_depth)), s && typeof e.injection_order == "number" && (s.value = String(e.injection_order)), c && (c.checked = !!e.forbid_overrides), this.syncInjectionTriggerField(jc(e.injection_trigger)), l && (l.dataset.pmPrompt = e.identifier);
+		n && n.value !== (e.name ?? "") && (n.value = e.name ?? ""), r && r.value !== (e.role || "system") && (r.value = e.role || "system"), i && (i.value !== (e.content ?? "") && (i.value = e.content ?? ""), i.disabled = e.marker ?? !1), a && typeof e.injection_position == "number" && (a.value = String(e.injection_position)), o && typeof e.injection_depth == "number" && (o.value = String(e.injection_depth)), s && typeof e.injection_order == "number" && (s.value = String(e.injection_order)), c && (c.checked = !!e.forbid_overrides), this.syncInjectionTriggerField(Ic(e.injection_trigger)), l && (l.dataset.pmPrompt = e.identifier);
 	}
 	getInjectionTriggerField() {
 		let e = this.promptManager?.configuration.prefix ?? "completion_";
@@ -5008,9 +5084,9 @@ var Kc = class {
 	}
 	getInjectionTriggerOptions() {
 		let e = this.getInjectionTriggerField();
-		return (e?.options.length ? Array.from(e.options).map((e) => e.value) : kc).filter((e) => e.length > 0).map((e) => ({
+		return (e?.options.length ? Array.from(e.options).map((e) => e.value) : Pc).filter((e) => e.length > 0).map((e) => ({
 			value: e,
-			label: Ac[e] ?? e
+			label: Fc[e] ?? e
 		}));
 	}
 	syncInjectionTriggerField(e) {
@@ -5025,7 +5101,7 @@ var Kc = class {
 	}
 	togglePromptTrigger(e, t) {
 		if (!this.promptManager || G(this) || !this.isEditable(e) || !this.flushEditorApply()) return;
-		let n = this.getInjectionTriggerOptions().map((e) => e.value), r = new Set(jc(e.injection_trigger));
+		let n = this.getInjectionTriggerOptions().map((e) => e.value), r = new Set(Ic(e.injection_trigger));
 		r.has(t) ? r.delete(t) : r.add(t);
 		let i = n.filter((e) => r.has(e));
 		e.injection_trigger = i, this.syncInjectionTriggerField(i), this.resetTokenCount(e.identifier), this.commit(), this.renderPromptEditorHeader();
@@ -5033,7 +5109,7 @@ var Kc = class {
 	buildTriggerCapsules(e) {
 		let t = this.getInjectionTriggerOptions();
 		if (!t.length) return null;
-		let n = new Set(jc(e.injection_trigger)), r = q(this.document, "div", "th-modern-pm-triggers");
+		let n = new Set(Ic(e.injection_trigger)), r = q(this.document, "div", "th-modern-pm-triggers");
 		r.append(q(this.document, "span", "th-modern-pm-triggers-label", "触发时机"));
 		let i = q(this.document, "div", "th-modern-pm-trigger-chips");
 		i.setAttribute("role", "group"), i.setAttribute("aria-label", "触发时机（可多选）");
@@ -5046,7 +5122,7 @@ var Kc = class {
 	getPromptSourceText(e) {
 		let t = this.promptManager;
 		if (!t) return "";
-		let n = t.configuration?.prefix ?? "completion_", r = Mc(t.promptSources, e.identifier);
+		let n = t.configuration?.prefix ?? "completion_", r = Lc(t.promptSources, e.identifier);
 		if (r) return r;
 		try {
 			this.suppressEditorEvents = !0, t.loadPromptIntoEditForm(e);
@@ -5066,7 +5142,7 @@ var Kc = class {
 			this.editorHeaderSignature && (this.editorHeaderSignature = "", e.replaceChildren(), t.replaceChildren());
 			return;
 		}
-		let i = this.getPrompt(r), a = this.getOrder(), o = a.find((e) => e.identifier === r), s = this.isEditable(i), c = !!i && (this.editorView === "preview" || !s), l = !!i && !!o && n.isPromptToggleAllowed(i), u = !!i && !!o && n.isPromptDeletionAllowed(i), d = this.multiSelect && this.selected.has(r) ? [...this.selected] : [r], f = Xs(this.groups, r), p = Vc(i, r), m = jc(i?.injection_trigger), h = i && c ? this.getCachedPromptSource(i, r) : "", g = JSON.stringify([
+		let i = this.getPrompt(r), a = this.getOrder(), o = a.find((e) => e.identifier === r), s = this.isEditable(i), c = !!i && (this.editorView === "preview" || !s), l = !!i && !!o && n.isPromptToggleAllowed(i), u = !!i && !!o && n.isPromptDeletionAllowed(i), d = this.multiSelect && this.selected.has(r) ? [...this.selected] : [r], f = Xs(this.groups, r), p = qc(i, r), m = Ic(i?.injection_trigger), h = i && c ? this.getCachedPromptSource(i, r) : "", g = JSON.stringify([
 			"prompt",
 			r,
 			p,
@@ -5096,14 +5172,14 @@ var Kc = class {
 				r.type = "button", r.setAttribute("aria-pressed", String(c === (t === "preview"))), r.disabled = t === "edit" && !s, r.title = t === "edit" ? s ? "编辑模式：修改此条目的内容与参数" : "占位条目的内容由酒馆在生成时填入，不能直接编辑" : "查看模式：查看最近一次实际发送的内容", r.setAttribute("aria-label", r.title), r.addEventListener("click", () => this.setEditorView(t)), e.append(r);
 			}
 			if (v.append(e), c) {
-				let e = Lc(this.document, "", "重新计算实际内容", "bi-arrow-clockwise");
+				let e = Hc(this.document, "", "重新计算实际内容", "bi-arrow-clockwise");
 				e.addEventListener("click", () => {
 					this.previewSource = void 0, this.promptManager?.render();
 				}), v.append(e);
 			}
 		}
 		if (o && i) {
-			let e = Rc(this.document, o.enabled, o.enabled ? "条目状态：已启用（点击关闭）" : "条目状态：已关闭（点击启用）");
+			let e = Uc(this.document, o.enabled, o.enabled ? "条目状态：已启用（点击关闭）" : "条目状态：已关闭（点击启用）");
 			e.disabled = !l, e.addEventListener("click", (e) => {
 				e.stopPropagation(), this.toggleEntry(r);
 			}), v.append(e);
@@ -5111,15 +5187,15 @@ var Kc = class {
 		let y = q(this.document, "div", "th-modern-pm-editor-secondary");
 		if (o) {
 			this.addMoveButtons(y, d);
-			let e = Lc(this.document, "", "将此条目放入新分组", "bi-folder-plus");
+			let e = Hc(this.document, "", "将此条目放入新分组", "bi-folder-plus");
 			e.addEventListener("click", () => void this.createGroupFromSelection([r])), y.append(e);
 		}
 		if (i && !i.marker) {
-			let e = Lc(this.document, "", "复制此条目生成副本", "bi-files");
+			let e = Hc(this.document, "", "复制此条目生成副本", "bi-files");
 			e.addEventListener("click", () => this.copyEntries([r])), y.append(e);
 		}
 		if (i && o) {
-			let e = Lc(this.document, "is-danger", u ? "删除此条目" : "移出列表（内置条目不能删除）", u ? "bi-trash3" : "bi-box-arrow-right");
+			let e = Hc(this.document, "is-danger", u ? "删除此条目" : "移出列表（内置条目不能删除）", u ? "bi-trash3" : "bi-box-arrow-right");
 			e.addEventListener("click", () => void this.deleteEntries([r])), y.append(e);
 		}
 		if (y.childElementCount) {
@@ -5161,7 +5237,7 @@ var Kc = class {
 		return this.sourceCacheKey = n, this.sourceCacheText = r, r;
 	}
 	createBackButton() {
-		let e = Lc(this.document, "th-modern-pm-back", "返回列表", "bi-arrow-left");
+		let e = Hc(this.document, "th-modern-pm-back", "返回列表", "bi-arrow-left");
 		return e.addEventListener("click", () => {
 			this.detailOpen = !1, this.updateNarrow();
 		}), e;
@@ -5184,7 +5260,7 @@ var Kc = class {
 		this.editorHeaderSignature = c, this.showEditArea(!1), t.replaceChildren(), n.replaceChildren();
 		let l = q(this.document, "div", "th-modern-pm-editor-actions");
 		this.addMoveButtons(l, i);
-		let u = Lc(this.document, "is-danger", "解散分组", "bi-folder-x");
+		let u = Hc(this.document, "is-danger", "解散分组", "bi-folder-x");
 		u.addEventListener("click", () => void this.dissolveGroup(e)), l.append(u), t.append(this.createBackButton(), q(this.document, "div", "th-modern-pm-editor-title", r.name || "未命名分组"), l);
 		let d = q(this.document, "div", "th-modern-pm-group-form"), f = q(this.document, "label", "th-modern-pm-field");
 		f.append(q(this.document, "span", "", "分组名称"));
@@ -5221,7 +5297,7 @@ var Kc = class {
 		d.append(f, m, g, b, x), n.append(d);
 	}
 	handleEditorInput = () => {
-		!this.suppressEditorEvents && this.editingId && (this.localDirty = !0, this.editorApplyPending = !0, this.editRevision++, this.dirty = !0, this.renderDirty(), this.window.clearTimeout(this.applyTimer), this.applyTimer = this.window.setTimeout(() => this.applyEditor(), _c));
+		!this.suppressEditorEvents && this.editingId && (this.localDirty = !0, this.editorApplyPending = !0, this.editRevision++, this.dirty = !0, this.renderDirty(), this.window.clearTimeout(this.applyTimer), this.applyTimer = this.window.setTimeout(() => this.applyEditor(), Sc));
 	};
 	handleEditorKeyDown = (e) => {
 		let t = this.editingId, n = this.editRevision;
@@ -5263,7 +5339,7 @@ var Kc = class {
 		} catch (e) {
 			return console.error("[现代化预设] 保存表单到条目异常：", e), !1;
 		}
-		gc.includes(t) && e.updateQuickEdit?.(t, n), this.resetTokenCount(t);
+		xc.includes(t) && e.updateQuickEdit?.(t, n), this.resetTokenCount(t);
 		let i = r !== JSON.stringify([
 			n.name,
 			n.role,
@@ -5279,8 +5355,8 @@ var Kc = class {
 		t?.focus(), t?.select();
 	}
 };
-function qc(e, t = {}) {
-	let n = new Kc(e, t), r = Kn(() => [e.is_active, e.settings.modernPresetEditor], () => n.scheduleSync(), { immediate: !0 });
+function $c(e, t = {}) {
+	let n = new Qc(e, t), r = Kn(() => [e.is_active, e.settings.modernPresetEditor], () => n.scheduleSync(), { immediate: !0 });
 	return {
 		scheduleSync() {
 			n.scheduleSync();
@@ -5291,64 +5367,64 @@ function qc(e, t = {}) {
 	};
 }
 // src/extension-settings-module.ts
-var Jc = "th-modern-extension-settings", Yc = "th-modern-extension-panel", Xc = "th-modern-extension-layout", Zc = "th-modern-extension-nav", Qc = "th-modern-extension-nav-list", $c = "th-modern-extension-nav-count", el = "th-modern-extension-nav-item", tl = "is-active", nl = "th-modern-extension-column", rl = "is-active", il = "th-modern-extension-host-hidden", al = "th-modern-extension-host-active", ol = "th-modern-extension-drawer", sl = "th-modern-extension-drawer-active", cl = /* @__PURE__ */ new Set([
-	il,
-	al,
-	ol,
-	sl
-]), ll = [
+var el = "th-modern-extension-settings", tl = "th-modern-extension-panel", nl = "th-modern-extension-layout", rl = "th-modern-extension-nav", il = "th-modern-extension-nav-list", al = "th-modern-extension-nav-count", ol = "th-modern-extension-nav-item", sl = "is-active", cl = "th-modern-extension-column", ll = "is-active", ul = "th-modern-extension-host-hidden", dl = "th-modern-extension-host-active", fl = "th-modern-extension-drawer", pl = "th-modern-extension-drawer-active", ml = /* @__PURE__ */ new Set([
+	ul,
+	dl,
+	fl,
+	pl
+]), hl = [
 	"inline-drawer",
 	"inline-drawer-toggle",
 	"inline-drawer-content",
 	"standoutHeader"
-], ul = "th-modern-extension-mobile-accordion", dl = 440, fl = "TavernHelper.modernLayout.selectedExtensionSettings";
-function pl(e) {
+], gl = "th-modern-extension-mobile-accordion", _l = 440, vl = "TavernHelper.modernLayout.selectedExtensionSettings";
+function yl(e) {
 	return (e ?? "").replace(/\s+/g, " ").trim();
 }
-function ml(e) {
+function bl(e) {
 	return e.matches(".inline-drawer") ? [e] : Array.from(e.querySelectorAll(".inline-drawer")).filter((t) => {
 		let n = t.parentElement?.closest(".inline-drawer");
 		return !n || !e.contains(n);
 	});
 }
-function hl(e, t) {
+function xl(e, t) {
 	let n = t;
 	for (; n.parentElement && n.parentElement !== e;) n = n.parentElement;
 	return n;
 }
-function gl(e, t) {
+function Sl(e, t) {
 	let n = t?.querySelector(":scope > .inline-drawer-toggle.inline-drawer-header, :scope > .inline-drawer-toggle"), r = n?.querySelector("b, strong, h3, h4") ?? n ?? e.querySelector("h3, h4, .standoutHeader");
 	if (!r) return {
-		title: pl(e.id.replace(/_container$/i, "").replaceAll("_", " ")) || "未命名扩展",
+		title: yl(e.id.replace(/_container$/i, "").replaceAll("_", " ")) || "未命名扩展",
 		badge: null
 	};
 	let i = r.cloneNode(!0);
 	i.querySelectorAll("a, button, .notes-link, i, svg, .inline-drawer-icon").forEach((e) => e.remove());
 	let a = null, o = Array.from(i.querySelectorAll("span, small, em")).find((e) => {
-		let t = pl(e.textContent), n = e.classList.contains("text-red-500") || e.classList.contains("badge") || e.classList.contains("th-text-xs"), r = /^new!?$/i.test(t);
+		let t = yl(e.textContent), n = e.classList.contains("text-red-500") || e.classList.contains("badge") || e.classList.contains("th-text-xs"), r = /^new!?$/i.test(t);
 		return (n || r) && t.length > 0;
 	});
-	o && (a = pl(o.textContent) || null, o.remove());
-	let s = pl(i.textContent);
-	return !s && a && (s = a, a = null), s ||= pl(e.id.replace(/_container$/i, "").replaceAll("_", " ")) || "未命名扩展", {
+	o && (a = yl(o.textContent) || null, o.remove());
+	let s = yl(i.textContent);
+	return !s && a && (s = a, a = null), s ||= yl(e.id.replace(/_container$/i, "").replaceAll("_", " ")) || "未命名扩展", {
 		title: s,
 		badge: a
 	};
 }
-function _l(e) {
-	let t = U(), n = W(), r = null, i = null, a = null, o = null, s = null, c = null, l = "", u = [], d = [], f = /* @__PURE__ */ new Set(), p = ee(), m = "", h = !1, g = 0, v = 0, y = null, b = null, x = null, S = null, C = () => n.matchMedia("(max-width: 899.98px)").matches, w = C() || n.matchMedia(`(max-width: ${dl}px)`).matches, T = () => {
+function Cl(e) {
+	let t = U(), n = W(), r = null, i = null, a = null, o = null, s = null, c = null, l = "", u = [], d = [], f = /* @__PURE__ */ new Set(), p = ee(), m = "", h = !1, g = 0, v = 0, y = null, b = null, x = null, S = null, C = () => n.matchMedia("(max-width: 899.98px)").matches, w = C() || n.matchMedia(`(max-width: ${_l}px)`).matches, T = () => {
 		r && ce(r.getBoundingClientRect().width);
 	};
 	function ee() {
 		try {
-			return n.sessionStorage.getItem(fl);
+			return n.sessionStorage.getItem(vl);
 		} catch {
 			return null;
 		}
 	}
 	function te(e) {
 		try {
-			e ? n.sessionStorage.setItem(fl, e) : n.sessionStorage.removeItem(fl);
+			e ? n.sessionStorage.setItem(vl, e) : n.sessionStorage.removeItem(vl);
 		} catch {}
 	}
 	function ne(e) {
@@ -5359,7 +5435,7 @@ function _l(e) {
 	}
 	function E() {
 		let e = /* @__PURE__ */ new Map(), t = [], r = (n, r, i, a, o) => {
-			let { title: s, badge: c } = gl(i, a), l = i.getAttribute("script_id") ?? a?.getAttribute("script_id") ?? r.getAttribute("script_id"), u = o ?? (i.id ? `id:${i.id}` : a?.id ? `id:${a.id}` : l ? `script:${l}` : `column:${n.id}:title:${s}`), d = e.get(u) ?? 0;
+			let { title: s, badge: c } = Sl(i, a), l = i.getAttribute("script_id") ?? a?.getAttribute("script_id") ?? r.getAttribute("script_id"), u = o ?? (i.id ? `id:${i.id}` : a?.id ? `id:${a.id}` : l ? `script:${l}` : `column:${n.id}:title:${s}`), d = e.get(u) ?? 0;
 			e.set(u, d + 1);
 			let f = d === 0 ? u : `${u}:${d}`, p = a?.querySelector(":scope > .inline-drawer-toggle.inline-drawer-header, :scope > .inline-drawer-toggle") ?? null, m = a?.querySelector(":scope > .inline-drawer-content") ?? null;
 			t.push({
@@ -5376,14 +5452,14 @@ function _l(e) {
 		};
 		return u.forEach((e) => {
 			ne(e).forEach((t) => {
-				if (!(t instanceof n.HTMLElement) || t === a || t.matches(".mc3-native-subgroup-header") || t.classList.contains("mc3-hidden") || t.classList.contains("displayNone") || t.hidden || t.style.display === "none" && !t.classList.contains(il)) return;
-				let i = ml(t), o = i.filter((e) => !e.classList.contains("mc3-hidden") && !e.classList.contains("displayNone") && !e.hidden && e.style.display !== "none"), s = t.childElementCount > 0 && pl(t.textContent).length > 0;
+				if (!(t instanceof n.HTMLElement) || t === a || t.matches(".mc3-native-subgroup-header") || t.classList.contains("mc3-hidden") || t.classList.contains("displayNone") || t.hidden || t.style.display === "none" && !t.classList.contains(ul)) return;
+				let i = bl(t), o = i.filter((e) => !e.classList.contains("mc3-hidden") && !e.classList.contains("displayNone") && !e.hidden && e.style.display !== "none"), s = t.childElementCount > 0 && yl(t.textContent).length > 0;
 				if (i.length > 0 && o.length === 0 || o.length === 0 && !s) return;
 				if (o.length <= 1) {
 					r(e, t, t, o[0] ?? null);
 					return;
 				}
-				let c = o.map((e) => hl(t, e)), l = /* @__PURE__ */ new Map();
+				let c = o.map((e) => xl(t, e)), l = /* @__PURE__ */ new Map();
 				c.forEach((e) => l.set(e, (l.get(e) ?? 0) + 1));
 				let u = t.id ? `id:${t.id}` : t.getAttribute("script_id") ? `script:${t.getAttribute("script_id")}` : void 0;
 				o.forEach((n, i) => {
@@ -5399,21 +5475,21 @@ function _l(e) {
 	function D() {
 		if (!o) return;
 		let e = l;
-		o.querySelectorAll(`.${el}`).forEach((t) => {
-			t.hidden = e ? !pl(t.textContent).toLowerCase().includes(e) : !1;
+		o.querySelectorAll(`.${ol}`).forEach((t) => {
+			t.hidden = e ? !yl(t.textContent).toLowerCase().includes(e) : !1;
 		});
 	}
 	function ie() {
-		o?.querySelectorAll(`.${el}`).forEach((e) => {
+		o?.querySelectorAll(`.${ol}`).forEach((e) => {
 			let t = e.dataset.extensionKey === p;
-			e.classList.toggle(tl, t), e.setAttribute("aria-current", t ? "page" : "false");
+			e.classList.toggle(sl, t), e.setAttribute("aria-current", t ? "page" : "false");
 		});
 	}
 	function ae() {
 		if (!o || !s) return;
 		let e = o.contains(t.activeElement) ? t.activeElement?.dataset.cleanerSubgroupId : void 0, n = t.createDocumentFragment(), r = (e) => {
 			let r = t.createElement("button");
-			r.type = "button", r.className = el, r.dataset.extensionKey = e.key, r.title = e.badge ? `${e.title} (${e.badge})` : e.title;
+			r.type = "button", r.className = ol, r.dataset.extensionKey = e.key, r.title = e.badge ? `${e.title} (${e.badge})` : e.title;
 			let i = t.createElement("span");
 			if (i.className = "th-modern-extension-nav-label", i.textContent = e.title, r.append(i), e.badge) {
 				let n = t.createElement("span");
@@ -5426,7 +5502,7 @@ function _l(e) {
 				if (e.matches(".mc3-native-subgroup-header")) {
 					if (e.matches(".mc3-hidden, .displayNone, [hidden]") || e.style.display === "none") return;
 					let r = t.createElement("button");
-					r.type = "button", r.className = el, r.dataset.cleanerSubgroupId = e.id, r.textContent = e.textContent, r.setAttribute("aria-expanded", e.getAttribute("aria-expanded") ?? "false"), r.addEventListener("click", () => e.click()), n.append(r);
+					r.type = "button", r.className = ol, r.dataset.cleanerSubgroupId = e.id, r.textContent = e.textContent, r.setAttribute("aria-expanded", e.getAttribute("aria-expanded") ?? "false"), r.addEventListener("click", () => e.click()), n.append(r);
 				} else d.filter((t) => t.sourceHost === e).forEach(r);
 			});
 		}), o.replaceChildren(n), e && Array.from(o.querySelectorAll("button")).find((t) => t.dataset.cleanerSubgroupId === e)?.focus({ preventScroll: !0 }), s.textContent = String(d.length), D(), ie();
@@ -5434,10 +5510,10 @@ function _l(e) {
 	function O() {
 		if (w) {
 			d.forEach((e) => {
-				e.host.classList.remove(il, al), e.drawer?.classList.remove(sl);
+				e.host.classList.remove(ul, dl), e.drawer?.classList.remove(pl);
 			}), u.forEach((e) => {
-				e.classList.remove(rl), Array.from(e.children).forEach((e) => {
-					e instanceof n.HTMLElement && e !== a && e.classList.remove(il, al);
+				e.classList.remove(ll), Array.from(e.children).forEach((e) => {
+					e instanceof n.HTMLElement && e !== a && e.classList.remove(ul, dl);
 				});
 			}), ie();
 			return;
@@ -5445,13 +5521,13 @@ function _l(e) {
 		let e = d.find((e) => e.key === p) ?? null;
 		d.forEach((t) => {
 			let n = t === e;
-			t.host.classList.toggle(il, !n), t.host.classList.toggle(al, n), t.drawer?.classList.toggle(sl, n), t.content && (t.content.classList.toggle("open", n), n && t.content.style.display === "none" && t.content.style.removeProperty("display"));
+			t.host.classList.toggle(ul, !n), t.host.classList.toggle(dl, n), t.drawer?.classList.toggle(pl, n), t.content && (t.content.classList.toggle("open", n), n && t.content.style.display === "none" && t.content.style.removeProperty("display"));
 		}), u.forEach((t) => {
 			let r = e?.column === t;
-			t.classList.toggle(rl, r), Array.from(t.children).forEach((t) => {
+			t.classList.toggle(ll, r), Array.from(t.children).forEach((t) => {
 				if (t instanceof n.HTMLElement && t !== a) {
 					let n = r && e ? t === e.sourceHost || t === e.host || t.contains(e.host) : !1;
-					t.classList.toggle(il, !n);
+					t.classList.toggle(ul, !n);
 				}
 			});
 		}), ie();
@@ -5468,16 +5544,16 @@ function _l(e) {
 		d.some((t) => t.key === e) && (p = e, te(p), O(), k());
 	}
 	function ce(e) {
-		let t = C() || e > 0 && e < dl;
-		r?.classList.toggle(ul, t), w !== t && (w = t, O(), w || k());
+		let t = C() || e > 0 && e < _l;
+		r?.classList.toggle(gl, t), w !== t && (w = t, O(), w || k());
 	}
 	function le() {
 		if (g = 0, !i?.isConnected) return;
 		h = !1;
 		let e = E(), t = new Set(e.map((e) => e.host)), r = new Set(e.map((e) => e.drawer));
 		d.forEach((e) => {
-			t.has(e.host) || e.host.classList.remove(il, al), r.has(e.drawer) || e.drawer?.classList.remove(ol, sl);
-		}), d = e, f = t, d.forEach((e) => e.drawer?.classList.add(ol)), d.some((e) => e.key === p) || (p = d.find(re)?.key ?? d[0]?.key ?? null, te(p));
+			t.has(e.host) || e.host.classList.remove(ul, dl), r.has(e.drawer) || e.drawer?.classList.remove(fl, pl);
+		}), d = e, f = t, d.forEach((e) => e.drawer?.classList.add(fl)), d.some((e) => e.key === p) || (p = d.find(re)?.key ?? d[0]?.key ?? null, te(p));
 		let a = JSON.stringify([d.map((e) => [
 			e.key,
 			e.title,
@@ -5513,9 +5589,9 @@ function _l(e) {
 		if (e.type === "attributes") {
 			if (e.attributeName === "aria-expanded") return t === s;
 			if (e.attributeName === "class") {
-				let n = (e.oldValue ?? "").split(/\s+/).filter((e) => e && !cl.has(e)), r = Array.from(t.classList).filter((e) => !cl.has(e));
+				let n = (e.oldValue ?? "").split(/\s+/).filter((e) => e && !ml.has(e)), r = Array.from(t.classList).filter((e) => !ml.has(e));
 				if (n.join(" ") === r.join(" ")) return !1;
-				if (ll.some((e) => n.includes(e) !== r.includes(e))) return !0;
+				if (hl.some((e) => n.includes(e) !== r.includes(e))) return !0;
 			}
 			return o || t === a || (e.attributeName === "id" || e.attributeName === "script_id") && f.has(t) || e.attributeName === "class" && !d && !!c && !t.closest("a, button, i, svg, .notes-link, .inline-drawer-icon");
 		}
@@ -5551,23 +5627,23 @@ function _l(e) {
 		}));
 	}
 	function me(e) {
-		let t = (e.target instanceof n.Element ? e.target : null)?.closest(`.${el}`);
+		let t = (e.target instanceof n.Element ? e.target : null)?.closest(`.${ol}`);
 		if (!t || !a?.contains(t)) return;
 		let r = t.dataset.extensionKey;
 		r && se(r);
 	}
 	function A(e) {
-		l = pl((e.currentTarget instanceof n.HTMLInputElement ? e.currentTarget : null)?.value).toLowerCase(), D();
+		l = yl((e.currentTarget instanceof n.HTMLInputElement ? e.currentTarget : null)?.value).toLowerCase(), D();
 	}
 	function he() {
 		let e = t.createElement("nav");
-		e.className = Zc, e.setAttribute("aria-label", "扩展程序设置");
+		e.className = rl, e.setAttribute("aria-label", "扩展程序设置");
 		let n = t.createElement("div");
 		n.className = "th-modern-extension-nav-header";
 		let r = t.createElement("span");
 		r.textContent = "扩展设置";
 		let i = t.createElement("span");
-		i.className = $c, n.append(r, i);
+		i.className = al, n.append(r, i);
 		let a = t.createElement("div");
 		a.className = "th-modern-extension-nav-search";
 		let l = t.createElement("i");
@@ -5575,7 +5651,7 @@ function _l(e) {
 		let u = t.createElement("input");
 		u.type = "search", u.className = "th-modern-extension-nav-search-input", u.placeholder = "筛选扩展...", u.setAttribute("aria-label", "筛选扩展设置"), u.addEventListener("input", A), a.append(l, u);
 		let d = t.createElement("div");
-		return d.className = Qc, e.append(n, a, d), e.addEventListener("click", me), o = d, s = i, c = u, e;
+		return d.className = il, e.append(n, a, d), e.addEventListener("click", me), o = d, s = i, c = u, e;
 	}
 	function ge() {
 		if (i?.isConnected) {
@@ -5586,9 +5662,9 @@ function _l(e) {
 			r = null, i = null, u = [];
 			return;
 		}
-		t.body.classList.add(Jc), r.classList.add(Yc), i.classList.add(Xc), u.forEach((e) => e.classList.add(nl));
+		t.body.classList.add(el), r.classList.add(tl), i.classList.add(nl), u.forEach((e) => e.classList.add(cl));
 		let e = r.getBoundingClientRect().width;
-		w = C() || e > 0 && e < dl, r.classList.toggle(ul, w), a = he(), u[0].before(a), S = n.matchMedia("(max-width: 899.98px)"), S.addEventListener?.("change", T), y = new n.MutationObserver(de), pe(), b = new n.MutationObserver(() => {
+		w = C() || e > 0 && e < _l, r.classList.toggle(gl, w), a = he(), u[0].before(a), S = n.matchMedia("(max-width: 899.98px)"), S.addEventListener?.("change", T), y = new n.MutationObserver(de), pe(), b = new n.MutationObserver(() => {
 			h ? ue() : k();
 		}), b.observe(r, {
 			attributes: !0,
@@ -5600,10 +5676,10 @@ function _l(e) {
 	}
 	function _e() {
 		S?.removeEventListener?.("change", T), S = null, y?.disconnect(), y = null, b?.disconnect(), b = null, x?.disconnect(), x = null, g !== 0 && (n.cancelAnimationFrame(g), g = 0), v !== 0 && (n.cancelAnimationFrame(v), v = 0), c?.removeEventListener("input", A), a?.removeEventListener("click", me), a?.remove(), d.forEach((e) => {
-			e.host.classList.remove(il, al), e.drawer?.classList.remove(ol, sl);
+			e.host.classList.remove(ul, dl), e.drawer?.classList.remove(fl, pl);
 		}), u.forEach((e) => {
-			e.classList.remove(nl, rl), e.querySelectorAll(`.${sl}`).forEach((e) => e.classList.remove(sl)), Array.from(e.children).forEach((e) => e.classList.remove(il, al));
-		}), i?.classList.remove(Xc), r?.classList.remove(Yc, ul), t.body.classList.remove(Jc), r = null, i = null, a = null, o = null, s = null, c = null, l = "", u = [], d = [], f.clear(), m = "", h = !1;
+			e.classList.remove(cl, ll), e.querySelectorAll(`.${pl}`).forEach((e) => e.classList.remove(pl)), Array.from(e.children).forEach((e) => e.classList.remove(ul, dl));
+		}), i?.classList.remove(nl), r?.classList.remove(tl, gl), t.body.classList.remove(el), r = null, i = null, a = null, o = null, s = null, c = null, l = "", u = [], d = [], f.clear(), m = "", h = !1;
 	}
 	let ve = Kn(() => [e.is_active, e.settings.modernExtensionSettings], ([e, t]) => {
 		e && t ? ge() : _e();
@@ -5613,7 +5689,7 @@ function _l(e) {
 	} };
 }
 // src/observer-registry.ts
-var vl = class {
+var wl = class {
 	observers = /* @__PURE__ */ new Set();
 	cleanups = [];
 	disposed = !1;
@@ -5659,71 +5735,71 @@ var vl = class {
 	}
 };
 // node_modules/klona/dist/index.mjs
-function yl(e) {
+function Tl(e) {
 	if (typeof e != "object") return e;
 	var t, n, r = Object.prototype.toString.call(e);
 	if (r === "[object Object]") {
-		if (e.constructor !== Object && typeof e.constructor == "function") for (t in n = new e.constructor(), e) e.hasOwnProperty(t) && n[t] !== e[t] && (n[t] = yl(e[t]));
+		if (e.constructor !== Object && typeof e.constructor == "function") for (t in n = new e.constructor(), e) e.hasOwnProperty(t) && n[t] !== e[t] && (n[t] = Tl(e[t]));
 		else for (t in n = {}, e) t === "__proto__" ? Object.defineProperty(n, t, {
-			value: yl(e[t]),
+			value: Tl(e[t]),
 			configurable: !0,
 			enumerable: !0,
 			writable: !0
-		}) : n[t] = yl(e[t]);
+		}) : n[t] = Tl(e[t]);
 		return n;
 	}
 	if (r === "[object Array]") {
-		for (t = e.length, n = Array(t); t--;) n[t] = yl(e[t]);
+		for (t = e.length, n = Array(t); t--;) n[t] = Tl(e[t]);
 		return n;
 	}
 	return r === "[object Set]" ? (n = /* @__PURE__ */ new Set(), e.forEach(function(e) {
-		n.add(yl(e));
+		n.add(Tl(e));
 	}), n) : r === "[object Map]" ? (n = /* @__PURE__ */ new Map(), e.forEach(function(e, t) {
-		n.set(yl(t), yl(e));
-	}), n) : r === "[object Date]" ? /* @__PURE__ */ new Date(+e) : r === "[object RegExp]" ? (n = new RegExp(e.source, e.flags), n.lastIndex = e.lastIndex, n) : r === "[object DataView]" ? new e.constructor(yl(e.buffer)) : r === "[object ArrayBuffer]" ? e.slice(0) : r.slice(-6) === "Array]" ? new e.constructor(e) : e;
+		n.set(Tl(t), Tl(e));
+	}), n) : r === "[object Date]" ? /* @__PURE__ */ new Date(+e) : r === "[object RegExp]" ? (n = new RegExp(e.source, e.flags), n.lastIndex = e.lastIndex, n) : r === "[object DataView]" ? new e.constructor(Tl(e.buffer)) : r === "[object ArrayBuffer]" ? e.slice(0) : r.slice(-6) === "Array]" ? new e.constructor(e) : e;
 }
 // src/store.ts
-var bl = "现代化界面", xl = "modern_ui", Sl = 340;
-function Cl(e, t) {
+var El = "现代化界面", Dl = "modern_ui", Ol = 340;
+function kl(e, t) {
 	return typeof e == "boolean" ? e : t;
 }
-function wl(e, t, n, r) {
+function Al(e, t, n, r) {
 	return typeof e != "number" || !Number.isFinite(e) || e < t || e > n ? r : e;
 }
-var Tl = { parse(e) {
+var jl = { parse(e) {
 	let t = e && typeof e == "object" ? e : {};
 	return {
-		enabled: Cl(t.enabled, !0),
-		desktopTwoColumn: Cl(t.desktopTwoColumn, !0),
-		desktopDockedDrawer: Cl(t.desktopDockedDrawer, !1),
-		leftSidebarWidth: wl(t.leftSidebarWidth, 320, 460, 360),
-		overlayPanelWidth: wl(t.overlayPanelWidth, 720, 2 ** 53 - 1, 960),
-		mainChatMaxWidth: wl(t.mainChatMaxWidth, 0, 2 ** 53 - 1, 960),
-		floatingChatInput: Cl(t.floatingChatInput, !0),
-		singleLineChatInput: Cl(t.singleLineChatInput, !1),
-		inputBottomGap: wl(t.inputBottomGap, 0, 120, 15),
-		inputSideGap: wl(t.inputSideGap, 0, 80, 16),
-		quickReplyCollapsed: Cl(t.quickReplyCollapsed, !1),
-		reduceMotion: Cl(t.reduceMotion, !1),
-		reduceAdvancedEffects: Cl(t.reduceAdvancedEffects, !1),
-		modernWorldInfoEditor: Cl(t.modernWorldInfoEditor, !0),
-		modernWorldSelect: Cl(t.modernWorldSelect, !0),
-		modernCharacterManagement: Cl(t.modernCharacterManagement, !0),
-		modernPersonaManagement: Cl(t.modernPersonaManagement, !0),
-		modernPresetEditor: Cl(t.modernPresetEditor, !1),
-		modernExtensionSettings: Cl(t.modernExtensionSettings, !0)
+		enabled: kl(t.enabled, !0),
+		desktopTwoColumn: kl(t.desktopTwoColumn, !0),
+		desktopDockedDrawer: kl(t.desktopDockedDrawer, !1),
+		leftSidebarWidth: Al(t.leftSidebarWidth, 320, 460, 360),
+		overlayPanelWidth: Al(t.overlayPanelWidth, 720, 2 ** 53 - 1, 960),
+		mainChatMaxWidth: Al(t.mainChatMaxWidth, 0, 2 ** 53 - 1, 960),
+		floatingChatInput: kl(t.floatingChatInput, !0),
+		singleLineChatInput: kl(t.singleLineChatInput, !1),
+		inputBottomGap: Al(t.inputBottomGap, 0, 120, 15),
+		inputSideGap: Al(t.inputSideGap, 0, 80, 16),
+		quickReplyCollapsed: kl(t.quickReplyCollapsed, !1),
+		reduceMotion: kl(t.reduceMotion, !1),
+		reduceAdvancedEffects: kl(t.reduceAdvancedEffects, !1),
+		modernWorldInfoEditor: kl(t.modernWorldInfoEditor, !0),
+		modernWorldSelect: kl(t.modernWorldSelect, !0),
+		modernCharacterManagement: kl(t.modernCharacterManagement, !0),
+		modernPersonaManagement: kl(t.modernPersonaManagement, !0),
+		modernPresetEditor: kl(t.modernPresetEditor, !1),
+		modernExtensionSettings: kl(t.modernExtensionSettings, !0)
 	};
 } };
-function El() {
+function Ml() {
 	let e = W();
 	return e.extension_settings ||= ys().extensionSettings ?? {}, e.extension_settings;
 }
-function Dl(e, t, n) {
+function Nl(e, t, n) {
 	if (typeof e == "number" && Number.isFinite(e)) return Math.min(Math.max(e, t), n);
 }
-function Ol() {
-	let e = El()[xl], t = e && typeof e == "object" ? yl(e) : {};
-	t.desktopTwoColumn === void 0 && typeof t.desktopThreeColumn == "boolean" && (t.desktopTwoColumn = t.desktopThreeColumn), t.leftSidebarWidth === Sl && (t.leftSidebarWidth = 360);
+function Pl() {
+	let e = Ml()[Dl], t = e && typeof e == "object" ? Tl(e) : {};
+	t.desktopTwoColumn === void 0 && typeof t.desktopThreeColumn == "boolean" && (t.desktopTwoColumn = t.desktopThreeColumn), t.leftSidebarWidth === Ol && (t.leftSidebarWidth = 360);
 	for (let [e, n, r] of [
 		[
 			"leftSidebarWidth",
@@ -5751,30 +5827,30 @@ function Ol() {
 			80
 		]
 	]) {
-		let i = Dl(t[e], n, r);
+		let i = Nl(t[e], n, r);
 		i !== void 0 && (t[e] = i);
 	}
-	return Tl.parse(t);
+	return jl.parse(t);
 }
-function kl(e) {
-	let t = El(), n = t[xl];
-	t[xl] = {
+function Fl(e) {
+	let t = Ml(), n = t[Dl];
+	t[Dl] = {
 		...typeof n == "object" && n ? n : {},
-		...yl(e)
+		...Tl(e)
 	}, bs();
 }
-var Al = vs(bl, () => {
-	let e = W(), t = /* @__PURE__ */ Zt(Ol()), n = JSON.stringify(t.value), r = e.eventSource ?? ys().eventSource, i = () => {
-		t.value = Ol();
+var Il = vs(El, () => {
+	let e = W(), t = /* @__PURE__ */ Zt(Pl()), n = JSON.stringify(t.value), r = e.eventSource ?? ys().eventSource, i = () => {
+		t.value = Pl();
 	};
 	r?.on?.("settings_loaded", i);
 	let a = ja(() => t.value.enabled), o = ja(() => a.value && t.value.desktopTwoColumn);
 	Gn(() => {
-		let e = Tl.parse(yl(t.value)), r = JSON.stringify(e);
-		r !== n && (n = r, kl(e));
+		let e = jl.parse(Tl(t.value)), r = JSON.stringify(e);
+		r !== n && (n = r, Fl(e));
 	});
 	function s() {
-		t.value = Tl.parse({});
+		t.value = jl.parse({});
 	}
 	function c() {
 		t.value = {
@@ -5793,36 +5869,36 @@ var Al = vs(bl, () => {
 		disableModernLayout: c,
 		destroy: l
 	};
-}), jl = "th-reset", Ml = "th-modern-failsafe-shortcut";
-async function Nl(e, t) {
+}), Ll = "th-reset", Rl = "th-modern-failsafe-shortcut";
+async function zl(e, t) {
 	let n = W(), r = n.SillyTavern, i = r?.POPUP_TYPE, a = r?.POPUP_RESULT;
 	if (typeof r?.callGenericPopup != "function") {
-		n.confirm("将立即还原原始布局，确认继续？") && (e.disableModernLayout(), n.toastr?.warning?.("已关闭现代化界面。", bl));
+		n.confirm("将立即还原原始布局，确认继续？") && (e.disableModernLayout(), n.toastr?.warning?.("已关闭现代化界面。", El));
 		return;
 	}
 	let o = await r.callGenericPopup(`将立即还原 ${t(U())} 原始布局，并保持关闭状态。之后可在酒馆助手设置里重新启用。`, i?.CONFIRM ?? "confirm", void 0, {
 		okButton: "关闭并还原",
 		cancelButton: "取消"
 	});
-	(o === !0 || o === (a?.AFFIRMATIVE ?? 1)) && (e.disableModernLayout(), n.toastr?.warning?.("已关闭现代化界面。", bl));
+	(o === !0 || o === (a?.AFFIRMATIVE ?? 1)) && (e.disableModernLayout(), n.toastr?.warning?.("已关闭现代化界面。", El));
 }
-function Pl(e, t) {
-	let n = U(), r = W(), i = new vl(), a = "", o = !1, s = async () => {
+function Bl(e, t) {
+	let n = U(), r = W(), i = new wl(), a = "", o = !1, s = async () => {
 		if (!o && e.is_active) {
 			o = !0;
 			try {
-				await Nl(e, t);
+				await zl(e, t);
 			} finally {
 				o = !1;
 			}
 		}
 	}, c = (e) => {
-		e.isComposing || e.ctrlKey || e.altKey || e.metaKey || e.key.length !== 1 || (a = `${a}${e.key.toLowerCase()}`.slice(-8), a === jl && (a = "", s()));
+		e.isComposing || e.ctrlKey || e.altKey || e.metaKey || e.key.length !== 1 || (a = `${a}${e.key.toLowerCase()}`.slice(-8), a === Ll && (a = "", s()));
 	}, l = (e) => {
 		let t = e.querySelector(".welcomeShortcuts");
-		if (!t || t.querySelector(`.${Ml}`)) return;
+		if (!t || t.querySelector(`.${Rl}`)) return;
 		let r = n.createElement("button");
-		r.type = "button", r.className = `menu_button menu_button_icon ${Ml}`, r.title = "关闭现代化界面并还原原始布局", r.setAttribute("aria-label", "重置界面");
+		r.type = "button", r.className = `menu_button menu_button_icon ${Rl}`, r.title = "关闭现代化界面并还原原始布局", r.setAttribute("aria-label", "重置界面");
 		let i = n.createElement("i");
 		i.className = "fa-solid fa-arrow-rotate-left", i.setAttribute("aria-hidden", "true");
 		let a = n.createElement("span");
@@ -5830,7 +5906,7 @@ function Pl(e, t) {
 	}, u = (e) => {
 		e instanceof r.Element && e.matches(".welcomePanel") && l(e), e.querySelectorAll(".welcomePanel").forEach(l);
 	}, d = (e) => {
-		(e.target instanceof r.Element ? e.target : null)?.closest(`.${Ml}`) && (e.preventDefault(), e.stopPropagation(), s());
+		(e.target instanceof r.Element ? e.target : null)?.closest(`.${Rl}`) && (e.preventDefault(), e.stopPropagation(), s());
 	};
 	u(n);
 	let f = i.track(new r.MutationObserver((e) => {
@@ -5841,15 +5917,15 @@ function Pl(e, t) {
 		});
 	})), p = n.querySelector("#chat");
 	return p && f.observe(p, { childList: !0 }), n.addEventListener("keydown", c, !0), n.addEventListener("click", d, !0), i.addCleanup(() => {
-		n.removeEventListener("keydown", c, !0), n.removeEventListener("click", d, !0), n.querySelectorAll(`.${Ml}`).forEach((e) => e.remove());
+		n.removeEventListener("keydown", c, !0), n.removeEventListener("click", d, !0), n.querySelectorAll(`.${Rl}`).forEach((e) => e.remove());
 	}), { destroy: () => i.dispose() };
 }
 // src/floating-positioner.ts
-function Fl(e, t) {
+function Vl(e, t) {
 	let n = Number.parseFloat(e);
 	return Number.isFinite(n) ? n : t;
 }
-function Il(e, t, n, r) {
+function Hl(e, t, n, r) {
 	let i = r.get(e);
 	i ? i.applied[t] !== void 0 && e.style[t] !== i.applied[t] && (i.original[t] = e.style[t]) : (i = {
 		original: {
@@ -5861,28 +5937,28 @@ function Il(e, t, n, r) {
 		applied: {}
 	}, r.set(e, i)), e.style[t] !== n && (e.style[t] = n), i.applied[t] = n;
 }
-function Ll(e, t) {
+function Ul(e, t) {
 	let n = e.ownerDocument.defaultView ?? W(), r = n.getComputedStyle(e);
 	if (r.display === "none" || r.visibility === "hidden" || r.position !== "absolute" && r.position !== "fixed") return;
 	let i = e.getBoundingClientRect();
 	if (i.width < 8 || i.height < 8) return;
 	let a = Math.max(160, n.innerWidth - 16), o = Math.max(120, n.innerHeight - 16), s = `${a}px`, c = `${o}px`, l = Math.min(Math.max(i.left, 8), n.innerWidth - Math.min(i.width, a) - 8), u = Math.min(Math.max(i.top, 8), n.innerHeight - Math.min(i.height, o) - 8), d = Math.abs(l - i.left) > 1, f = Math.abs(u - i.top) > 1, p = (d || f) && r.position === "absolute" ? e.offsetParent : null, m = p?.getBoundingClientRect(), h, g;
 	if (d) {
-		let e = Fl(r.marginLeft, 0);
+		let e = Vl(r.marginLeft, 0);
 		h = `${r.position === "fixed" ? l : p && m ? l - m.left - p.clientLeft + p.scrollLeft - e : l + n.scrollX - e}px`;
 	}
 	if (f) {
-		let e = Fl(r.marginTop, 0);
+		let e = Vl(r.marginTop, 0);
 		g = `${r.position === "fixed" ? u : p && m ? u - m.top - p.clientTop + p.scrollTop - e : u + n.scrollY - e}px`;
 	}
-	Il(e, "maxWidth", s, t), Il(e, "maxHeight", c, t), h !== void 0 && Il(e, "left", h, t), g !== void 0 && Il(e, "top", g, t);
+	Hl(e, "maxWidth", s, t), Hl(e, "maxHeight", c, t), h !== void 0 && Hl(e, "left", h, t), g !== void 0 && Hl(e, "top", g, t);
 }
-function Rl(e) {
-	let t = U(), n = t.defaultView ?? W(), r = new vl(), i = ".select2-container--open, .select2-dropdown, .ui-autocomplete, .list-group, #export_format_popup, #rawPromptPopup", a = /* @__PURE__ */ new Map(), o = 0, s = () => {
+function Wl(e) {
+	let t = U(), n = t.defaultView ?? W(), r = new wl(), i = ".select2-container--open, .select2-dropdown, .ui-autocomplete, .list-group, #export_format_popup, #rawPromptPopup", a = /* @__PURE__ */ new Map(), o = 0, s = () => {
 		o = 0, a.forEach((e, t) => {
 			t.isConnected || a.delete(t);
 		}), t.querySelectorAll(i).forEach((e) => {
-			Ll(e, a);
+			Ul(e, a);
 		});
 	}, c = () => {
 		for (let e of a.keys()) if (e.isConnected) return !0;
@@ -5914,12 +5990,12 @@ function J() {
 	} catch {
 		n = void 0;
 	}
-	return n && typeof n == "object" || (n = t ?? e), Array.isArray(n.characters) || (n.characters = Hl()), Array.isArray(n.groups) || (n.groups = Ul()), n.characterId === void 0 && (n.characterId = e.this_chid ?? e.characterId), n.groupId === void 0 && (n.groupId = e.selected_group ?? e.groupId), typeof n.getCurrentChatId != "function" && (n.getCurrentChatId = () => {
+	return n && typeof n == "object" || (n = t ?? e), Array.isArray(n.characters) || (n.characters = Jl()), Array.isArray(n.groups) || (n.groups = Yl()), n.characterId === void 0 && (n.characterId = e.this_chid ?? e.characterId), n.groupId === void 0 && (n.groupId = e.selected_group ?? e.groupId), typeof n.getCurrentChatId != "function" && (n.getCurrentChatId = () => {
 		let t = e.getCurrentChatId;
 		return t?.() ?? e.selected_and_active_chat;
 	}), n;
 }
-function zl() {
+function Gl() {
 	let e, t = !1, n = async () => {
 		let e = W(), n = U().baseURI || e.location.href, r = new URL("script.js", n).href, i = new URL("scripts/group-chats.js", n).href, a = e.Function, [o, s] = await a("mainModuleUrl", "groupModuleUrl", "return Promise.all([import(mainModuleUrl), import(groupModuleUrl)]);")(r, i), c = o, l = s;
 		if (typeof c.selectCharacterById != "function" || typeof c.isGenerating != "function" || typeof c.isChatSaving != "boolean" || typeof c.setActiveCharacter != "function" || typeof c.setActiveGroup != "function" || typeof l.openGroupChat != "function" || typeof l.openGroupById != "function") throw Error("当前 SillyTavern 缺少最近聊天所需的导航能力。");
@@ -5947,34 +6023,34 @@ function zl() {
 		}
 	};
 }
-function Bl(e) {
+function Kl(e) {
 	return e instanceof DOMException && e.name === "AbortError";
 }
-function Vl() {
+function ql() {
 	let e = W(), t = e.SillyTavern?.getContext?.(), n = (e.SillyTavern?.accountStorage ?? t?.accountStorage ?? e.accountStorage ?? xs())?.getItem?.("pinnedChats");
 	if (typeof n != "string") return [];
 	try {
 		let e = JSON.parse(n);
 		return !e || typeof e != "object" ? [] : Object.values(e).filter((e) => !e || typeof e != "object" ? !1 : typeof e.file_name == "string");
 	} catch (e) {
-		return console.warn(`[${bl}] 读取最近聊天置顶状态失败。`, e), [];
+		return console.warn(`[${El}] 读取最近聊天置顶状态失败。`, e), [];
 	}
 }
-function Hl() {
+function Jl() {
 	let e = W(), t = e.SillyTavern, n = t?.getContext?.();
 	return Array.isArray(n?.characters) ? n.characters : Array.isArray(e.characters) ? e.characters : Array.isArray(t?.characters) ? t.characters : [];
 }
-function Ul() {
+function Yl() {
 	let e = W(), t = e.SillyTavern, n = t?.getContext?.();
 	return Array.isArray(n?.groups) ? n.groups : Array.isArray(e.groups) ? e.groups : Array.isArray(t?.groups) ? t.groups : [];
 }
-function Wl(e) {
-	if (e) return Hl().find((t) => t?.avatar === e);
+function Xl(e) {
+	if (e) return Jl().find((t) => t?.avatar === e);
 }
-function Gl(e) {
-	if (e) return Ul().find((t) => t?.id === e);
+function Zl(e) {
+	if (e) return Yl().find((t) => t?.id === e);
 }
-function Kl(e) {
+function Ql(e) {
 	if (!e) return;
 	let t = W(), n = t.SillyTavern?.getContext?.(), r = t.SillyTavern?.timestampToMoment ?? n?.timestampToMoment;
 	if (typeof r == "function") try {
@@ -5989,7 +6065,7 @@ function Kl(e) {
 		console.warn("[现代化界面] moment 解析时间戳失败。", e);
 	}
 }
-function ql(e, t) {
+function $l(e, t) {
 	if (!t) return "img/groupchat.png";
 	let n = W(), r = n.SillyTavern?.getContext?.(), i = n.SillyTavern?.getThumbnailUrl ?? r?.getThumbnailUrl ?? n.getThumbnailUrl;
 	if (typeof i == "function") try {
@@ -5999,10 +6075,10 @@ function ql(e, t) {
 	}
 	return t.startsWith("http://") || t.startsWith("https://") || t.startsWith("/") ? t : `/characters/${encodeURIComponent(t)}`;
 }
-function Jl(e) {
-	let t = Wl(e.avatar), n = Gl(e.group);
+function eu(e) {
+	let t = Xl(e.avatar), n = Zl(e.group);
 	if (!t && !n) return;
-	let r = e.chat_name ?? e.file_name.replace(/\.jsonl$/i, ""), i = Kl(e.last_mes), a = "", o = "";
+	let r = e.chat_name ?? e.file_name.replace(/\.jsonl$/i, ""), i = Ql(e.last_mes), a = "", o = "";
 	if (i?.format) try {
 		a = i.format("l"), o = i.format("LL LT");
 	} catch (e) {
@@ -6018,7 +6094,7 @@ function Jl(e) {
 		...e,
 		chat_name: r,
 		char_name: String(t?.name ?? n?.name ?? ""),
-		char_thumbnail: t ? ql("avatar", typeof t.avatar == "string" ? t.avatar : void 0) : "img/groupchat.png",
+		char_thumbnail: t ? $l("avatar", typeof t.avatar == "string" ? t.avatar : void 0) : "img/groupchat.png",
 		date_short: a,
 		date_long: o,
 		is_group: !!n,
@@ -6031,35 +6107,35 @@ function Jl(e) {
 		last_mes: e.last_mes ?? ""
 	};
 }
-function Yl() {
+function tu() {
 	let e = W(), t = e.SillyTavern?.getContext?.(), n = e.SillyTavern?.getRequestHeaders;
 	return typeof n == "function" ? n() : typeof t?.getRequestHeaders == "function" ? t.getRequestHeaders() : typeof e.getRequestHeaders == "function" ? e.getRequestHeaders() : {
 		"Content-Type": "application/json",
 		"X-CSRF-Token": typeof e.token == "string" ? e.token : ""
 	};
 }
-async function Xl(e) {
+async function nu(e) {
 	let t = await fetch("/api/chats/recent", {
 		method: "POST",
-		headers: Yl(),
+		headers: tu(),
 		body: JSON.stringify({
 			max: 15,
-			pinned: Vl()
+			pinned: ql()
 		}),
 		cache: "no-cache",
 		signal: e
 	});
 	if (!t.ok) throw Error(`HTTP ${t.status}`);
 	let n = await t.json();
-	return Array.isArray(n) ? n.map((e) => Jl(e)).filter((e) => e !== void 0).slice(0, 15) : [];
+	return Array.isArray(n) ? n.map((e) => eu(e)).filter((e) => e !== void 0).slice(0, 15) : [];
 }
-function Zl(e) {
+function ru(e) {
 	return (e ?? "").replace(/\.jsonl$/i, "");
 }
-async function Ql(e, t) {
+async function iu(e, t) {
 	let n = await fetch("/api/characters/chats", {
 		method: "POST",
-		headers: Yl(),
+		headers: tu(),
 		body: JSON.stringify({
 			avatar_url: e,
 			simple: !0
@@ -6071,19 +6147,19 @@ async function Ql(e, t) {
 	return !r || typeof r != "object" ? !1 : (Array.isArray(r) ? r : Object.values(r)).some((e) => {
 		if (!e || typeof e != "object") return !1;
 		let n = e, r = typeof n.file_id == "string" ? n.file_id : void 0, i = typeof n.file_name == "string" ? n.file_name : void 0;
-		return Zl(r ?? i) === t;
+		return ru(r ?? i) === t;
 	});
 }
-function $l(e) {
-	let t = J(), n = Zl(e.chat_name ?? e.file_name);
-	if (!n || Zl(t.getCurrentChatId?.()) !== n) return !1;
+function au(e) {
+	let t = J(), n = ru(e.chat_name ?? e.file_name);
+	if (!n || ru(t.getCurrentChatId?.()) !== n) return !1;
 	if (e.is_group && e.group) return String(t.groupId ?? "") === e.group;
 	if (!e.avatar || t.groupId) return !1;
-	let r = (Array.isArray(t.characters) ? t.characters : Hl()).findIndex((t) => t?.avatar === e.avatar);
+	let r = (Array.isArray(t.characters) ? t.characters : Jl()).findIndex((t) => t?.avatar === e.avatar);
 	return r !== -1 && String(t.characterId) === String(r);
 }
 // src/menu-cleaner-compat.ts
-function eu() {
+function ou() {
 	let e = U(), t = W(), n = !1, r = (r) => {
 		let i = r.target instanceof t.Element ? r.target.closest(".mc3-native-subgroup-header") : null, a = i?.closest("#extensionsMenu, #options");
 		if (!a || t.getComputedStyle(a).display === "none") return;
@@ -6097,7 +6173,7 @@ function eu() {
 	} };
 }
 // src/storage.ts
-function tu(e, t = xs()) {
+function su(e, t = xs()) {
 	if (!t) return null;
 	try {
 		return t.getItem(e);
@@ -6105,7 +6181,7 @@ function tu(e, t = xs()) {
 		return null;
 	}
 }
-function nu(e, t, n = xs()) {
+function cu(e, t, n = xs()) {
 	if (!n) return {
 		ok: !1,
 		error: /* @__PURE__ */ Error("Storage unavailable")
@@ -6123,86 +6199,86 @@ function nu(e, t, n = xs()) {
 		}
 	}
 }
-function ru(e, t = !1, n = xs()) {
-	let r = tu(e, n);
+function lu(e, t = !1, n = xs()) {
+	let r = su(e, n);
 	return r === "1" || r === "true" ? !0 : r === "0" || r === "false" ? !1 : t;
 }
-function iu(e, t, n = xs()) {
-	return nu(e, t ? "1" : "0", n);
+function uu(e, t, n = xs()) {
+	return cu(e, t ? "1" : "0", n);
 }
 // src/panel/confirm-reset.ts
-async function au(e) {
+async function du(e) {
 	let t = "确定将现代化界面设置重置为默认值吗？", n = e.SillyTavern;
 	if (typeof n?.callGenericPopup != "function") return e.confirm(t);
 	let r = await n.callGenericPopup(t, n.POPUP_TYPE?.CONFIRM ?? "confirm");
 	return r === !0 || n.POPUP_RESULT?.AFFIRMATIVE !== void 0 && r === n.POPUP_RESULT.AFFIRMATIVE;
 }
 // src/panel/Panel.vue?vue&type=script&setup=true&lang.ts
-var ou = { class: "inline-drawer" }, su = { class: "inline-drawer-toggle inline-drawer-header" }, cu = { class: "inline-drawer-content" }, lu = { class: "th-panel-dashboard" }, uu = { class: "th-panel-hero-main" }, du = { class: "th-panel-hero-text" }, fu = { class: "th-panel-hero-title-row" }, pu = {
+var fu = { class: "inline-drawer" }, pu = { class: "inline-drawer-toggle inline-drawer-header" }, mu = { class: "inline-drawer-content" }, hu = { class: "th-panel-dashboard" }, gu = { class: "th-panel-hero-main" }, _u = { class: "th-panel-hero-text" }, vu = { class: "th-panel-hero-title-row" }, yu = {
 	class: "th-panel-switch",
 	for: "th_modern_enabled"
-}, mu = { class: "th-panel-section" }, hu = { class: "th-panel-card" }, gu = { class: "th-panel-row" }, _u = {
+}, bu = { class: "th-panel-section" }, xu = { class: "th-panel-card" }, Su = { class: "th-panel-row" }, Cu = {
 	class: "th-panel-switch",
 	for: "th_modern_two_column"
-}, vu = {
+}, wu = {
 	class: "th-panel-switch",
 	for: "th_modern_docked_drawer"
-}, yu = ["disabled"], bu = { class: "th-panel-row th-panel-row-compact" }, xu = { class: "th-panel-unit-input" }, Su = ["value"], Cu = { class: "th-panel-row th-panel-row-compact" }, wu = { class: "th-panel-unit-input" }, Tu = ["value"], Eu = { class: "th-panel-row th-panel-row-compact" }, Du = { class: "th-panel-unit-input" }, Ou = ["value"], ku = { class: "th-panel-section" }, Au = { class: "th-panel-card" }, ju = { class: "th-panel-row" }, Mu = {
+}, Tu = ["disabled"], Eu = { class: "th-panel-row th-panel-row-compact" }, Du = { class: "th-panel-unit-input" }, Ou = ["value"], ku = { class: "th-panel-row th-panel-row-compact" }, Au = { class: "th-panel-unit-input" }, ju = ["value"], Mu = { class: "th-panel-row th-panel-row-compact" }, Nu = { class: "th-panel-unit-input" }, Pu = ["value"], Fu = { class: "th-panel-section" }, Iu = { class: "th-panel-card" }, Lu = { class: "th-panel-row" }, Ru = {
 	class: "th-panel-switch",
 	for: "th_modern_floating_input"
-}, Nu = { class: "th-panel-row" }, Pu = {
+}, zu = { class: "th-panel-row" }, Bu = {
 	class: "th-panel-switch",
 	for: "th_modern_single_line_input"
-}, Fu = { class: "th-panel-slider-head" }, Iu = { class: "th-panel-unit-input" }, Lu = [
+}, Vu = { class: "th-panel-slider-head" }, Hu = { class: "th-panel-unit-input" }, Uu = [
 	"value",
 	"min",
 	"max",
 	"disabled"
-], Ru = [
+], Wu = [
 	"min",
 	"max",
 	"disabled"
-], zu = { class: "th-panel-slider-head" }, Bu = { class: "th-panel-unit-input" }, Vu = [
+], Gu = { class: "th-panel-slider-head" }, Ku = { class: "th-panel-unit-input" }, qu = [
 	"value",
 	"min",
 	"max",
 	"disabled"
-], Hu = [
+], Ju = [
 	"min",
 	"max",
 	"disabled"
-], Uu = { class: "th-panel-section" }, Wu = { class: "th-panel-module-grid" }, Gu = { class: "th-panel-module-top" }, Ku = {
+], Yu = { class: "th-panel-section" }, Xu = { class: "th-panel-module-grid" }, Zu = { class: "th-panel-module-top" }, Qu = {
 	class: "th-panel-switch",
 	for: "th_modern_wi_editor"
-}, qu = { class: "th-panel-module-top" }, Ju = {
+}, $u = { class: "th-panel-module-top" }, ed = {
 	class: "th-panel-switch",
 	for: "th_modern_wi_select"
-}, Yu = ["disabled"], Xu = { class: "th-panel-module-top" }, Zu = {
+}, td = ["disabled"], nd = { class: "th-panel-module-top" }, rd = {
 	class: "th-panel-switch",
 	for: "th_modern_cm"
-}, Qu = { class: "th-panel-module-top" }, $u = {
+}, id = { class: "th-panel-module-top" }, ad = {
 	class: "th-panel-switch",
 	for: "th_modern_persona"
-}, ed = { class: "th-panel-module-top" }, td = {
+}, od = { class: "th-panel-module-top" }, sd = {
 	class: "th-panel-switch",
 	for: "th_modern_preset_editor"
-}, nd = { class: "th-panel-module-top" }, rd = {
+}, cd = { class: "th-panel-module-top" }, ld = {
 	class: "th-panel-switch",
 	for: "th_modern_ext_settings"
-}, id = { class: "th-panel-section" }, ad = { class: "th-panel-card" }, od = { class: "th-panel-row" }, sd = {
+}, ud = { class: "th-panel-section" }, dd = { class: "th-panel-card" }, fd = { class: "th-panel-row" }, pd = {
 	class: "th-panel-switch",
 	for: "th_modern_reduce_motion"
-}, cd = { class: "th-panel-row" }, ld = {
+}, md = { class: "th-panel-row" }, hd = {
 	class: "th-panel-switch",
 	for: "th_modern_reduce_effects"
-}, ud = /*#__PURE__*/ ((e, t) => {
+}, gd = /*#__PURE__*/ ((e, t) => {
 	let n = e.__vccOpts || e;
 	for (let [e, r] of t) n[e] = r;
 	return n;
 })(/* @__PURE__ */ rr({
 	__name: "Panel",
 	setup(e) {
-		let t = Al();
+		let t = Il();
 		function n(e, n, r, i = Infinity) {
 			let a = e.currentTarget, o = t.settings[n], s = a.valueAsNumber;
 			if (!Number.isFinite(s)) {
@@ -6213,22 +6289,22 @@ var ou = { class: "inline-drawer" }, su = { class: "inline-drawer-toggle inline-
 			t.settings[n] = c, a.value = String(c);
 		}
 		async function r() {
-			await au(window) && (t.resetSettings(), window.toastr !== void 0 && window.toastr.info("已恢复现代化界面默认设置。", bl));
+			await du(window) && (t.resetSettings(), window.toastr !== void 0 && window.toastr.info("已恢复现代化界面默认设置。", El));
 		}
-		return (e, i) => (Ki(), Zi("div", ou, [V("div", su, [V("b", null, [V("span", null, we(I(bl)), 1), V("button", {
+		return (e, i) => (Ki(), Zi("div", fu, [V("div", pu, [V("b", null, [V("span", null, we(I(El)), 1), V("button", {
 			type: "button",
 			class: "notes-link header-reset",
 			"aria-label": "恢复默认设置",
 			title: "恢复默认设置",
 			onClick: Mo(r, ["stop"])
-		}, [...i[25] ||= [V("i", { class: "fa-solid fa-rotate-left" }, null, -1)]])]), i[26] ||= V("div", { class: "inline-drawer-icon fa-solid fa-circle-chevron-down down" }, null, -1)]), V("div", cu, [V("div", lu, [
-			V("section", { class: A(["th-panel-hero", { "is-active": I(t).settings.enabled }]) }, [V("div", uu, [i[29] ||= V("div", {
+		}, [...i[25] ||= [V("i", { class: "fa-solid fa-rotate-left" }, null, -1)]])]), i[26] ||= V("div", { class: "inline-drawer-icon fa-solid fa-circle-chevron-down down" }, null, -1)]), V("div", mu, [V("div", hu, [
+			V("section", { class: A(["th-panel-hero", { "is-active": I(t).settings.enabled }]) }, [V("div", gu, [i[29] ||= V("div", {
 				class: "th-panel-hero-icon",
 				"aria-hidden": "true"
-			}, [V("i", { class: "fa-solid fa-wand-magic-sparkles" })], -1), V("div", du, [V("div", fu, [i[27] ||= V("label", {
+			}, [V("i", { class: "fa-solid fa-wand-magic-sparkles" })], -1), V("div", _u, [V("div", vu, [i[27] ||= V("label", {
 				class: "th-panel-hero-title",
 				for: "th_modern_enabled"
-			}, "启用现代化界面", -1), V("span", { class: A(["th-panel-status-pill", { "is-on": I(t).settings.enabled }]) }, we(I(t).settings.enabled ? "已开启" : "已关闭"), 3)]), i[28] ||= V("p", { class: "th-panel-desc" }, "全面应用毛玻璃、常驻侧边栏与现代布局排版", -1)])]), V("label", pu, [R(V("input", {
+			}, "启用现代化界面", -1), V("span", { class: A(["th-panel-status-pill", { "is-on": I(t).settings.enabled }]) }, we(I(t).settings.enabled ? "已开启" : "已关闭"), 3)]), i[28] ||= V("p", { class: "th-panel-desc" }, "全面应用毛玻璃、常驻侧边栏与现代布局排版", -1)])]), V("label", yu, [R(V("input", {
 				id: "th_modern_enabled",
 				"onUpdate:modelValue": i[0] ||= (e) => I(t).settings.enabled = e,
 				type: "checkbox"
@@ -6236,14 +6312,14 @@ var ou = { class: "inline-drawer" }, su = { class: "inline-drawer-toggle inline-
 				class: "th-panel-switch-track",
 				"aria-hidden": "true"
 			}, null, -1)])], 2),
-			V("section", mu, [i[41] ||= V("div", { class: "th-panel-section-head" }, [V("i", {
+			V("section", bu, [i[41] ||= V("div", { class: "th-panel-section-head" }, [V("i", {
 				class: "fa-solid fa-table-columns",
 				"aria-hidden": "true"
-			}), V("span", null, "分栏与排版")], -1), V("div", hu, [
-				V("div", gu, [i[32] ||= V("div", { class: "th-panel-row-info" }, [V("label", {
+			}), V("span", null, "分栏与排版")], -1), V("div", xu, [
+				V("div", Su, [i[32] ||= V("div", { class: "th-panel-row-info" }, [V("label", {
 					class: "th-panel-row-title",
 					for: "th_modern_two_column"
-				}, "宽屏两栏与滑出面板"), V("p", { class: "th-panel-desc" }, "屏幕 ≥900px 时将左侧抽屉转为常驻侧边栏")], -1), V("label", _u, [R(V("input", {
+				}, "宽屏两栏与滑出面板"), V("p", { class: "th-panel-desc" }, "屏幕 ≥900px 时将左侧抽屉转为常驻侧边栏")], -1), V("label", Cu, [R(V("input", {
 					id: "th_modern_two_column",
 					"onUpdate:modelValue": i[1] ||= (e) => I(t).settings.desktopTwoColumn = e,
 					type: "checkbox"
@@ -6254,16 +6330,16 @@ var ou = { class: "inline-drawer" }, su = { class: "inline-drawer-toggle inline-
 				V("div", { class: A(["th-panel-row", { "is-disabled": !I(t).settings.desktopTwoColumn }]) }, [i[34] ||= V("div", { class: "th-panel-row-info" }, [V("label", {
 					class: "th-panel-row-title",
 					for: "th_modern_docked_drawer"
-				}, "固定三栏排版"), V("p", { class: "th-panel-desc" }, "空间足够时固定右侧设置抽屉；窄屏自动降级为滑出面板")], -1), V("label", vu, [R(V("input", {
+				}, "固定三栏排版"), V("p", { class: "th-panel-desc" }, "空间足够时固定右侧设置抽屉；窄屏自动降级为滑出面板")], -1), V("label", wu, [R(V("input", {
 					id: "th_modern_docked_drawer",
 					"onUpdate:modelValue": i[2] ||= (e) => I(t).settings.desktopDockedDrawer = e,
 					type: "checkbox",
 					disabled: !I(t).settings.desktopTwoColumn
-				}, null, 8, yu), [[Eo, I(t).settings.desktopDockedDrawer]]), i[33] ||= V("span", {
+				}, null, 8, Tu), [[Eo, I(t).settings.desktopDockedDrawer]]), i[33] ||= V("span", {
 					class: "th-panel-switch-track",
 					"aria-hidden": "true"
 				}, null, -1)])], 2),
-				V("div", bu, [i[36] ||= V("div", { class: "th-panel-row-info" }, [V("span", { class: "th-panel-row-title" }, "左侧栏宽度")], -1), V("div", xu, [V("input", {
+				V("div", Eu, [i[36] ||= V("div", { class: "th-panel-row-info" }, [V("span", { class: "th-panel-row-title" }, "左侧栏宽度")], -1), V("div", Du, [V("input", {
 					"aria-label": "左侧栏宽度",
 					value: I(t).settings.leftSidebarWidth,
 					class: "text_pole th-panel-num-input",
@@ -6273,8 +6349,8 @@ var ou = { class: "inline-drawer" }, su = { class: "inline-drawer-toggle inline-
 					step: "4",
 					onChange: i[3] ||= (e) => n(e, "leftSidebarWidth", 320, 460),
 					onBlur: i[4] ||= (e) => n(e, "leftSidebarWidth", 320, 460)
-				}, null, 40, Su), i[35] ||= V("span", { class: "th-panel-unit" }, "px", -1)])]),
-				V("div", Cu, [i[38] ||= V("div", { class: "th-panel-row-info" }, [V("span", { class: "th-panel-row-title" }, "滑出面板偏好宽度")], -1), V("div", wu, [V("input", {
+				}, null, 40, Ou), i[35] ||= V("span", { class: "th-panel-unit" }, "px", -1)])]),
+				V("div", ku, [i[38] ||= V("div", { class: "th-panel-row-info" }, [V("span", { class: "th-panel-row-title" }, "滑出面板偏好宽度")], -1), V("div", Au, [V("input", {
 					"aria-label": "滑出面板偏好宽度",
 					value: I(t).settings.overlayPanelWidth,
 					class: "text_pole th-panel-num-input",
@@ -6284,8 +6360,8 @@ var ou = { class: "inline-drawer" }, su = { class: "inline-drawer-toggle inline-
 					step: "20",
 					onChange: i[5] ||= (e) => n(e, "overlayPanelWidth", 720, 2e3),
 					onBlur: i[6] ||= (e) => n(e, "overlayPanelWidth", 720, 2e3)
-				}, null, 40, Tu), i[37] ||= V("span", { class: "th-panel-unit" }, "px", -1)])]),
-				V("div", Eu, [i[40] ||= V("div", { class: "th-panel-row-info" }, [V("span", { class: "th-panel-row-title" }, "主聊天最小宽度"), V("p", { class: "th-panel-desc" }, "0 表示跟随酒馆宽度比例始终铺满可用空间")], -1), V("div", Du, [V("input", {
+				}, null, 40, ju), i[37] ||= V("span", { class: "th-panel-unit" }, "px", -1)])]),
+				V("div", Mu, [i[40] ||= V("div", { class: "th-panel-row-info" }, [V("span", { class: "th-panel-row-title" }, "主聊天最小宽度"), V("p", { class: "th-panel-desc" }, "0 表示跟随酒馆宽度比例始终铺满可用空间")], -1), V("div", Nu, [V("input", {
 					"aria-label": "主聊天最小宽度",
 					value: I(t).settings.mainChatMaxWidth,
 					class: "text_pole th-panel-num-input",
@@ -6295,16 +6371,16 @@ var ou = { class: "inline-drawer" }, su = { class: "inline-drawer-toggle inline-
 					step: "20",
 					onChange: i[7] ||= (e) => n(e, "mainChatMaxWidth", 0, 4e3),
 					onBlur: i[8] ||= (e) => n(e, "mainChatMaxWidth", 0, 4e3)
-				}, null, 40, Ou), i[39] ||= V("span", { class: "th-panel-unit" }, "px", -1)])])
+				}, null, 40, Pu), i[39] ||= V("span", { class: "th-panel-unit" }, "px", -1)])])
 			])]),
-			V("section", ku, [i[50] ||= V("div", { class: "th-panel-section-head" }, [V("i", {
+			V("section", Fu, [i[50] ||= V("div", { class: "th-panel-section-head" }, [V("i", {
 				class: "fa-solid fa-message",
 				"aria-hidden": "true"
-			}), V("span", null, "输入框设置")], -1), V("div", Au, [
-				V("div", ju, [i[43] ||= V("div", { class: "th-panel-row-info" }, [V("label", {
+			}), V("span", null, "输入框设置")], -1), V("div", Iu, [
+				V("div", Lu, [i[43] ||= V("div", { class: "th-panel-row-info" }, [V("label", {
 					class: "th-panel-row-title",
 					for: "th_modern_floating_input"
-				}, "悬浮输入框"), V("p", { class: "th-panel-desc" }, "开启时输入框以毛玻璃胶囊形态悬浮于聊天区上方；关闭时固定置底铺满")], -1), V("label", Mu, [R(V("input", {
+				}, "悬浮输入框"), V("p", { class: "th-panel-desc" }, "开启时输入框以毛玻璃胶囊形态悬浮于聊天区上方；关闭时固定置底铺满")], -1), V("label", Ru, [R(V("input", {
 					id: "th_modern_floating_input",
 					"onUpdate:modelValue": i[9] ||= (e) => I(t).settings.floatingChatInput = e,
 					type: "checkbox"
@@ -6312,10 +6388,10 @@ var ou = { class: "inline-drawer" }, su = { class: "inline-drawer-toggle inline-
 					class: "th-panel-switch-track",
 					"aria-hidden": "true"
 				}, null, -1)])]),
-				V("div", Nu, [i[45] ||= V("div", { class: "th-panel-row-info" }, [V("label", {
+				V("div", zu, [i[45] ||= V("div", { class: "th-panel-row-info" }, [V("label", {
 					class: "th-panel-row-title",
 					for: "th_modern_single_line_input"
-				}, "单行输入框"), V("p", { class: "th-panel-desc" }, "紧凑单行排版，将发送与操作按钮置于输入框两侧；关闭时保持双行排版")], -1), V("label", Pu, [R(V("input", {
+				}, "单行输入框"), V("p", { class: "th-panel-desc" }, "紧凑单行排版，将发送与操作按钮置于输入框两侧；关闭时保持双行排版")], -1), V("label", Bu, [R(V("input", {
 					id: "th_modern_single_line_input",
 					"onUpdate:modelValue": i[10] ||= (e) => I(t).settings.singleLineChatInput = e,
 					type: "checkbox"
@@ -6323,7 +6399,7 @@ var ou = { class: "inline-drawer" }, su = { class: "inline-drawer-toggle inline-
 					class: "th-panel-switch-track",
 					"aria-hidden": "true"
 				}, null, -1)])]),
-				V("div", { class: A(["th-panel-slider-block", { "is-disabled": !I(t).settings.floatingChatInput }]) }, [V("div", Fu, [i[47] ||= V("div", { class: "th-panel-row-info" }, [V("span", { class: "th-panel-row-title" }, "底部留白边距"), V("p", { class: "th-panel-desc" }, "调整悬浮输入框与窗口底边的间距")], -1), V("div", Iu, [V("input", {
+				V("div", { class: A(["th-panel-slider-block", { "is-disabled": !I(t).settings.floatingChatInput }]) }, [V("div", Vu, [i[47] ||= V("div", { class: "th-panel-row-info" }, [V("span", { class: "th-panel-row-title" }, "底部留白边距"), V("p", { class: "th-panel-desc" }, "调整悬浮输入框与窗口底边的间距")], -1), V("div", Hu, [V("input", {
 					"aria-label": "底部留白边距数值",
 					value: I(t).settings.inputBottomGap,
 					class: "text_pole th-panel-num-input th-panel-num-sm",
@@ -6334,7 +6410,7 @@ var ou = { class: "inline-drawer" }, su = { class: "inline-drawer-toggle inline-
 					disabled: !I(t).settings.floatingChatInput,
 					onChange: i[11] ||= (e) => n(e, "inputBottomGap", I(0), I(120)),
 					onBlur: i[12] ||= (e) => n(e, "inputBottomGap", I(0), I(120))
-				}, null, 40, Lu), i[46] ||= V("span", { class: "th-panel-unit" }, "px", -1)])]), R(V("input", {
+				}, null, 40, Uu), i[46] ||= V("span", { class: "th-panel-unit" }, "px", -1)])]), R(V("input", {
 					"aria-label": "底部留白边距滑块",
 					"onUpdate:modelValue": i[13] ||= (e) => I(t).settings.inputBottomGap = e,
 					type: "range",
@@ -6343,13 +6419,13 @@ var ou = { class: "inline-drawer" }, su = { class: "inline-drawer-toggle inline-
 					max: I(120),
 					step: "1",
 					disabled: !I(t).settings.floatingChatInput
-				}, null, 8, Ru), [[
+				}, null, 8, Wu), [[
 					To,
 					I(t).settings.inputBottomGap,
 					void 0,
 					{ number: !0 }
 				]])], 2),
-				V("div", { class: A(["th-panel-slider-block", { "is-disabled": !I(t).settings.floatingChatInput }]) }, [V("div", zu, [i[49] ||= V("div", { class: "th-panel-row-info" }, [V("span", { class: "th-panel-row-title" }, "两侧留白边距"), V("p", { class: "th-panel-desc" }, "调整悬浮输入框左右两侧的留白边距")], -1), V("div", Bu, [V("input", {
+				V("div", { class: A(["th-panel-slider-block", { "is-disabled": !I(t).settings.floatingChatInput }]) }, [V("div", Gu, [i[49] ||= V("div", { class: "th-panel-row-info" }, [V("span", { class: "th-panel-row-title" }, "两侧留白边距"), V("p", { class: "th-panel-desc" }, "调整悬浮输入框左右两侧的留白边距")], -1), V("div", Ku, [V("input", {
 					"aria-label": "两侧留白边距数值",
 					value: I(t).settings.inputSideGap,
 					class: "text_pole th-panel-num-input th-panel-num-sm",
@@ -6360,7 +6436,7 @@ var ou = { class: "inline-drawer" }, su = { class: "inline-drawer-toggle inline-
 					disabled: !I(t).settings.floatingChatInput,
 					onChange: i[14] ||= (e) => n(e, "inputSideGap", I(0), I(80)),
 					onBlur: i[15] ||= (e) => n(e, "inputSideGap", I(0), I(80))
-				}, null, 40, Vu), i[48] ||= V("span", { class: "th-panel-unit" }, "px", -1)])]), R(V("input", {
+				}, null, 40, qu), i[48] ||= V("span", { class: "th-panel-unit" }, "px", -1)])]), R(V("input", {
 					"aria-label": "两侧留白边距滑块",
 					"onUpdate:modelValue": i[16] ||= (e) => I(t).settings.inputSideGap = e,
 					type: "range",
@@ -6369,22 +6445,22 @@ var ou = { class: "inline-drawer" }, su = { class: "inline-drawer-toggle inline-
 					max: I(80),
 					step: "1",
 					disabled: !I(t).settings.floatingChatInput
-				}, null, 8, Hu), [[
+				}, null, 8, Ju), [[
 					To,
 					I(t).settings.inputSideGap,
 					void 0,
 					{ number: !0 }
 				]])], 2)
 			])]),
-			V("section", Uu, [i[75] ||= V("div", { class: "th-panel-section-head" }, [V("i", {
+			V("section", Yu, [i[75] ||= V("div", { class: "th-panel-section-head" }, [V("i", {
 				class: "fa-solid fa-cubes",
 				"aria-hidden": "true"
-			}), V("span", null, "增强子模块")], -1), V("div", Wu, [
+			}), V("span", null, "增强子模块")], -1), V("div", Xu, [
 				V("div", { class: A(["th-panel-module-card", { "is-enabled": I(t).settings.modernWorldInfoEditor }]) }, [
-					V("div", Gu, [i[52] ||= V("span", {
+					V("div", Zu, [i[52] ||= V("span", {
 						class: "th-panel-module-icon",
 						"aria-hidden": "true"
-					}, [V("i", { class: "fa-solid fa-book-atlas" })], -1), V("label", Ku, [R(V("input", {
+					}, [V("i", { class: "fa-solid fa-book-atlas" })], -1), V("label", Qu, [R(V("input", {
 						id: "th_modern_wi_editor",
 						"onUpdate:modelValue": i[17] ||= (e) => I(t).settings.modernWorldInfoEditor = e,
 						type: "checkbox"
@@ -6402,15 +6478,15 @@ var ou = { class: "inline-drawer" }, su = { class: "inline-drawer-toggle inline-
 					"is-enabled": I(t).settings.modernWorldSelect && I(t).settings.modernWorldInfoEditor,
 					"is-disabled": !I(t).settings.modernWorldInfoEditor
 				}]) }, [
-					V("div", qu, [i[56] ||= V("span", {
+					V("div", $u, [i[56] ||= V("span", {
 						class: "th-panel-module-icon",
 						"aria-hidden": "true"
-					}, [V("i", { class: "fa-solid fa-compass" })], -1), V("label", Ju, [R(V("input", {
+					}, [V("i", { class: "fa-solid fa-compass" })], -1), V("label", ed, [R(V("input", {
 						id: "th_modern_wi_select",
 						"onUpdate:modelValue": i[18] ||= (e) => I(t).settings.modernWorldSelect = e,
 						type: "checkbox",
 						disabled: !I(t).settings.modernWorldInfoEditor
-					}, null, 8, Yu), [[Eo, I(t).settings.modernWorldSelect]]), i[55] ||= V("span", {
+					}, null, 8, td), [[Eo, I(t).settings.modernWorldSelect]]), i[55] ||= V("span", {
 						class: "th-panel-switch-track",
 						"aria-hidden": "true"
 					}, null, -1)])]),
@@ -6421,10 +6497,10 @@ var ou = { class: "inline-drawer" }, su = { class: "inline-drawer-toggle inline-
 					i[58] ||= V("p", { class: "th-panel-desc" }, "多端卡片式世界书选择面板与收藏置顶", -1)
 				], 2),
 				V("div", { class: A(["th-panel-module-card", { "is-enabled": I(t).settings.modernCharacterManagement }]) }, [
-					V("div", Xu, [i[60] ||= V("span", {
+					V("div", nd, [i[60] ||= V("span", {
 						class: "th-panel-module-icon",
 						"aria-hidden": "true"
-					}, [V("i", { class: "fa-solid fa-address-card" })], -1), V("label", Zu, [R(V("input", {
+					}, [V("i", { class: "fa-solid fa-address-card" })], -1), V("label", rd, [R(V("input", {
 						id: "th_modern_cm",
 						"onUpdate:modelValue": i[19] ||= (e) => I(t).settings.modernCharacterManagement = e,
 						type: "checkbox"
@@ -6439,10 +6515,10 @@ var ou = { class: "inline-drawer" }, su = { class: "inline-drawer-toggle inline-
 					i[62] ||= V("p", { class: "th-panel-desc" }, "美化角色卡片列表、头部操作栏与角色编辑抽屉", -1)
 				], 2),
 				V("div", { class: A(["th-panel-module-card", { "is-enabled": I(t).settings.modernPersonaManagement }]) }, [
-					V("div", Qu, [i[64] ||= V("span", {
+					V("div", id, [i[64] ||= V("span", {
 						class: "th-panel-module-icon",
 						"aria-hidden": "true"
-					}, [V("i", { class: "fa-solid fa-user-astronaut" })], -1), V("label", $u, [R(V("input", {
+					}, [V("i", { class: "fa-solid fa-user-astronaut" })], -1), V("label", ad, [R(V("input", {
 						id: "th_modern_persona",
 						"onUpdate:modelValue": i[20] ||= (e) => I(t).settings.modernPersonaManagement = e,
 						type: "checkbox"
@@ -6457,10 +6533,10 @@ var ou = { class: "inline-drawer" }, su = { class: "inline-drawer-toggle inline-
 					i[66] ||= V("p", { class: "th-panel-desc" }, "优化人设卡片、选中状态、操作按钮与描述表单", -1)
 				], 2),
 				V("div", { class: A(["th-panel-module-card", { "is-enabled": I(t).settings.modernPresetEditor }]) }, [
-					V("div", ed, [i[68] ||= V("span", {
+					V("div", od, [i[68] ||= V("span", {
 						class: "th-panel-module-icon",
 						"aria-hidden": "true"
-					}, [V("i", { class: "fa-solid fa-sliders" })], -1), V("label", td, [R(V("input", {
+					}, [V("i", { class: "fa-solid fa-sliders" })], -1), V("label", sd, [R(V("input", {
 						id: "th_modern_preset_editor",
 						"onUpdate:modelValue": i[21] ||= (e) => I(t).settings.modernPresetEditor = e,
 						type: "checkbox"
@@ -6475,10 +6551,10 @@ var ou = { class: "inline-drawer" }, su = { class: "inline-drawer-toggle inline-
 					i[70] ||= V("p", { class: "th-panel-desc" }, "优化提示词列表、多选拖拽、分组折叠与单选互斥（默认关闭）", -1)
 				], 2),
 				V("div", { class: A(["th-panel-module-card", { "is-enabled": I(t).settings.modernExtensionSettings }]) }, [
-					V("div", nd, [i[72] ||= V("span", {
+					V("div", cd, [i[72] ||= V("span", {
 						class: "th-panel-module-icon",
 						"aria-hidden": "true"
-					}, [V("i", { class: "fa-solid fa-puzzle-piece" })], -1), V("label", rd, [R(V("input", {
+					}, [V("i", { class: "fa-solid fa-puzzle-piece" })], -1), V("label", ld, [R(V("input", {
 						id: "th_modern_ext_settings",
 						"onUpdate:modelValue": i[22] ||= (e) => I(t).settings.modernExtensionSettings = e,
 						type: "checkbox"
@@ -6493,23 +6569,23 @@ var ou = { class: "inline-drawer" }, su = { class: "inline-drawer-toggle inline-
 					i[74] ||= V("p", { class: "th-panel-desc" }, "将扩展设置重排为侧边栏导航与卡片分栏，兼容菜单精简器", -1)
 				], 2)
 			])]),
-			V("section", id, [i[80] ||= V("div", { class: "th-panel-section-head" }, [V("i", {
+			V("section", ud, [i[80] ||= V("div", { class: "th-panel-section-head" }, [V("i", {
 				class: "fa-solid fa-gauge-high",
 				"aria-hidden": "true"
-			}), V("span", null, "视觉与性能")], -1), V("div", ad, [V("div", od, [i[77] ||= V("div", { class: "th-panel-row-info" }, [V("label", {
+			}), V("span", null, "视觉与性能")], -1), V("div", dd, [V("div", fd, [i[77] ||= V("div", { class: "th-panel-row-info" }, [V("label", {
 				class: "th-panel-row-title",
 				for: "th_modern_reduce_motion"
-			}, "减弱动态效果"), V("p", { class: "th-panel-desc" }, "最小化过渡与缩放动画，降低能耗并提升响应")], -1), V("label", sd, [R(V("input", {
+			}, "减弱动态效果"), V("p", { class: "th-panel-desc" }, "最小化过渡与缩放动画，降低能耗并提升响应")], -1), V("label", pd, [R(V("input", {
 				id: "th_modern_reduce_motion",
 				"onUpdate:modelValue": i[23] ||= (e) => I(t).settings.reduceMotion = e,
 				type: "checkbox"
 			}, null, 512), [[Eo, I(t).settings.reduceMotion]]), i[76] ||= V("span", {
 				class: "th-panel-switch-track",
 				"aria-hidden": "true"
-			}, null, -1)])]), V("div", cd, [i[79] ||= V("div", { class: "th-panel-row-info" }, [V("label", {
+			}, null, -1)])]), V("div", md, [i[79] ||= V("div", { class: "th-panel-row-info" }, [V("label", {
 				class: "th-panel-row-title",
 				for: "th_modern_reduce_effects"
-			}, "精简高级特效"), V("p", { class: "th-panel-desc" }, "关闭深度阴影与高强度发光滤镜")], -1), V("label", ld, [R(V("input", {
+			}, "精简高级特效"), V("p", { class: "th-panel-desc" }, "关闭深度阴影与高强度发光滤镜")], -1), V("label", hd, [R(V("input", {
 				id: "th_modern_reduce_effects",
 				"onUpdate:modelValue": i[24] ||= (e) => I(t).settings.reduceAdvancedEffects = e,
 				type: "checkbox"
@@ -6525,13 +6601,13 @@ var ou = { class: "inline-drawer" }, su = { class: "inline-drawer-toggle inline-
 			}, [...i[81] ||= [V("i", { class: "fa-solid fa-rotate-left" }, null, -1), V("span", null, "恢复默认设置", -1)]])])
 		])])]));
 	}
-}), [["__scopeId", "data-v-b9ef5f7a"]]), dd = "th-modern-panel-root";
-function fd(e) {
-	$(`.${dd}`).remove();
+}), [["__scopeId", "data-v-b9ef5f7a"]]), _d = "th-modern-panel-root";
+function vd(e) {
+	$(`.${_d}`).remove();
 	let t = !1, n, r = document.getElementById("modern-ui-reborn_container"), i = !1, a = () => {
 		if (t || n) return;
 		let a = document.getElementById("extensions_settings");
-		a && (n = Io(ud).use(e), r ? (r.classList.add(dd), $(r).empty()) : (r = $("<div>").attr("id", "modern-ui-reborn_container").addClass(dd).appendTo(a)[0], i = !0), n.mount(r));
+		a && (n = Io(gd).use(e), r ? (r.classList.add(_d), $(r).empty()) : (r = $("<div>").attr("id", "modern-ui-reborn_container").addClass(_d).appendTo(a)[0], i = !0), n.mount(r));
 	};
 	a();
 	let o;
@@ -6541,11 +6617,11 @@ function fd(e) {
 		childList: !0,
 		subtree: !0
 	})), { destroy: () => {
-		t = !0, o?.disconnect(), n?.unmount(), i && r ? $(r).remove() : r && $(r).empty().removeClass(dd);
+		t = !0, o?.disconnect(), n?.unmount(), i && r ? $(r).remove() : r && $(r).empty().removeClass(_d);
 	} };
 }
 // src/mobile-world-select-module.ts
-var pd = "(min-width: 1200px)", md = "(max-width: 560px)", hd = "th-modern-mobile-world-source", gd = "th-modern-mobile-world-source-native", _d = "th-modern-mobile-world-select2-source", vd = "th-modern-mobile-world-control", yd = "th-modern-mobile-world-parked-anchor", bd = "th-modern-mobile-world-picker", xd = "th-modern-world-select-custom", Sd = "th_modern_world_book_favorites", Cd = 3e4, wd = 90, Td = [120, 260], Ed = 52, Dd = 128, Od = 4, kd = [
+var yd = "(min-width: 1200px)", bd = "(max-width: 560px)", xd = "th-modern-mobile-world-source", Sd = "th-modern-mobile-world-source-native", Cd = "th-modern-mobile-world-select2-source", wd = "th-modern-mobile-world-control", Td = "th-modern-mobile-world-parked-anchor", Ed = "th-modern-mobile-world-picker", Dd = "th-modern-world-select-custom", Od = "th_modern_world_book_favorites", kd = 3e4, Ad = 90, jd = [120, 260], Md = 52, Nd = 128, Pd = 4, Fd = [
 	{
 		key: "global",
 		selector: "#world_info",
@@ -6581,7 +6657,7 @@ var pd = "(min-width: 1200px)", md = "(max-width: 560px)", hd = "th-modern-mobil
 		placeholder: "未绑定人设世界书",
 		multiple: !1
 	}
-], Ad = {
+], Id = {
 	all: "全部",
 	enabled: "已启用",
 	favorites: "收藏"
@@ -6590,28 +6666,28 @@ function Y(e, t, n) {
 	let r = e.createElement(t);
 	return n && (r.className = n), r;
 }
-function jd(e, t) {
+function Ld(e, t) {
 	let n = Y(e, "i", t);
 	return n.setAttribute("aria-hidden", "true"), n;
 }
-function Md(e) {
+function Rd(e) {
 	return e.normalize("NFKC").toLocaleLowerCase().trim();
 }
-function Nd(e) {
+function zd(e) {
 	return Array.isArray(e) ? Array.from(new Set(e.filter((e) => typeof e == "string").map((e) => e.trim()).filter(Boolean))) : [];
 }
-function Pd(e) {
+function Bd(e) {
 	let t = e;
 	return t ? typeof t.closest == "function" ? t : t.nodeType === 3 ? t.parentElement ?? null : null : null;
 }
-function Fd(e) {
+function Vd(e) {
 	return !!(e && typeof e == "object" && e.nodeType === 1);
 }
-function Id(e) {
+function Hd(e) {
 	let t = e.closest("#WorldInfo");
 	return !(!t || t.classList.contains("openDrawer"));
 }
-var Ld = class {
+var Ud = class {
 	document;
 	window;
 	options;
@@ -6633,7 +6709,7 @@ var Ld = class {
 		this.options = e, this.enabled = e.enabled, this.document = U(), this.window = W(), this.panelObserver = new this.window.MutationObserver(() => {
 			this.document.querySelector("#WorldInfo.openDrawer") ? (this.scheduleControllerRefresh(), this.scheduleOpenPanelVerification()) : (this.clearOpenVerifyTimers(), this.closePicker(), this.unmountClosedWorldInfoControllers());
 		});
-		let t = `#WorldInfo, .${vd}, .select2-container, ${kd.map((e) => e.selector).join(", ")}`, n = (e) => !Fd(e) || e.classList.contains(yd) ? !1 : e.matches(t) ? !0 : e.firstElementChild !== null && e.querySelector(t) !== null;
+		let t = `#WorldInfo, .${wd}, .select2-container, ${Fd.map((e) => e.selector).join(", ")}`, n = (e) => !Vd(e) || e.classList.contains(Td) ? !1 : e.matches(t) ? !0 : e.firstElementChild !== null && e.querySelector(t) !== null;
 		this.documentObserver = new this.window.MutationObserver((e) => {
 			for (let t of e) if (!(t.target instanceof this.window.Element && t.target.closest("#chat, #toast-container"))) {
 				for (let e of t.addedNodes) if (n(e)) {
@@ -6654,7 +6730,7 @@ var Ld = class {
 		}), this.document.addEventListener("click", this.captureRenameIntent, !0), this.favorites = this.readFavorites(), this.applyEnabledState();
 	}
 	destroy() {
-		this.panelObserver.disconnect(), this.documentObserver.disconnect(), this.clearOpenVerifyTimers(), this.controllerRefreshFrame &&= (this.window.cancelAnimationFrame(this.controllerRefreshFrame), 0), this.document.removeEventListener("click", this.captureRenameIntent, !0), this.clearRenameIntent(), this.closePicker(), this.unmountControllers(), this.clearAllParkedAnchors(), this.document.querySelector("#WorldInfo")?.classList.remove(xd);
+		this.panelObserver.disconnect(), this.documentObserver.disconnect(), this.clearOpenVerifyTimers(), this.controllerRefreshFrame &&= (this.window.cancelAnimationFrame(this.controllerRefreshFrame), 0), this.document.removeEventListener("click", this.captureRenameIntent, !0), this.clearRenameIntent(), this.closePicker(), this.unmountControllers(), this.pruneDisconnectedParkedAnchors(), this.document.querySelector("#WorldInfo")?.classList.remove(Dd);
 	}
 	setEnabled(e) {
 		this.enabled === e || (this.enabled = e, this.closePicker()), this.applyEnabledState();
@@ -6663,7 +6739,7 @@ var Ld = class {
 		this.setEnabled(e), this.options.onEnabledChange(e);
 	}
 	openPicker(e) {
-		this.enabled && (this.closePicker(), this.refreshFavoritesAndCleanInvalid(), this.picker = new zd(this, e, () => {
+		this.enabled && (this.closePicker(), this.refreshFavoritesAndCleanInvalid(), this.picker = new Gd(this, e, () => {
 			this.picker = void 0;
 		}), this.picker.mount());
 	}
@@ -6696,7 +6772,7 @@ var Ld = class {
 	}
 	applyEnabledState() {
 		let e = this.document.querySelector("#WorldInfo"), t = this.enabled && !!e?.classList.contains("openDrawer");
-		if (e && e.classList.contains(xd) !== t && e.classList.toggle(xd, t), !this.enabled) this.clearOpenVerifyTimers(), this.unmountControllers(), this.clearAllParkedAnchors();
+		if (e && e.classList.contains(Dd) !== t && e.classList.toggle(Dd, t), !this.enabled) this.clearOpenVerifyTimers(), this.unmountControllers(), this.clearAllParkedAnchors();
 		else {
 			this.mountControllers();
 			for (let e of this.controllers) e.setNativeMode(!1);
@@ -6712,7 +6788,7 @@ var Ld = class {
 		let t = !!e?.classList.contains("openDrawer");
 		for (let e = this.controllers.length - 1; e >= 0; --e) {
 			let t = this.controllers[e];
-			if (t.source.isConnected && !Id(t.source)) {
+			if (t.source.isConnected && !Hd(t.source)) {
 				t.syncSelect2Container(), this.clearParkedAnchors(t.config.key);
 				continue;
 			}
@@ -6720,27 +6796,27 @@ var Ld = class {
 			let n = t.destroy({ preserveConnectedAnchor: !t.source.isConnected });
 			n && this.trackParkedAnchor(t.config.key, n), this.controllers.splice(e, 1);
 		}
-		for (let e of kd) for (let t of this.document.querySelectorAll(e.selector)) {
-			if (t.closest(".template_element") || Id(t) || this.controllers.some((e) => e.source === t)) continue;
-			let n = new Rd(this, t, e);
+		for (let e of Fd) for (let t of this.document.querySelectorAll(e.selector)) {
+			if (t.closest(".template_element") || Hd(t) || this.controllers.some((e) => e.source === t)) continue;
+			let n = new Wd(this, t, e);
 			n.mount(), n.setNativeMode(!this.enabled), this.controllers.push(n), this.clearParkedAnchors(e.key);
 		}
-		for (let e of this.document.querySelectorAll(`.${hd}`)) {
+		for (let e of this.document.querySelectorAll(`.${xd}`)) {
 			if (e.closest(".template_element") || this.controllers.some((t) => t.source === e)) continue;
-			e.classList.remove(hd);
+			e.classList.remove(xd);
 			let t = e.nextElementSibling;
-			for (; t && (t.classList.contains(vd) || t.classList.contains(yd));) t = t.nextElementSibling;
-			t?.classList.contains(_d) && t.classList.remove(_d), this.missingControlNotified || (this.missingControlNotified = !0, console.warn("[现代化界面] 世界书选择器控件缺失，已回退为原生下拉。", e.id || e.className));
+			for (; t && (t.classList.contains(wd) || t.classList.contains(Td));) t = t.nextElementSibling;
+			t?.classList.contains(Cd) && t.classList.remove(Cd), this.missingControlNotified || (this.missingControlNotified = !0, console.warn("[现代化界面] 世界书选择器控件缺失，已回退为原生下拉。", e.id || e.className));
 		}
 		for (let e of this.controllers) e.ensureSurfaceCustomClass();
-		e && e.classList.contains(xd) !== t && e.classList.toggle(xd, t);
+		e && e.classList.contains(Dd) !== t && e.classList.toggle(Dd, t);
 	}
 	unmountClosedWorldInfoControllers() {
 		let e = this.document.querySelector("#WorldInfo");
-		e && !e.classList.contains("openDrawer") && e.classList.contains(xd) && e.classList.remove(xd);
+		e && !e.classList.contains("openDrawer") && e.classList.contains(Dd) && e.classList.remove(Dd);
 		for (let e = this.controllers.length - 1; e >= 0; --e) {
 			let t = this.controllers[e];
-			if (!(t.source.isConnected ? Id(t.source) : t.belongsToWorldInfo())) continue;
+			if (!(t.source.isConnected ? Hd(t.source) : t.belongsToWorldInfo())) continue;
 			this.isPickerFor(t) && this.closePicker();
 			let n = t.destroy({ preserveConnectedAnchor: !t.source.isConnected });
 			n && this.trackParkedAnchor(t.config.key, n), this.controllers.splice(e, 1);
@@ -6748,7 +6824,7 @@ var Ld = class {
 	}
 	scheduleOpenPanelVerification() {
 		this.clearOpenVerifyTimers();
-		for (let e of Td) {
+		for (let e of jd) {
 			let t = this.window.setTimeout(() => {
 				this.openVerifyTimers = this.openVerifyTimers.filter((e) => e !== t), this.enabled && this.document.querySelector("#WorldInfo.openDrawer") && this.needsWorldInfoControllerHeal() && this.mountControllers();
 			}, e);
@@ -6762,8 +6838,8 @@ var Ld = class {
 	needsWorldInfoControllerHeal() {
 		let e = this.document.querySelector("#WorldInfo.openDrawer");
 		if (!e) return !1;
-		if (!e.classList.contains(xd)) return !0;
-		for (let t of kd) for (let n of e.querySelectorAll(t.selector)) {
+		if (!e.classList.contains(Dd)) return !0;
+		for (let t of Fd) for (let n of e.querySelectorAll(t.selector)) {
 			if (n.closest(".template_element")) continue;
 			let e = this.controllers.find((e) => e.source === n);
 			if (!e || !e.isHealthy()) return !0;
@@ -6785,6 +6861,10 @@ var Ld = class {
 		for (let e of this.parkedAnchors.values()) for (let t of e) t.remove();
 		this.parkedAnchors.clear();
 	}
+	pruneDisconnectedParkedAnchors() {
+		for (let e of this.parkedAnchors.values()) for (let t of e) t.isConnected ? t.style && (t.style.display = "none") : t.remove();
+		this.parkedAnchors.clear();
+	}
 	unmountControllers() {
 		for (; this.controllers.length > 0;) this.controllers.pop()?.destroy();
 	}
@@ -6794,13 +6874,13 @@ var Ld = class {
 	readFavorites() {
 		try {
 			let e = W().extension_settings?.modern_ui;
-			if (e && Array.isArray(e[Sd])) return new Set(Nd(e[Sd]));
+			if (e && Array.isArray(e[Od])) return new Set(zd(e[Od]));
 		} catch (e) {
 			console.warn("[现代化界面] 从 extension_settings 读取世界书收藏失败，尝试回退到本地存储。", e);
 		}
 		try {
-			let e = W().localStorage?.getItem(Sd);
-			return new Set(Nd(e ? JSON.parse(e) : []));
+			let e = W().localStorage?.getItem(Od);
+			return new Set(zd(e ? JSON.parse(e) : []));
 		} catch (e) {
 			return console.warn("[现代化界面] 从 localStorage 读取世界书收藏失败。", e), /* @__PURE__ */ new Set();
 		}
@@ -6809,12 +6889,12 @@ var Ld = class {
 		let e = [...this.favorites], t = W(), n = !1, r = !1;
 		try {
 			let r = t.extension_settings?.modern_ui;
-			r && (r[Sd] = e, typeof t.saveSettingsDebounced == "function" && t.saveSettingsDebounced(), n = !0);
+			r && (r[Od] = e, typeof t.saveSettingsDebounced == "function" && t.saveSettingsDebounced(), n = !0);
 		} catch (e) {
 			console.warn("[现代化界面] 写入 extension_settings 世界书收藏失败。", e);
 		}
 		try {
-			t.localStorage?.setItem(Sd, JSON.stringify(e)), r = !0;
+			t.localStorage?.setItem(Od, JSON.stringify(e)), r = !0;
 		} catch (e) {
 			console.warn("[现代化界面] 写入 localStorage 世界书收藏失败。", e);
 		}
@@ -6835,11 +6915,11 @@ var Ld = class {
 		this.pendingRename &&= (this.window.clearTimeout(this.pendingRename.timeout), void 0);
 	}
 	captureRenameIntent = (e) => {
-		if (!Pd(e.target)?.closest("#world_popup_name_button")) return;
+		if (!Bd(e.target)?.closest("#world_popup_name_button")) return;
 		let t = this.document.querySelector("#world_editor_select")?.selectedOptions[0]?.label.trim() ?? "";
 		if (!t) return;
 		this.clearRenameIntent();
-		let n = this.window.setTimeout(() => this.clearRenameIntent(), Cd);
+		let n = this.window.setTimeout(() => this.clearRenameIntent(), kd);
 		this.pendingRename = {
 			oldName: t,
 			timeout: n
@@ -6850,7 +6930,7 @@ var Ld = class {
 			this.controllerRefreshFrame = 0, this.mountControllers();
 		});
 	};
-}, Rd = class {
+}, Wd = class {
 	config;
 	document;
 	source;
@@ -6877,17 +6957,17 @@ var Ld = class {
 	}
 	mount() {
 		if (this.wrapper) return;
-		this.belongsToWorldInfoPanel = !!this.source.closest("#WorldInfo") || this.config.key === "global" || this.config.key === "editor", this.source.classList.add(hd), this.surface = this.source.closest("#WorldInfo, .character_world, .persona_world") ?? this.source.parentElement ?? void 0, this.select2Container = this.findSelect2Container(), this.select2Container?.classList.add(_d);
-		let e = Y(this.document, "div", vd);
+		this.belongsToWorldInfoPanel = !!this.source.closest("#WorldInfo") || this.config.key === "global" || this.config.key === "editor", this.source.classList.add(xd), this.surface = this.source.closest("#WorldInfo, .character_world, .persona_world") ?? this.source.parentElement ?? void 0, this.select2Container = this.findSelect2Container(), this.select2Container?.classList.add(Cd);
+		let e = Y(this.document, "div", wd);
 		e.dataset.source = this.source.id || this.config.key;
 		let t = Y(this.document, "button", "menu_button th-modern-mobile-world-trigger");
-		t.type = "button", t.setAttribute("aria-haspopup", "dialog"), t.setAttribute("aria-expanded", "false"), t.append(jd(this.document, this.config.multiple ? "fa-solid fa-layer-group" : "fa-solid fa-book-open"));
+		t.type = "button", t.setAttribute("aria-haspopup", "dialog"), t.setAttribute("aria-expanded", "false"), t.append(Ld(this.document, this.config.multiple ? "fa-solid fa-layer-group" : "fa-solid fa-book-open"));
 		let n = Y(this.document, "span", "th-modern-mobile-world-trigger-text"), r = Y(this.document, "span", "th-modern-mobile-world-trigger-primary"), i = Y(this.document, "span", "th-modern-mobile-world-trigger-secondary");
 		n.append(r, i);
 		let a = Y(this.document, "span", "th-modern-mobile-world-trigger-count");
-		t.append(n, a, jd(this.document, "fa-solid fa-chevron-down th-modern-mobile-world-trigger-chevron"));
+		t.append(n, a, Ld(this.document, "fa-solid fa-chevron-down th-modern-mobile-world-trigger-chevron"));
 		let o = Y(this.document, "button", "menu_button menu_button_icon th-modern-mobile-world-native-return");
-		o.type = "button", o.title = "使用现代世界书选择器", o.append(jd(this.document, "fa-solid fa-list-check"), Y(this.document, "span")), o.lastElementChild.textContent = "现代选择", t.addEventListener("click", this.openPicker), o.addEventListener("click", this.returnToCustomMode), e.append(t, o), (this.select2Container ?? this.source).insertAdjacentElement("afterend", e), this.wrapper = e, this.trigger = t, this.primaryText = r, this.secondaryText = i, this.countBadge = a, this.nativeReturn = o, typeof this.window.$ == "function" ? (this.$source = this.window.$(this.source), this.$source.on(`change${this.namespace}`, this.onSourceChange)) : (this.nativeChangeHandler = this.onSourceChange, this.source.addEventListener("change", this.nativeChangeHandler)), this.observer = new this.window.MutationObserver(this.scheduleSync), this.observer.observe(this.source, {
+		o.type = "button", o.title = "使用现代世界书选择器", o.append(Ld(this.document, "fa-solid fa-list-check"), Y(this.document, "span")), o.lastElementChild.textContent = "现代选择", t.addEventListener("click", this.openPicker), o.addEventListener("click", this.returnToCustomMode), e.append(t, o), (this.select2Container ?? this.source).insertAdjacentElement("afterend", e), this.wrapper = e, this.trigger = t, this.primaryText = r, this.secondaryText = i, this.countBadge = a, this.nativeReturn = o, typeof this.window.$ == "function" ? (this.$source = this.window.$(this.source), this.$source.on(`change${this.namespace}`, this.onSourceChange)) : (this.nativeChangeHandler = this.onSourceChange, this.source.addEventListener("change", this.nativeChangeHandler)), this.observer = new this.window.MutationObserver(this.scheduleSync), this.observer.observe(this.source, {
 			attributes: !0,
 			attributeFilter: [
 				"disabled",
@@ -6905,20 +6985,20 @@ var Ld = class {
 		let t;
 		if (e?.preserveConnectedAnchor && this.wrapper?.isConnected) {
 			let e = this.wrapper;
-			e.replaceChildren(), e.className = yd, e.removeAttribute("data-source"), e.hidden = !0, e.setAttribute("aria-hidden", "true"), t = e;
+			e.replaceChildren(), e.className = Td, e.removeAttribute("data-source"), e.hidden = !0, e.setAttribute("aria-hidden", "true"), e.style && (e.style.display = "none"), t = e;
 		} else this.wrapper?.remove();
-		return this.wrapper = void 0, this.trigger = void 0, this.primaryText = void 0, this.secondaryText = void 0, this.countBadge = void 0, this.nativeReturn = void 0, this.restoreNativeSourceAttributes(), this.source.classList.remove(hd, gd), this.select2Container?.classList.remove(_d), this.select2Container = void 0, this.surface?.classList.remove(xd), this.surface = void 0, this.nativeMode = !1, t;
+		return this.wrapper = void 0, this.trigger = void 0, this.primaryText = void 0, this.secondaryText = void 0, this.countBadge = void 0, this.nativeReturn = void 0, this.restoreNativeSourceAttributes(), this.source.classList.remove(xd, Sd), this.select2Container?.classList.remove(Cd), this.select2Container = void 0, this.surface?.classList.remove(Dd), this.surface = void 0, this.nativeMode = !1, t;
 	}
 	belongsToWorldInfo() {
 		return this.belongsToWorldInfoPanel;
 	}
 	ensureSurfaceCustomClass() {
-		this.nativeMode || !this.surface || this.surface.id === "WorldInfo" && !this.surface.classList.contains("openDrawer") || this.surface.classList.contains(xd) || this.surface.classList.add(xd);
+		this.nativeMode || !this.surface || this.surface.id === "WorldInfo" && !this.surface.classList.contains("openDrawer") || this.surface.classList.contains(Dd) || this.surface.classList.add(Dd);
 	}
 	isHealthy() {
-		if (!this.source.isConnected || !this.wrapper?.isConnected || this.wrapper.hidden || !this.source.classList.contains(hd)) return !1;
+		if (!this.source.isConnected || !this.wrapper?.isConnected || this.wrapper.hidden || !this.source.classList.contains(xd)) return !1;
 		let e = this.findSelect2Container();
-		return e !== this.select2Container || e && !e.classList.contains(_d) ? !1 : (e ?? this.source).nextElementSibling === this.wrapper;
+		return e !== this.select2Container || e && !e.classList.contains(Cd) ? !1 : (e ?? this.source).nextElementSibling === this.wrapper;
 	}
 	getOptions() {
 		let e = Array.from(this.source.options).map((e, t) => {
@@ -6928,7 +7008,7 @@ var Ld = class {
 				element: e,
 				favoriteKey: e.value ? n : "",
 				label: n,
-				searchText: Md(n),
+				searchText: Rd(n),
 				selected: e.selected,
 				sourceIndex: t,
 				value: e.value
@@ -6962,7 +7042,7 @@ var Ld = class {
 		t ? (this.nativeSourceAttributes ??= {
 			tabIndex: this.source.getAttribute("tabindex"),
 			ariaHidden: this.source.getAttribute("aria-hidden")
-		}, this.source.removeAttribute("tabindex"), this.source.removeAttribute("aria-hidden")) : this.restoreNativeSourceAttributes(), this.surface?.classList.toggle(xd, !e), this.source.classList.toggle(gd, t), this.wrapper?.classList.toggle("is-native", e), this.syncTrigger();
+		}, this.source.removeAttribute("tabindex"), this.source.removeAttribute("aria-hidden")) : this.restoreNativeSourceAttributes(), this.surface?.classList.toggle(Dd, !e), this.source.classList.toggle(Sd, t), this.wrapper?.classList.toggle("is-native", e), this.syncTrigger();
 	}
 	restoreNativeSourceAttributes() {
 		if (this.nativeSourceAttributes) {
@@ -6973,10 +7053,10 @@ var Ld = class {
 	syncSelect2Container() {
 		if (typeof this.source.closest == "function") {
 			let e = this.source.closest("#WorldInfo, .character_world, .persona_world") ?? this.source.parentElement ?? void 0;
-			e && e !== this.surface && (this.surface = e), this.source.classList.contains(hd) || this.source.classList.add(hd);
+			e && e !== this.surface && (this.surface = e), this.source.classList.contains(xd) || this.source.classList.add(xd);
 		}
 		let e = this.findSelect2Container(), t = e !== this.select2Container;
-		t ? (this.select2Container?.classList.remove(_d), this.select2Container = e, this.select2Container?.classList.add(_d)) : this.select2Container?.classList.contains?.(_d) === !1 && this.select2Container.classList.add(_d);
+		t ? (this.select2Container?.classList.remove(Cd), this.select2Container = e, this.select2Container?.classList.add(Cd)) : this.select2Container?.classList.contains?.(Cd) === !1 && this.select2Container.classList.add(Cd);
 		let n = this.select2Container ?? this.source;
 		this.wrapper && n.nextElementSibling !== this.wrapper && n.insertAdjacentElement("afterend", this.wrapper), t && this.setNativeMode(this.nativeMode);
 	}
@@ -6992,8 +7072,8 @@ var Ld = class {
 	}
 	findSelect2Container() {
 		let e = this.source.nextElementSibling;
-		for (; e && (e.classList.contains(vd) || e.classList.contains(yd));) e = e.nextElementSibling;
-		return Fd(e) && e.classList.contains("select2-container") ? e : void 0;
+		for (; e && (e.classList.contains(wd) || e.classList.contains(Td));) e = e.nextElementSibling;
+		return Vd(e) && e.classList.contains("select2-container") ? e : void 0;
 	}
 	triggerSourceChange() {
 		typeof this.window.$ == "function" ? this.window.$(this.source).trigger("change") : this.source.dispatchEvent(new this.window.Event("change", { bubbles: !0 }));
@@ -7012,7 +7092,7 @@ var Ld = class {
 			this.syncFrame = 0, this.manager.notifySourceChanged(this);
 		});
 	};
-}, zd = class {
+}, Gd = class {
 	manager;
 	controller;
 	document;
@@ -7051,30 +7131,30 @@ var Ld = class {
 	}
 	mount() {
 		this.previousFocus = this.document.activeElement, this.options = this.controller.getOptions(), this.selectedValues = this.controller.getSelectedValues(), this.enabledSnapshot = new Set(this.options.filter((e) => e.selected).map((e) => e.favoriteKey)), this.favoriteSnapshot = this.manager.getFavorites();
-		let e = Y(this.document, "dialog", bd), t = `th-modern-mobile-world-picker-title-${this.controller.source.id}`;
+		let e = Y(this.document, "dialog", Ed), t = `th-modern-mobile-world-picker-title-${this.controller.source.id}`;
 		e.setAttribute("role", "dialog"), e.setAttribute("aria-labelledby", t), e.tabIndex = -1;
 		let n = Y(this.document, "section", "th-modern-mobile-world-picker-sheet"), r = Y(this.document, "span", "th-modern-mobile-world-picker-handle");
 		r.setAttribute("aria-hidden", "true");
 		let i = Y(this.document, "header", "th-modern-mobile-world-picker-header"), a = Y(this.document, "div", "th-modern-mobile-world-picker-heading"), o = Y(this.document, "strong");
 		o.id = t, o.textContent = this.controller.config.title, a.append(o);
 		let s = Y(this.document, "div", "th-modern-mobile-world-picker-header-actions"), c = Y(this.document, "button", "menu_button th-modern-mobile-world-picker-close");
-		c.type = "button", c.title = "关闭世界书选择", c.setAttribute("aria-label", "关闭世界书选择"), c.append(jd(this.document, "fa-solid fa-xmark")), c.addEventListener("click", this.close), s.append(c), i.append(a, s);
+		c.type = "button", c.title = "关闭世界书选择", c.setAttribute("aria-label", "关闭世界书选择"), c.append(Ld(this.document, "fa-solid fa-xmark")), c.addEventListener("click", this.close), s.append(c), i.append(a, s);
 		let l = Y(this.document, "nav", "th-modern-mobile-world-picker-tabs");
 		l.setAttribute("role", "tablist"), l.setAttribute("aria-label", "世界书筛选"), l.addEventListener("click", this.onTabClick);
 		let u = Y(this.document, "label", "th-modern-mobile-world-picker-search");
-		u.append(jd(this.document, "fa-solid fa-magnifying-glass"));
+		u.append(Ld(this.document, "fa-solid fa-magnifying-glass"));
 		let d = Y(this.document, "input");
 		d.type = "search", d.placeholder = "搜索世界书名称…", d.autocomplete = "off", d.spellcheck = !1, d.setAttribute("enterkeyhint", "search"), d.addEventListener("input", this.onSearchInput), d.addEventListener("keydown", this.onSearchKeyDown);
 		let f = Y(this.document, "button", "th-modern-mobile-world-picker-search-clear");
-		f.type = "button", f.title = "清空搜索", f.setAttribute("aria-label", "清空搜索"), f.append(jd(this.document, "fa-solid fa-circle-xmark")), f.addEventListener("click", this.clearSearch), u.append(d, f);
+		f.type = "button", f.title = "清空搜索", f.setAttribute("aria-label", "清空搜索"), f.append(Ld(this.document, "fa-solid fa-circle-xmark")), f.addEventListener("click", this.clearSearch), u.append(d, f);
 		let p = Y(this.document, "div", "th-modern-mobile-world-picker-status");
 		p.setAttribute("aria-live", "polite");
 		let m = Y(this.document, "div", "th-modern-mobile-world-picker-viewport");
 		m.tabIndex = 0, m.setAttribute("role", "listbox"), this.controller.config.multiple && m.setAttribute("aria-multiselectable", "true");
 		let h = Y(this.document, "div", "th-modern-mobile-world-picker-rows");
-		h.style.setProperty("--th-modern-world-row-height", `${Ed}px`), m.addEventListener("scroll", this.onViewportScroll, { passive: !0 });
+		h.style.setProperty("--th-modern-world-row-height", `${Md}px`), m.addEventListener("scroll", this.onViewportScroll, { passive: !0 });
 		let g = Y(this.document, "div", "th-modern-mobile-world-picker-empty"), v = this.document.createTextNode("没有找到匹配的世界书");
-		g.append(jd(this.document, "fa-regular fa-folder-open"), v), m.append(h, g), n.append(r, i, l, u, p, m), e.append(n), e.addEventListener("touchstart", this.stopDrawerAutoClose, { passive: !0 }), e.addEventListener("mousedown", this.stopDrawerAutoClose), e.addEventListener("click", this.onOverlayClick), e.addEventListener("keydown", this.onKeyDown), this.window.addEventListener("resize", this.syncLayout, { passive: !0 }), this.overlay = e, this.sheet = n, this.tabs = l, this.searchInput = d, this.clearSearchButton = f, this.resultStatus = p, this.viewport = m, this.rows = h, this.emptyState = g, this.emptyStateText = v, this.renderTabs(), this.filterOptions(), this.document.body.append(e), e.showModal(), this.syncLayout(), this.controller.syncTrigger(), this.window.requestAnimationFrame(() => {
+		g.append(Ld(this.document, "fa-regular fa-folder-open"), v), m.append(h, g), n.append(r, i, l, u, p, m), e.append(n), e.addEventListener("touchstart", this.stopDrawerAutoClose, { passive: !0 }), e.addEventListener("mousedown", this.stopDrawerAutoClose), e.addEventListener("click", this.onOverlayClick), e.addEventListener("keydown", this.onKeyDown), this.window.addEventListener("resize", this.syncLayout, { passive: !0 }), this.overlay = e, this.sheet = n, this.tabs = l, this.searchInput = d, this.clearSearchButton = f, this.resultStatus = p, this.viewport = m, this.rows = h, this.emptyState = g, this.emptyStateText = v, this.renderTabs(), this.filterOptions(), this.document.body.append(e), e.showModal(), this.syncLayout(), this.controller.syncTrigger(), this.window.requestAnimationFrame(() => {
 			this.layout === "wide" ? this.searchInput?.focus({ preventScroll: !0 }) : e.focus({ preventScroll: !0 });
 		});
 	}
@@ -7100,23 +7180,23 @@ var Ld = class {
 			let n = Y(this.document, "button", "th-modern-mobile-world-picker-tab");
 			n.type = "button", n.dataset.tab = t, n.setAttribute("role", "tab"), n.setAttribute("aria-selected", String(this.activeTab === t)), n.classList.toggle("is-active", this.activeTab === t);
 			let r = t === "all" ? this.options.filter((e) => e.value !== "").length : t === "enabled" ? this.selectedValues.size : this.options.filter((e) => this.manager.isFavorite(e.favoriteKey)).length;
-			n.append(this.document.createTextNode(Ad[t]), Y(this.document, "span")), n.lastElementChild.textContent = String(r), e.append(n);
+			n.append(this.document.createTextNode(Id[t]), Y(this.document, "span")), n.lastElementChild.textContent = String(r), e.append(n);
 		}
 		this.tabs.replaceChildren(e);
 	}
 	filterOptions(e = !0) {
-		let t = Md(this.query), n = this.options;
+		let t = Rd(this.query), n = this.options;
 		this.activeTab === "enabled" ? n = n.filter((e) => this.enabledSnapshot.has(e.favoriteKey)) : this.activeTab === "favorites" && (n = n.filter((e) => this.favoriteSnapshot.has(e.favoriteKey))), this.filteredOptions = t ? n.filter((e) => e.searchText.includes(t)) : [...n], this.viewport && e && (this.viewport.scrollTop = 0), this.updateStatus(n.filter((e) => e.value !== "").length), this.renderRows(), this.sheet?.isConnected && this.syncLayout();
 	}
 	renderRows(e = !0) {
 		if (!this.viewport || !this.rows || !this.emptyState) return;
-		let t = this.filteredOptions.length, n = t > Dd, r = 0, i = t;
+		let t = this.filteredOptions.length, n = t > Nd, r = 0, i = t;
 		if (n) {
-			let e = this.viewport.clientHeight || Math.min(this.window.innerHeight, 640), n = Math.min(this.viewport.scrollTop, Math.max(0, t * Ed - e));
-			r = Math.max(0, Math.floor(n / Ed) - Od), i = Math.min(t, Math.ceil((n + e) / Ed) + Od);
+			let e = this.viewport.clientHeight || Math.min(this.window.innerHeight, 640), n = Math.min(this.viewport.scrollTop, Math.max(0, t * Md - e));
+			r = Math.max(0, Math.floor(n / Md) - Pd), i = Math.min(t, Math.ceil((n + e) / Md) + Pd);
 		}
 		if (!e && r === this.rowStart && i === this.rowEnd) return;
-		this.rowStart = r, this.rowEnd = i, this.emptyState.hidden = t > 0, this.rows.style.paddingTop = r ? `${r * Ed}px` : "", this.rows.style.paddingBottom = i < t ? `${(t - i) * Ed}px` : "";
+		this.rowStart = r, this.rowEnd = i, this.emptyState.hidden = t > 0, this.rows.style.paddingTop = r ? `${r * Md}px` : "", this.rows.style.paddingBottom = i < t ? `${(t - i) * Md}px` : "";
 		let a = this.document.activeElement, o = this.rowPool.find((e) => e.root.contains(a)), s = o?.option?.element;
 		this.ensureRowPool(i - r);
 		for (let e = 0; e < this.rowPool.length; e += 1) {
@@ -7129,7 +7209,7 @@ var Ld = class {
 		}
 	}
 	onViewportScroll = () => {
-		this.filteredOptions.length <= Dd || this.scrollFrame || (this.scrollFrame = this.window.requestAnimationFrame(() => {
+		this.filteredOptions.length <= Nd || this.scrollFrame || (this.scrollFrame = this.window.requestAnimationFrame(() => {
 			this.scrollFrame = 0, this.renderRows(!1);
 		}));
 	};
@@ -7142,14 +7222,14 @@ var Ld = class {
 			let n = Y(this.document, "button", "th-modern-mobile-world-picker-row-select");
 			n.type = "button", n.addEventListener("click", this.onRowClick);
 			let r = Y(this.document, "span", this.controller.config.multiple ? "th-modern-mobile-world-picker-checkbox" : "th-modern-mobile-world-picker-radio");
-			r.append(jd(this.document, this.controller.config.multiple ? "fa-solid fa-check" : "fa-solid fa-circle"));
+			r.append(Ld(this.document, this.controller.config.multiple ? "fa-solid fa-check" : "fa-solid fa-circle"));
 			let i = Y(this.document, "span", "th-modern-mobile-world-picker-row-label"), a = this.document.createTextNode("");
 			i.append(a);
-			let o = jd(this.document, "fa-solid fa-check th-modern-mobile-world-picker-row-check");
+			let o = Ld(this.document, "fa-solid fa-check th-modern-mobile-world-picker-row-check");
 			o.hidden = !0, n.append(r, i, o);
 			let s = Y(this.document, "button", "th-modern-mobile-world-picker-favorite");
 			s.type = "button", s.addEventListener("click", this.onRowClick);
-			let c = jd(this.document, "fa-solid fa-star"), l = jd(this.document, "fa-regular fa-star");
+			let c = Ld(this.document, "fa-solid fa-star"), l = Ld(this.document, "fa-regular fa-star");
 			c.hidden = !0, s.append(c, l), e.append(n, s), t.append(e), this.rowPool.push({
 				favoriteButton: s,
 				favoriteOffIcon: l,
@@ -7174,7 +7254,7 @@ var Ld = class {
 		this.clearSearchButton && (this.clearSearchButton.hidden = this.query.length === 0), this.emptyStateText && (this.emptyStateText.data = this.query ? "没有找到匹配的世界书" : this.activeTab === "favorites" ? "还没有收藏世界书" : this.activeTab === "enabled" ? "当前没有已启用的世界书" : "没有可选择的世界书");
 	}
 	getLayout() {
-		return this.window.matchMedia(pd).matches ? "wide" : this.window.matchMedia(md).matches ? "phone" : "narrow";
+		return this.window.matchMedia(yd).matches ? "wide" : this.window.matchMedia(bd).matches ? "phone" : "narrow";
 	}
 	positionWideSheet() {
 		if (!this.sheet) return;
@@ -7188,24 +7268,24 @@ var Ld = class {
 	focusFilteredIndex(e) {
 		if (!this.viewport || this.filteredOptions.length === 0) return;
 		let t = Math.max(0, Math.min(e, this.filteredOptions.length - 1));
-		if (this.filteredOptions.length > Dd) {
-			let e = t * Ed, n = e + Ed, { scrollTop: r, clientHeight: i } = this.viewport;
+		if (this.filteredOptions.length > Nd) {
+			let e = t * Md, n = e + Md, { scrollTop: r, clientHeight: i } = this.viewport;
 			e < r ? this.viewport.scrollTop = e : n > r + i && (this.viewport.scrollTop = n - i), this.renderRows(!1);
 		}
 		let n = this.rowPool[t - this.rowStart]?.selectButton;
 		n?.focus({ preventScroll: !0 }), n?.scrollIntoView({ block: "nearest" });
 	}
 	syncLayout = () => {
-		this.layout = this.getLayout(), this.overlay && this.sheet && (this.overlay.dataset.layout = this.layout, this.overlay.setAttribute("aria-modal", String(this.layout !== "wide")), this.sheet.removeAttribute("style"), this.layout === "wide" && this.positionWideSheet(), this.filteredOptions.length > Dd && this.renderRows(!1));
+		this.layout = this.getLayout(), this.overlay && this.sheet && (this.overlay.dataset.layout = this.layout, this.overlay.setAttribute("aria-modal", String(this.layout !== "wide")), this.sheet.removeAttribute("style"), this.layout === "wide" && this.positionWideSheet(), this.filteredOptions.length > Nd && this.renderRows(!1));
 	};
 	onTabClick = (e) => {
-		let t = (Pd(e.target)?.closest(".th-modern-mobile-world-picker-tab"))?.dataset.tab;
+		let t = (Bd(e.target)?.closest(".th-modern-mobile-world-picker-tab"))?.dataset.tab;
 		t && t !== this.activeTab && this.getAvailableTabs().includes(t) && (this.activeTab = t, this.manager.rememberTab(this.controller, t), this.renderTabs(), this.filterOptions());
 	};
 	onSearchInput = () => {
 		this.searchTimer && this.window.clearTimeout(this.searchTimer), this.searchTimer = this.window.setTimeout(() => {
 			this.searchTimer = 0, this.query = this.searchInput?.value ?? "", this.filterOptions();
-		}, wd);
+		}, Ad);
 	};
 	onSearchKeyDown = (e) => {
 		e.key === "ArrowDown" && (e.preventDefault(), this.focusFilteredIndex(0));
@@ -7214,7 +7294,7 @@ var Ld = class {
 		this.searchInput && (this.searchInput.value = "", this.query = "", this.filterOptions(), this.searchInput.focus({ preventScroll: !0 }));
 	};
 	onRowClick = (e) => {
-		let t = Pd(e.target), n = t?.closest(".th-modern-mobile-world-picker-row");
+		let t = Bd(e.target), n = t?.closest(".th-modern-mobile-world-picker-row");
 		if (!n) return;
 		let r = Number(n.dataset.sourceIndex), i = this.options.find((e) => e.sourceIndex === r), a = this.controller.source;
 		if (!i || !a.isConnected || a.matches(":disabled")) return;
@@ -7243,9 +7323,9 @@ var Ld = class {
 			return;
 		}
 		if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-		let t = Pd(e.target), n = t?.closest(".th-modern-mobile-world-picker-row");
-		if (!n && t === this.viewport && this.filteredOptions.length > Dd) {
-			e.preventDefault(), this.focusFilteredIndex(Math.floor(this.viewport.scrollTop / Ed));
+		let t = Bd(e.target), n = t?.closest(".th-modern-mobile-world-picker-row");
+		if (!n && t === this.viewport && this.filteredOptions.length > Nd) {
+			e.preventDefault(), this.focusFilteredIndex(Math.floor(this.viewport.scrollTop / Md));
 			return;
 		}
 		if (!n) return;
@@ -7253,23 +7333,23 @@ var Ld = class {
 		r < 0 || (e.preventDefault(), this.focusFilteredIndex(r + (e.key === "ArrowDown" ? 1 : -1)));
 	};
 };
-function Bd(e) {
-	let t = new Ld(e);
+function Kd(e) {
+	let t = new Ud(e);
 	return t.mount(), {
 		destroy: () => t.destroy(),
 		setEnabled: (e) => t.setEnabled(e)
 	};
 }
 // src/world-info-concurrency.ts
-function Vd(e, t, n) {
-	return Hd(t) !== e || Hd(n) !== e;
+function qd(e, t, n) {
+	return Jd(t) !== e || Jd(n) !== e;
 }
-function Hd(e) {
+function Jd(e) {
 	return JSON.stringify(e, (e, t) => typeof t != "object" || !t || Array.isArray(t) ? t : Object.fromEntries(Object.keys(t).sort().map((e) => [e, t[e]])));
 }
-var Ud = 3e4;
-async function Wd(e, t) {
-	let n = new AbortController(), r = setTimeout(() => n.abort(Error(t)), Ud);
+var Yd = 3e4;
+async function Xd(e, t) {
+	let n = new AbortController(), r = setTimeout(() => n.abort(Error(t)), Yd);
 	try {
 		let t = new Promise((e, t) => {
 			n.signal.addEventListener("abort", () => t(n.signal.reason), { once: !0 });
@@ -7280,12 +7360,25 @@ async function Wd(e, t) {
 	}
 }
 // src/world-info-module.ts
-var Gd = "th-modern-wi-enabled", Kd = "th-modern-wi-native", qd = "th-modern-wi-selected", Jd = "th-modern-wi-row-checked", Yd = "th-modern-wi-multiselect", Xd = "th-modern-wi-narrow", Zd = "th-modern-wi-detail-open", Qd = "th-modern-wi-mobile-detail-open", $d = "th-modern-wi-native-editor-loading", ef = "thModernTabsReady", tf = "2026-12-07-title-order-v4", nf = "th-modern-wi-has-summary", rf = 32, af = 6, of = [120, 360], sf = /* @__PURE__ */ new WeakMap();
-function cf(e) {
-	let t = sf.get(e);
-	return t || (t = X(e, "div", "th-modern-wi-row-summary"), t.tabIndex = 0, t.setAttribute("role", "button"), t.setAttribute("aria-label", "打开世界书条目"), t.dataset.layoutVersion = tf, t.innerHTML = "<span class=\"th-modern-wi-row-leading\" aria-hidden=\"true\"><span class=\"th-modern-wi-select-dot\"></span><span class=\"th-modern-wi-entry-state-icon\"></span></span><span class=\"th-modern-wi-row-text\"><strong class=\"th-modern-wi-row-title\"></strong><span class=\"th-modern-wi-row-stats\"></span></span>", sf.set(e, t)), t.cloneNode(!0);
+var Zd = "th-modern-wi-list-width", Qd = 220, $d = 320, ef = 10, tf = 24;
+function nf(e, t) {
+	try {
+		return e.localStorage.getItem(t);
+	} catch {
+		return null;
+	}
 }
-var lf = "thModernConditionalReady", uf = "thModernShortcutSyncReady", df = "2026-07-08-tabs-v4", ff = /* @__PURE__ */ new Map(), pf = /* @__PURE__ */ new Map(), mf = [
+function rf(e, t, n) {
+	try {
+		n === null ? e.localStorage.removeItem(t) : e.localStorage.setItem(t, n);
+	} catch {}
+}
+var af = "th-modern-wi-enabled", of = "th-modern-wi-native", sf = "th-modern-wi-selected", cf = "th-modern-wi-row-checked", lf = "th-modern-wi-multiselect", uf = "th-modern-wi-narrow", df = "th-modern-wi-detail-open", ff = "th-modern-wi-mobile-detail-open", pf = "th-modern-wi-native-editor-loading", mf = "thModernTabsReady", hf = "2026-12-07-title-order-v4", gf = "th-modern-wi-has-summary", _f = 32, vf = 6, yf = [120, 360], bf = /* @__PURE__ */ new WeakMap();
+function xf(e) {
+	let t = bf.get(e);
+	return t || (t = X(e, "div", "th-modern-wi-row-summary"), t.tabIndex = 0, t.setAttribute("role", "button"), t.setAttribute("aria-label", "打开世界书条目"), t.dataset.layoutVersion = hf, t.innerHTML = "<span class=\"th-modern-wi-row-leading\" aria-hidden=\"true\"><span class=\"th-modern-wi-select-dot\"></span><span class=\"th-modern-wi-entry-state-icon\"></span></span><span class=\"th-modern-wi-row-text\"><strong class=\"th-modern-wi-row-title\"></strong><span class=\"th-modern-wi-row-stats\"></span></span>", bf.set(e, t)), t.cloneNode(!0);
+}
+var Sf = "thModernConditionalReady", Cf = "thModernShortcutSyncReady", wf = "2026-07-08-tabs-v4", Tf = /* @__PURE__ */ new Map(), Ef = /* @__PURE__ */ new Map(), Df = [
 	["th-modern-wi-position-field", "select[name=\"position\"]"],
 	["th-modern-wi-depth-field", "input[name=\"depth\"]"],
 	["th-modern-wi-outlet-field", "input[name=\"outletName\"]"],
@@ -7293,60 +7386,60 @@ var lf = "thModernConditionalReady", uf = "thModernShortcutSyncReady", df = "202
 	["th-modern-wi-no-recursion-field", "input[name=\"excludeRecursion\"]"],
 	["th-modern-wi-prevent-recursion-field", "input[name=\"preventRecursion\"]"]
 ];
-function hf(e) {
-	return gf(e.getAttribute("uid") ?? e.dataset.uid);
+function Of(e) {
+	return kf(e.getAttribute("uid") ?? e.dataset.uid);
 }
-function gf(e) {
+function kf(e) {
 	if (typeof e != "number" && (typeof e != "string" || !e.trim())) return;
 	let t = Number(e);
 	return Number.isSafeInteger(t) && t >= 0 ? t : void 0;
 }
-function _f(e) {
+function Af(e) {
 	return e.querySelector(".move_entry_button")?.dataset.currentWorld;
 }
-function vf(e) {
+function jf(e) {
 	let t = e.querySelector("#world_editor_select");
 	return !t || t.value === "" ? "" : t.selectedOptions[0]?.textContent ?? "";
 }
-function yf(e) {
+function Mf(e) {
 	return typeof e == "object" && !!e && !Array.isArray(e);
 }
-function bf(e) {
-	return yf(e) && typeof e.message == "string" ? e.message : String(e);
+function Nf(e) {
+	return Mf(e) && typeof e.message == "string" ? e.message : String(e);
 }
-function xf(e, t, n) {
+function Pf(e, t, n) {
 	let r = n.structuredClone(e);
-	if (!yf(r) || !yf(r.entries)) throw Error("世界书数据缺少 entries 对象");
+	if (!Mf(r) || !Mf(r.entries)) throw Error("世界书数据缺少 entries 对象");
 	let i = /* @__PURE__ */ new Set();
 	for (let [e, n] of Object.entries(r.entries)) {
-		let a = gf(yf(n) && n.uid !== void 0 ? n.uid : e);
+		let a = kf(Mf(n) && n.uid !== void 0 ? n.uid : e);
 		if (a !== void 0 && t.has(a)) {
 			if (i.has(a)) throw Error(`世界书中存在重复 UID ${a}，请检查后重试`);
 			delete r.entries[e], i.add(a);
 		}
 	}
 	if (i.size !== t.size) throw Error(`仅找到 ${i.size}/${t.size} 个待删除条目`);
-	return yf(r.originalData) && Array.isArray(r.originalData.entries) && (r.originalData.entries = r.originalData.entries.filter((e) => {
-		let n = gf(yf(e) ? e.uid ?? e.id : void 0);
+	return Mf(r.originalData) && Array.isArray(r.originalData.entries) && (r.originalData.entries = r.originalData.entries.filter((e) => {
+		let n = kf(Mf(e) ? e.uid ?? e.id : void 0);
 		return n === void 0 || !t.has(n);
 	})), r;
 }
-function Sf(e) {
+function Ff(e) {
 	let t = e;
 	return t ? typeof t.closest == "function" ? t : t.nodeType === 3 ? t.parentElement ?? null : null : null;
 }
-function Cf(e) {
-	return Sf(e)?.closest(".world_entry") ?? null;
+function If(e) {
+	return Ff(e)?.closest(".world_entry") ?? null;
 }
-function wf(e) {
-	let t = Sf(e);
+function Lf(e) {
+	let t = Ff(e);
 	return t ? !!t.closest(".th-modern-wi-tab,.th-modern-wi-editor-surface,.th-modern-wi-editor-actions,.th-modern-wi-toolbar,.drag-handle,.inline-drawer-toggle,.move_entry_button,.duplicate_entry_button,.delete_entry_button,input,select,textarea,button,a,label,.menu_button,.select2,.select2-container") : !1;
 }
-function Tf(e) {
-	let t = Sf(e);
-	return !t || !t.closest("#world_popup_entries_list") || wf(t) ? null : Cf(t);
+function Rf(e) {
+	let t = Ff(e);
+	return !t || !t.closest("#world_popup_entries_list") || Lf(t) ? null : If(t);
 }
-function Ef(e, t, n, r) {
+function zf(e, t, n, r) {
 	if (e.parentNode === t) {
 		r && e.nextSibling !== r && t.insertBefore(e, r);
 		return;
@@ -7363,7 +7456,7 @@ function Ef(e, t, n, r) {
 		node: e
 	});
 }
-function Df(e) {
+function Bf(e) {
 	for (let t of [...e].reverse()) {
 		let e = t.marker.parentNode;
 		e && (e.insertBefore(t.node, t.marker), t.marker.remove());
@@ -7374,87 +7467,106 @@ function X(e, t, n, r) {
 	let i = e.createElement(t);
 	return n && (i.className = n), r !== void 0 && (i.textContent = r), i;
 }
-function Of(e, t) {
+function Vf(e, t) {
 	let n = X(e, "i", t);
 	return n.setAttribute("aria-hidden", "true"), n;
 }
-function kf(e, t, n, r) {
+function Hf(e, t, n, r) {
 	let i = X(e, "button", t);
-	return i.type = "button", i.title = n, i.setAttribute("aria-label", n), i.append(Of(e, r)), i;
+	return i.type = "button", i.title = n, i.setAttribute("aria-label", n), i.append(Vf(e, r)), i;
 }
-function Af(e, t, n, r, i) {
+function Uf(e, t, n, r, i) {
 	let a = X(e, "button", t);
 	a.type = "button", a.title = n, a.setAttribute("aria-label", n);
 	let o = X(e, "span", "th-modern-wi-button-label", i);
-	return a.append(Of(e, r), o), a;
+	return a.append(Vf(e, r), o), a;
 }
-function jf(e, t, n = t) {
+function Wf(e, t, n = t) {
 	if (!e) return;
 	e.title = n, e.setAttribute("aria-label", n);
 	let r = e.querySelector(".th-modern-wi-button-label");
 	r && r.textContent !== t && (r.textContent = t);
 }
-function Mf(e, t, n, r = !1) {
-	let i = X(e, "label", `th-modern-wi-field${r ? " th-modern-wi-field-wide" : ""}`);
-	i.classList.add("th-modern-wi-labeled-field");
-	let a = X(e, "span", "th-modern-wi-field-label", n);
-	return i.append(a, t), i;
+var Gf = /* @__PURE__ */ new WeakMap(), Kf = /* @__PURE__ */ new WeakMap();
+function qf(e) {
+	let t = Gf.get(e);
+	return t || (t = [], Gf.set(e, t)), t;
 }
-function Nf(e, t, n, r = "") {
+function Jf(e, t, n, r = !1) {
+	let i = n.filter(Boolean);
+	if (i.length === 0 && !r) return;
+	let a = Kf.get(e);
+	a || (a = [], Kf.set(e, a)), a.push({
+		node: t,
+		addedClasses: i,
+		clearSharedDataset: r
+	});
+}
+function Yf(e, t, n, r = !1, i) {
+	let a = X(e, "label", `th-modern-wi-field${r ? " th-modern-wi-field-wide" : ""}`);
+	a.classList.add("th-modern-wi-labeled-field");
+	let o = X(e, "span", "th-modern-wi-field-label", n);
+	return a.append(o), i ? zf(t, a, i) : a.append(t), a;
+}
+function Xf(e, t, n, r = "") {
 	t.append(X(e, "div", `th-modern-wi-section-title${r ? ` ${r}` : ""}`, n));
 }
-function Pf(e) {
+function Zf(e) {
 	return e ? e.closest(".world_entry_form_control,.range-block,.checkbox_label,label.checkbox,label,.flex-container") ?? e.parentElement : null;
 }
 function Z(e, t, n, r, i, a = !1, o = "") {
-	let s = n.querySelector(r), c = Pf(s);
-	if (c && !c.closest(".th-modern-wi-panel")) {
-		if (i && c === s) {
-			let n = Mf(e, c, i, a);
-			o && n.classList.add(o), t.append(n);
-		} else c.classList.add("th-modern-wi-native-field"), i && (c.classList.add("th-modern-wi-labeled-field"), c.querySelector(":scope > .th-modern-wi-field-label") || c.prepend(X(e, "span", "th-modern-wi-field-label", i))), a && c.classList.add("th-modern-wi-native-field-wide"), o && c.classList.add(o), t.append(c);
+	let s = n.querySelector(r), c = Zf(s);
+	if (!c || c.closest(".th-modern-wi-panel")) return;
+	if (i && c === s) {
+		let r = Yf(e, c, i, a, qf(n));
+		o && r.classList.add(o), t.append(r);
+		return;
 	}
+	let l = ["th-modern-wi-native-field"];
+	c.classList.add("th-modern-wi-native-field"), i && (c.classList.add("th-modern-wi-labeled-field"), l.push("th-modern-wi-labeled-field"), c.querySelector(":scope > .th-modern-wi-field-label") || c.prepend(X(e, "span", "th-modern-wi-field-label", i))), a && (c.classList.add("th-modern-wi-native-field-wide"), l.push("th-modern-wi-native-field-wide")), o && (c.classList.add(o), l.push(o)), Jf(n, c, l), zf(c, t, qf(n));
 }
-function Ff(e, t, n, r, i = !1, a = "", o = "") {
+function Qf(e, t, n, r, i = !1, a = "", o = "") {
 	let s = t.querySelector(n)?.closest(r);
-	s && !s.closest(".th-modern-wi-panel") && (s.classList.add("th-modern-wi-native-field"), o && (s.classList.add("th-modern-wi-labeled-field"), s.querySelector(":scope > .th-modern-wi-field-label") || s.prepend(X(U(), "span", "th-modern-wi-field-label", o))), i && s.classList.add("th-modern-wi-native-field-wide"), a && s.classList.add(a), e.append(s));
+	if (!s || s.closest(".th-modern-wi-panel")) return;
+	let c = ["th-modern-wi-native-field"];
+	s.classList.add("th-modern-wi-native-field"), o && (s.classList.add("th-modern-wi-labeled-field"), c.push("th-modern-wi-labeled-field"), s.querySelector(":scope > .th-modern-wi-field-label") || s.prepend(X(U(), "span", "th-modern-wi-field-label", o))), i && (s.classList.add("th-modern-wi-native-field-wide"), c.push("th-modern-wi-native-field-wide")), a && (s.classList.add(a), c.push(a)), Jf(t, s, c), zf(s, e, qf(t));
 }
-function If(e, t, n, r, i, a = !1, o = "") {
+function $f(e, t, n, r, i, a = !1, o = "") {
 	let s = n.querySelector(r);
 	if (!s || s.closest(".th-modern-wi-panel")) return;
-	let c = Mf(e, s, i, a);
+	let c = Yf(e, s, i, a, qf(n));
 	o && c.classList.add(o), t.append(c);
 }
-function Lf(e) {
+function ep(e) {
 	let t = e.ownerDocument.defaultView?.Event ?? Event;
 	e.dispatchEvent(new t("input", { bubbles: !0 })), e.dispatchEvent(new t("change", { bubbles: !0 }));
 }
-function Rf(e, t) {
+function tp(e, t) {
 	let n = e.tagName.toLowerCase(), r = t.tagName.toLowerCase();
 	n === "input" && r === "input" && e.type === "checkbox" ? t.checked = e.checked : n === "select" && r === "select" ? t.selectedIndex = e.selectedIndex : t.value = e.value;
 }
-function zf(e, t, n) {
+function np(e, t, n) {
 	let r = [...Array.from(t.querySelectorAll(n)), ...Array.from(e.querySelectorAll(n))];
 	return r.find((e) => !e.closest(".th-modern-wi-shortcut-field")) ?? r[0] ?? null;
 }
-function Bf(e) {
-	return mf.find(([t]) => e.classList.contains(t))?.[1];
+function rp(e) {
+	return Df.find(([t]) => e.classList.contains(t))?.[1];
 }
-function Vf(e, t) {
+function ip(e, t) {
 	for (let n of t.querySelectorAll(".th-modern-wi-shortcut-field")) {
-		let r = Bf(n);
+		let r = rp(n);
 		if (!r) continue;
-		let i = n.querySelector("input, select"), a = zf(e, t, r);
-		if (!i || !a || i === a || i.dataset[uf] === "true") continue;
+		let i = n.querySelector("input, select"), a = np(e, t, r);
+		if (!i || !a || i === a || i.dataset[Cf] === "true") continue;
 		let o = () => {
-			Rf(i, a), Lf(a);
+			tp(i, a), ep(a);
 		}, s = () => {
-			Rf(a, i), i.disabled = a.disabled;
+			tp(a, i), i.disabled = a.disabled;
 		};
-		i.addEventListener("input", o), i.addEventListener("change", o), a.addEventListener("input", s), a.addEventListener("change", s), i.dataset[uf] = "true", s();
+		i.addEventListener("input", o), i.addEventListener("change", o), a.addEventListener("input", s), a.addEventListener("change", s), i.dataset[Cf] = "true", s();
 	}
 }
-function Hf(e, t, n, r, i, a = !1, o = "") {
+function ap(e, t, n, r, i, a = !1, o = "") {
 	let s = n.querySelector(r);
 	if (!s) return;
 	let c = s.tagName.toLowerCase() === "select", l = !c && s.type === "checkbox", u = c ? X(e, "select") : X(e, "input");
@@ -7472,25 +7584,25 @@ function Hf(e, t, n, r, i, a = !1, o = "") {
 	}
 	u.disabled = s.disabled;
 	let d = () => {
-		l ? s.checked = u.checked : c ? s.selectedIndex = u.selectedIndex : s.value = u.value, Lf(s);
+		l ? s.checked = u.checked : c ? s.selectedIndex = u.selectedIndex : s.value = u.value, ep(s);
 	}, f = () => {
 		l ? u.checked = s.checked : c ? u.selectedIndex = s.selectedIndex : u.value = s.value, u.disabled = s.disabled;
 	};
-	u.addEventListener("input", d), u.addEventListener("change", d), s.addEventListener("input", f), s.addEventListener("change", f), u.dataset[uf] = "true";
-	let p = Mf(e, u, i, a);
+	u.addEventListener("input", d), u.addEventListener("change", d), s.addEventListener("input", f), s.addEventListener("change", f), u.dataset[Cf] = "true";
+	let p = Yf(e, u, i, a);
 	p.classList.add("th-modern-wi-shortcut-field"), o && p.classList.add(o), t.append(p);
 }
-function Uf(e, t, n, r, i = !1, a = "") {
+function op(e, t, n, r, i = !1, a = "") {
 	let o = X(e, "div", "th-modern-wi-shared-slot");
 	o.dataset.sharedName = r;
-	let s = Mf(e, o, n, i);
+	let s = Yf(e, o, n, i);
 	return s.classList.add("th-modern-wi-shared-field", a), t.append(s), o;
 }
-function Wf(e, t, n, r) {
-	let i = Pf(e.querySelector(t));
-	i && !i.closest(".th-modern-wi-panel") && (i.classList.add("th-modern-wi-shared-control"), i.dataset.sharedName = n, r[0]?.append(i));
+function sp(e, t, n, r) {
+	let i = Zf(e.querySelector(t));
+	i && !i.closest(".th-modern-wi-panel") && (i.classList.add("th-modern-wi-shared-control"), i.dataset.sharedName = n, Jf(e, i, ["th-modern-wi-shared-control"], !0), r[0] && zf(i, r[0], qf(e)));
 }
-function Gf(e, t) {
+function cp(e, t) {
 	let n = [
 		t,
 		t.closest(".inline-drawer-content.inline-drawer-outlet"),
@@ -7499,20 +7611,20 @@ function Gf(e, t) {
 	];
 	return n.filter((e, t) => !!e && n.indexOf(e) === t);
 }
-function Kf(e, t, n, r) {
-	let i = Gf(e, t);
+function lp(e, t, n, r) {
+	let i = cp(e, t);
 	for (let e of i) {
 		let t = e.querySelector(`.th-modern-wi-shared-control[data-shared-name="${r}"]`);
 		if (t) return t;
 	}
 	for (let e of i) {
-		let t = Pf(e.querySelector(n));
+		let t = Zf(e.querySelector(n));
 		if (t) return t.classList.add("th-modern-wi-shared-control"), t.dataset.sharedName = r, t;
 	}
 	return null;
 }
-function qf(e, t, n) {
-	let r = new Set(t.querySelectorAll(".th-modern-wi-shared-control[data-shared-name]")), i = Kf(e, t, ".keyprimary", "primary-key");
+function up(e, t, n) {
+	let r = new Set(t.querySelectorAll(".th-modern-wi-shared-control[data-shared-name]")), i = lp(e, t, ".keyprimary", "primary-key");
 	i && r.add(i);
 	for (let e of r) {
 		let r = e.dataset.sharedName;
@@ -7521,8 +7633,8 @@ function qf(e, t, n) {
 		i && e.parentElement !== i && i.append(e);
 	}
 }
-function Jf(e, t) {
-	let n = t.querySelector(".th-modern-wi-panel:not([hidden])")?.querySelector(".th-modern-wi-position-field select"), r = Array.from(t.querySelectorAll(".th-modern-wi-position-field select, select[name=\"position\"]")), i = n ?? r.find((e) => !e.closest(".th-modern-wi-shortcut-field")) ?? r[0] ?? e.querySelector("select[name=\"position\"]"), a = t.querySelector("input[name=\"delay_until_recursion\"]") ?? e.querySelector("input[name=\"delay_until_recursion\"]"), o = i?.value, s = i?.selectedOptions[0]?.textContent?.trim().toLowerCase() ?? "", c = Zf(i) ? "depth" : o === "7" || s.includes("outlet") || s.includes("锚点") ? "outlet" : "normal", l = !!a?.checked;
+function dp(e, t) {
+	let n = t.querySelector(".th-modern-wi-panel:not([hidden])")?.querySelector(".th-modern-wi-position-field select"), r = Array.from(t.querySelectorAll(".th-modern-wi-position-field select, select[name=\"position\"]")), i = n ?? r.find((e) => !e.closest(".th-modern-wi-shortcut-field")) ?? r[0] ?? e.querySelector("select[name=\"position\"]"), a = t.querySelector("input[name=\"delay_until_recursion\"]") ?? e.querySelector("input[name=\"delay_until_recursion\"]"), o = i?.value, s = i?.selectedOptions[0]?.textContent?.trim().toLowerCase() ?? "", c = mp(i) ? "depth" : o === "7" || s.includes("outlet") || s.includes("锚点") ? "outlet" : "normal", l = !!a?.checked;
 	t.dataset.thModernPositionKind = c, t.dataset.thModernRecursionDelay = l ? "true" : "false";
 	for (let e of t.querySelectorAll(".th-modern-wi-depth-field")) {
 		e.hidden = c !== "depth";
@@ -7531,18 +7643,18 @@ function Jf(e, t) {
 	for (let e of t.querySelectorAll(".th-modern-wi-outlet-field")) e.hidden = c !== "outlet";
 	for (let e of t.querySelectorAll(".th-modern-wi-recursion-level-field")) e.hidden = !l;
 }
-function Yf(e, t) {
-	let n = () => Jf(e, t);
-	if (t.dataset[lf] !== "true") {
+function fp(e, t) {
+	let n = () => dp(e, t);
+	if (t.dataset[Sf] !== "true") {
 		let e = (e) => {
-			Sf(e.target)?.closest(".th-modern-wi-position-field, select[name=\"position\"], .th-modern-wi-delay-recursion-field, input[name=\"delay_until_recursion\"]") && n();
+			Ff(e.target)?.closest(".th-modern-wi-position-field, select[name=\"position\"], .th-modern-wi-delay-recursion-field, input[name=\"delay_until_recursion\"]") && n();
 		};
-		t.addEventListener("input", e), t.addEventListener("change", e), t.dataset[lf] = "true";
+		t.addEventListener("input", e), t.addEventListener("change", e), t.dataset[Sf] = "true";
 	}
 	n();
 }
-function Xf(e, t = e) {
-	let n = "textarea[name=\"comment\"]", r = e.classList.contains(qd), i = r ? e.ownerDocument.querySelector(".th-modern-wi-native-editor") : null, a = t.querySelector(n) ?? (e === t ? null : e.querySelector(n)) ?? i?.querySelector(n), o = a ? a.value.trim() : "";
+function pp(e, t = e) {
+	let n = "textarea[name=\"comment\"]", r = e.classList.contains(sf), i = r ? e.ownerDocument.querySelector(".th-modern-wi-native-editor") : null, a = t.querySelector(n) ?? (e === t ? null : e.querySelector(n)) ?? i?.querySelector(n), o = a ? a.value.trim() : "";
 	if (o) return e.dataset.thModernTitle = o, {
 		text: o,
 		resolved: !0
@@ -7553,26 +7665,26 @@ function Xf(e, t = e) {
 		text: s,
 		resolved: !0
 	};
-	let c = hf(e);
+	let c = Of(e);
 	return {
 		text: c === void 0 ? "" : `UID ${c}`,
 		resolved: !1
 	};
 }
-function Zf(e) {
+function mp(e) {
 	let t = e?.selectedOptions[0], n = e?.value, r = t?.dataset.role, i = t?.textContent?.trim().toLowerCase() ?? "";
 	return n === "4" || r === "0" || r === "1" || r === "2" || i.includes("@d") || i.includes("depth") || i.includes("深度");
 }
-function Qf(e, t = e, n) {
+function hp(e, t = e, n) {
 	let r = n ?? e.querySelector(".th-modern-wi-row-summary");
 	if (!r) return !0;
-	let i = e.classList.contains(qd) ? e.ownerDocument.querySelector(".th-modern-wi-native-editor") : null, a = t.querySelector("input[name=\"order\"]") ?? (e === t ? null : e.querySelector("input[name=\"order\"]")) ?? i?.querySelector("input[name=\"order\"]"), o = a?.value ?? e.dataset.thModernOrder;
+	let i = e.classList.contains(sf) ? e.ownerDocument.querySelector(".th-modern-wi-native-editor") : null, a = t.querySelector("input[name=\"order\"]") ?? (e === t ? null : e.querySelector("input[name=\"order\"]")) ?? i?.querySelector("input[name=\"order\"]"), o = a?.value ?? e.dataset.thModernOrder;
 	a?.value && (e.dataset.thModernOrder = a.value);
 	let s = t.querySelector("select[name=\"entryStateSelector\"]") ?? (e === t ? null : e.querySelector("select[name=\"entryStateSelector\"]")) ?? i?.querySelector("select[name=\"entryStateSelector\"]"), c = s?.value ?? e.dataset.thModernEntryState;
 	s?.value && (e.dataset.thModernEntryState = s.value);
 	let l = r.querySelector(".th-modern-wi-row-title"), u = r.querySelector(".th-modern-wi-row-stats"), d = !0;
 	if (l) {
-		let n = Xf(e, t);
+		let n = pp(e, t);
 		d = n.resolved, l.textContent !== n.text && (l.textContent = n.text);
 	}
 	if (u) {
@@ -7581,40 +7693,40 @@ function Qf(e, t = e, n) {
 	}
 	return c && (e.dataset.thModernEntryState = c), d;
 }
-function $f(e) {
+function gp(e) {
 	return !!e.querySelector(":scope > form.world_entry_form > .inline-drawer > .inline-drawer-header > .th-modern-wi-row-summary");
 }
-function ep(e, t) {
+function _p(e, t) {
 	let n = t.querySelector(":scope > form.world_entry_form > .inline-drawer > .inline-drawer-header");
 	if (!n) return !1;
 	let r = n.querySelector(":scope > .th-modern-wi-row-summary");
-	if (!r || r.dataset.layoutVersion !== tf) {
-		let t = cf(e);
+	if (!r || r.dataset.layoutVersion !== hf) {
+		let t = xf(e);
 		r ? r.replaceWith(t) : n.append(t), r = t;
 	}
-	return n.classList.contains(nf) || n.classList.add(nf), Qf(t, t, r);
+	return n.classList.contains(gf) || n.classList.add(gf), hp(t, t, r);
 }
-function tp(e, t, n = e) {
+function vp(e, t, n = e) {
 	e.dataset.thModernActiveTab = t;
 	for (let e of n.querySelectorAll(".th-modern-wi-tab")) {
 		let n = e.dataset.panel === t;
 		e.classList.toggle("active", n), e.setAttribute("aria-selected", String(n));
 	}
 	for (let e of n.querySelectorAll(".th-modern-wi-panel")) e.hidden = e.dataset.panel !== t;
-	qf(e, n, t), Jf(e, n), n.querySelector(".th-modern-wi-panels")?.scrollTo({
+	up(e, n, t), dp(e, n), n.querySelector(".th-modern-wi-panels")?.scrollTo({
 		top: 0,
 		left: 0
 	});
 }
-function np(e) {
-	let t = hf(e);
+function yp(e) {
+	let t = Of(e);
 	if (t !== void 0) {
-		let e = ff.get(t);
-		if (e) return ff.delete(t), e;
+		let e = Tf.get(t);
+		if (e) return Tf.delete(t), e;
 	}
 	return e.dataset.thModernActiveTab || "main";
 }
-function rp(e) {
+function bp(e) {
 	let t = e.querySelector("select[name=\"entryStateSelector\"]");
 	if (!t) return;
 	let n = {
@@ -7624,25 +7736,37 @@ function rp(e) {
 	};
 	for (let e of t.options) {
 		let t = n[e.value];
-		t && (e.textContent = t);
+		t && (e.dataset.thModernOriginalText ??= e.textContent ?? "", e.textContent = t);
 	}
 }
-function ip(e, t) {
+function xp(e) {
+	let t = Gf.get(e);
+	t && (Bf(t), Gf.delete(e));
+	let n = Kf.get(e);
+	if (n) {
+		for (let e of n) e.addedClasses.length > 0 && e.node.classList.remove(...e.addedClasses), e.clearSharedDataset && delete e.node.dataset.sharedName, e.node.querySelectorAll(":scope > .th-modern-wi-field-label").forEach((e) => e.remove());
+		Kf.delete(e);
+	}
+	let r = e.querySelector("select[name=\"entryStateSelector\"]");
+	if (r) for (let e of r.options) e.dataset.thModernOriginalText !== void 0 && (e.textContent = e.dataset.thModernOriginalText, delete e.dataset.thModernOriginalText);
+	e.querySelectorAll(".th-modern-wi-editor-surface, .th-modern-wi-row-summary").forEach((e) => e.remove()), e.classList.remove(sf, cf, pf), e.querySelector(`:scope > form.world_entry_form > .inline-drawer > .inline-drawer-header.${gf}`)?.classList.remove(gf), delete e.dataset[mf], delete e.dataset[Sf], delete e.dataset.thModernActiveTab;
+}
+function Sp(e, t) {
 	t.dataset.thModernSwitchCaptureReady !== "true" && (t.addEventListener("click", (t) => {
-		let n = Sf(t.target);
+		let n = Ff(t.target);
 		if (!n?.closest(".switch_input_type_icon")) return;
-		let r = hf(e);
+		let r = Of(e);
 		if (r !== void 0) {
 			let t = n.closest(".th-modern-wi-panel")?.dataset.panel || e.dataset.thModernActiveTab || "keywords";
-			ff.set(r, t);
+			Tf.set(r, t);
 		}
 	}, !0), t.dataset.thModernSwitchCaptureReady = "true"), t.onclick = (n) => {
 		if (n.defaultPrevented) return;
-		let r = Sf(n.target), i = r?.closest(".th-modern-wi-tab");
+		let r = Ff(n.target), i = r?.closest(".th-modern-wi-tab");
 		if (i && t.contains(i)) {
 			let r = i.dataset.panel;
 			if (!r) return;
-			n.preventDefault(), tp(e, r, t);
+			n.preventDefault(), vp(e, r, t);
 			return;
 		}
 		let a = r?.closest(".th-modern-wi-action");
@@ -7655,18 +7779,18 @@ function ip(e, t) {
 		o && (n.preventDefault(), e.querySelector(o)?.click());
 	};
 }
-function ap(e, t) {
+function Cp(e, t) {
 	let n = t.querySelector(":scope > form.world_entry_form > .inline-drawer > .inline-drawer-content.inline-drawer-outlet"), r = t.querySelector(".world_entry_edit");
 	if (!n || !r) return !1;
-	if (t.dataset[ef] === "true") {
+	if (t.dataset[mf] === "true") {
 		let e = n.querySelector(":scope > .th-modern-wi-editor-surface");
-		if (e) return e.dataset.thModernLayoutVersion = df, rp(t), ip(t, e), Vf(t, e), Yf(t, e), tp(t, np(t), e), !0;
-		delete t.dataset[ef];
+		if (e) return e.dataset.thModernLayoutVersion = wf, bp(t), Sp(t, e), ip(t, e), fp(t, e), vp(t, yp(t), e), !0;
+		delete t.dataset[mf];
 	}
-	t.dataset[ef] = "true", ep(e, t), rp(t);
+	t.dataset[mf] = "true", _p(e, t), bp(t);
 	let i = X(e, "div", "th-modern-wi-editor-surface");
-	i.dataset.thModernLayoutVersion = df;
-	let a = X(e, "div", "th-modern-wi-editor-top"), o = X(e, "div", "th-modern-wi-enable-dock"), s = X(e, "div", "th-modern-wi-editor-actions"), c = kf(e, "menu_button th-modern-wi-action", "移动/复制到其他世界书", "fa-solid fa-arrow-right-arrow-left"), l = kf(e, "menu_button th-modern-wi-action", "复制条目", "fa-regular fa-copy"), u = kf(e, "menu_button th-modern-wi-action danger", "删除条目", "fa-regular fa-trash-can");
+	i.dataset.thModernLayoutVersion = wf;
+	let a = X(e, "div", "th-modern-wi-editor-top"), o = X(e, "div", "th-modern-wi-enable-dock"), s = X(e, "div", "th-modern-wi-editor-actions"), c = Hf(e, "menu_button th-modern-wi-action", "移动/复制到其他世界书", "fa-solid fa-arrow-right-arrow-left"), l = Hf(e, "menu_button th-modern-wi-action", "复制条目", "fa-regular fa-copy"), u = Hf(e, "menu_button th-modern-wi-action danger", "删除条目", "fa-regular fa-trash-can");
 	c.dataset.action = "move", l.dataset.action = "duplicate", u.dataset.action = "delete", s.append(c, l, u);
 	let d = X(e, "div", "th-modern-wi-tabs"), f = X(e, "div", "th-modern-wi-panels"), p = [
 		["main", "主要"],
@@ -7677,25 +7801,25 @@ function ap(e, t) {
 	for (let [n, r] of p) {
 		let a = X(e, "button", "th-modern-wi-tab", r);
 		a.type = "button", a.dataset.panel = n, a.addEventListener("click", (e) => {
-			e.preventDefault(), tp(t, n, i);
+			e.preventDefault(), vp(t, n, i);
 		}), d.append(a);
 		let o = X(e, "div", "th-modern-wi-panel");
 		o.classList.add(`th-modern-wi-panel-${n}`), o.dataset.panel = n, f.append(o), m.set(n, o);
 	}
 	let h = X(e, "div", "th-modern-wi-content-panel");
-	a.append(o, d, s), i.append(a, f, h), n.prepend(i), ip(t, i), If(e, o, t, ".killSwitch", "启用", !1, "th-modern-wi-enable-field");
+	a.append(o, d, s), i.append(a, f, h), n.prepend(i), Sp(t, i), $f(e, o, t, ".killSwitch", "启用", !1, "th-modern-wi-enable-field");
 	let g = m.get("main");
-	If(e, g, t, "textarea[name=\"comment\"]", "条目标题/备注", !0, "th-modern-wi-title-field"), If(e, g, t, "select[name=\"entryStateSelector\"]", "条目状态", !1, "th-modern-wi-state-field"), Hf(e, g, t, "select[name=\"position\"]", "插入位置", !0, "th-modern-wi-position-field"), Hf(e, g, t, "input[name=\"depth\"]", "深度", !1, "th-modern-wi-depth-field"), Hf(e, g, t, "input[name=\"outletName\"]", "锚点名称", !1, "th-modern-wi-outlet-field"), Hf(e, g, t, "input[name=\"order\"]", "顺序", !1, "th-modern-wi-order-field"), Hf(e, g, t, "input[name=\"excludeRecursion\"]", "不可递归", !1, "th-modern-wi-no-recursion-field");
-	let v = Uf(e, g, "主要关键字", "primary-key", !0, "th-modern-wi-primary-key-field");
-	Hf(e, g, t, "input[name=\"preventRecursion\"]", "防止进一步递归", !1, "th-modern-wi-prevent-recursion-field");
-	let y = m.get("keywords"), b = Uf(e, y, "主要关键字", "primary-key", !0, "th-modern-wi-primary-key-field");
-	Z(e, y, t, "select[name=\"entryLogicType\"]", "逻辑", !1, "th-modern-wi-logic-field"), Z(e, y, t, ".keysecondary", "可选过滤器", !0, "th-modern-wi-secondary-key-field"), Z(e, y, t, "select[name=\"caseSensitive\"]", "区分大小写", !1, "th-modern-wi-case-field"), Z(e, y, t, "select[name=\"matchWholeWords\"]", "全词匹配", !1, "th-modern-wi-whole-field"), Z(e, y, t, "select[name=\"useGroupScoring\"]", "组评分", !1, "th-modern-wi-group-scoring-field"), Z(e, y, t, "input[name=\"scanDepth\"]", "扫描深度", !1, "th-modern-wi-scan-field"), Z(e, y, t, "input[name=\"automationId\"]", "自动化 ID", !1, "th-modern-wi-automation-field"), Wf(t, ".keyprimary", "primary-key", [v, b]);
+	$f(e, g, t, "textarea[name=\"comment\"]", "条目标题/备注", !0, "th-modern-wi-title-field"), $f(e, g, t, "select[name=\"entryStateSelector\"]", "条目状态", !1, "th-modern-wi-state-field"), ap(e, g, t, "select[name=\"position\"]", "插入位置", !0, "th-modern-wi-position-field"), ap(e, g, t, "input[name=\"depth\"]", "深度", !1, "th-modern-wi-depth-field"), ap(e, g, t, "input[name=\"outletName\"]", "锚点名称", !1, "th-modern-wi-outlet-field"), ap(e, g, t, "input[name=\"order\"]", "顺序", !1, "th-modern-wi-order-field"), ap(e, g, t, "input[name=\"excludeRecursion\"]", "不可递归", !1, "th-modern-wi-no-recursion-field");
+	let v = op(e, g, "主要关键字", "primary-key", !0, "th-modern-wi-primary-key-field");
+	ap(e, g, t, "input[name=\"preventRecursion\"]", "防止进一步递归", !1, "th-modern-wi-prevent-recursion-field");
+	let y = m.get("keywords"), b = op(e, y, "主要关键字", "primary-key", !0, "th-modern-wi-primary-key-field");
+	Z(e, y, t, "select[name=\"entryLogicType\"]", "逻辑", !1, "th-modern-wi-logic-field"), Z(e, y, t, ".keysecondary", "可选过滤器", !0, "th-modern-wi-secondary-key-field"), Z(e, y, t, "select[name=\"caseSensitive\"]", "区分大小写", !1, "th-modern-wi-case-field"), Z(e, y, t, "select[name=\"matchWholeWords\"]", "全词匹配", !1, "th-modern-wi-whole-field"), Z(e, y, t, "select[name=\"useGroupScoring\"]", "组评分", !1, "th-modern-wi-group-scoring-field"), Z(e, y, t, "input[name=\"scanDepth\"]", "扫描深度", !1, "th-modern-wi-scan-field"), Z(e, y, t, "input[name=\"automationId\"]", "自动化 ID", !1, "th-modern-wi-automation-field"), sp(t, ".keyprimary", "primary-key", [v, b]);
 	let x = m.get("insert");
-	If(e, x, t, "select[name=\"position\"]", "插入位置", !0, "th-modern-wi-position-field"), If(e, x, t, "input[name=\"depth\"]", "深度", !1, "th-modern-wi-depth-field"), Z(e, x, t, "input[name=\"outletName\"]", "锚点名称", !1, "th-modern-wi-outlet-field"), If(e, x, t, "input[name=\"order\"]", "顺序", !1, "th-modern-wi-order-field"), If(e, x, t, "input[name=\"probability\"]", "触发概率", !1, "th-modern-wi-probability-field"), Z(e, x, t, "input[name=\"useProbability\"]", "使用概率", !1, "th-modern-wi-use-probability-field"), Z(e, x, t, "input[name=\"group\"]", "包含组", !0, "th-modern-wi-group-field"), Z(e, x, t, "input[name=\"groupWeight\"]", "分组权重", !1, "th-modern-wi-group-weight-field"), Z(e, x, t, "input[name=\"sticky\"]", "黏附", !1, "th-modern-wi-sticky-field"), Z(e, x, t, "input[name=\"cooldown\"]", "冷却", !1, "th-modern-wi-cooldown-field"), Z(e, x, t, "input[name=\"delay\"]", "延迟", !1, "th-modern-wi-delay-field"), Ff(x, t, "select[name=\"characterFilter\"]", ".flex4", !0, "th-modern-wi-character-filter-field", "绑定到角色或标签"), Ff(x, t, "select[name=\"triggers\"]", ".flex4", !0, "th-modern-wi-generation-trigger-field", "筛选生成触发器"), Z(e, x, t, "input[name=\"delayUntilRecursionLevel\"]", "递归等级", !1, "th-modern-wi-recursion-level-field"), Z(e, x, t, "input[name=\"excludeRecursion\"]", "不可递归", !1, "th-modern-wi-no-recursion-field"), Z(e, x, t, "input[name=\"preventRecursion\"]", "防止进一步递归", !1, "th-modern-wi-prevent-recursion-field"), Z(e, x, t, "input[name=\"delay_until_recursion\"]", "延迟到递归", !1, "th-modern-wi-delay-recursion-field"), Z(e, x, t, "input[name=\"ignoreBudget\"]", "无视回复限额", !1, "th-modern-wi-budget-field");
+	$f(e, x, t, "select[name=\"position\"]", "插入位置", !0, "th-modern-wi-position-field"), $f(e, x, t, "input[name=\"depth\"]", "深度", !1, "th-modern-wi-depth-field"), Z(e, x, t, "input[name=\"outletName\"]", "锚点名称", !1, "th-modern-wi-outlet-field"), $f(e, x, t, "input[name=\"order\"]", "顺序", !1, "th-modern-wi-order-field"), $f(e, x, t, "input[name=\"probability\"]", "触发概率", !1, "th-modern-wi-probability-field"), Z(e, x, t, "input[name=\"useProbability\"]", "使用概率", !1, "th-modern-wi-use-probability-field"), Z(e, x, t, "input[name=\"group\"]", "包含组", !0, "th-modern-wi-group-field"), Z(e, x, t, "input[name=\"groupWeight\"]", "分组权重", !1, "th-modern-wi-group-weight-field"), Z(e, x, t, "input[name=\"sticky\"]", "黏附", !1, "th-modern-wi-sticky-field"), Z(e, x, t, "input[name=\"cooldown\"]", "冷却", !1, "th-modern-wi-cooldown-field"), Z(e, x, t, "input[name=\"delay\"]", "延迟", !1, "th-modern-wi-delay-field"), Qf(x, t, "select[name=\"characterFilter\"]", ".flex4", !0, "th-modern-wi-character-filter-field", "绑定到角色或标签"), Qf(x, t, "select[name=\"triggers\"]", ".flex4", !0, "th-modern-wi-generation-trigger-field", "筛选生成触发器"), Z(e, x, t, "input[name=\"delayUntilRecursionLevel\"]", "递归等级", !1, "th-modern-wi-recursion-level-field"), Z(e, x, t, "input[name=\"excludeRecursion\"]", "不可递归", !1, "th-modern-wi-no-recursion-field"), Z(e, x, t, "input[name=\"preventRecursion\"]", "防止进一步递归", !1, "th-modern-wi-prevent-recursion-field"), Z(e, x, t, "input[name=\"delay_until_recursion\"]", "延迟到递归", !1, "th-modern-wi-delay-recursion-field"), Z(e, x, t, "input[name=\"ignoreBudget\"]", "无视回复限额", !1, "th-modern-wi-budget-field");
 	let S = m.get("trigger");
-	return Nf(e, S, "额外匹配来源", "th-modern-wi-match-source-title"), Z(e, S, t, "input[name=\"matchCharacterDescription\"]", "角色描述", !1, "th-modern-wi-match-source-field"), Z(e, S, t, "input[name=\"matchCharacterPersonality\"]", "角色性格", !1, "th-modern-wi-match-source-field"), Z(e, S, t, "input[name=\"matchScenario\"]", "情景", !1, "th-modern-wi-match-source-field"), Z(e, S, t, "input[name=\"matchPersonaDescription\"]", "用户设定描述", !1, "th-modern-wi-match-source-field"), Z(e, S, t, "input[name=\"matchCharacterDepthPrompt\"]", "角色备注", !1, "th-modern-wi-match-source-field"), Z(e, S, t, "input[name=\"matchCreatorNotes\"]", "创作者的注释", !1, "th-modern-wi-match-source-field"), Z(e, h, t, "textarea[name=\"content\"]", "正文", !0), Vf(t, i), Yf(t, i), tp(t, np(t), i), !0;
+	return Xf(e, S, "额外匹配来源", "th-modern-wi-match-source-title"), Z(e, S, t, "input[name=\"matchCharacterDescription\"]", "角色描述", !1, "th-modern-wi-match-source-field"), Z(e, S, t, "input[name=\"matchCharacterPersonality\"]", "角色性格", !1, "th-modern-wi-match-source-field"), Z(e, S, t, "input[name=\"matchScenario\"]", "情景", !1, "th-modern-wi-match-source-field"), Z(e, S, t, "input[name=\"matchPersonaDescription\"]", "用户设定描述", !1, "th-modern-wi-match-source-field"), Z(e, S, t, "input[name=\"matchCharacterDepthPrompt\"]", "角色备注", !1, "th-modern-wi-match-source-field"), Z(e, S, t, "input[name=\"matchCreatorNotes\"]", "创作者的注释", !1, "th-modern-wi-match-source-field"), Z(e, h, t, "textarea[name=\"content\"]", "正文", !0), ip(t, i), fp(t, i), vp(t, yp(t), i), !0;
 }
-var op = class {
+var wp = class {
 	document;
 	window;
 	moved = [];
@@ -7720,6 +7844,10 @@ var op = class {
 	toolbar;
 	unavailableWorldControls = /* @__PURE__ */ new Set();
 	main;
+	resizer;
+	resizeObserver;
+	stopResize;
+	listWidthPx = null;
 	popupObserver;
 	observedPopup;
 	pendingReconcileFrame = 0;
@@ -7758,11 +7886,13 @@ var op = class {
 	titleRecheckAttempt = 0;
 	constructor() {
 		this.document = U(), this.window = W();
+		let e = Number(nf(this.window, Zd));
+		Number.isFinite(e) && e >= Qd && (this.listWidthPx = Math.round(e));
 	}
 	scheduleSummaryUpdate = (e) => {
 		if (!this.mounted || this.pendingSummaryUpdates.has(e)) return;
 		let t = this.window.requestAnimationFrame(() => {
-			this.pendingSummaryUpdates.delete(e), this.mounted && e.isConnected && Qf(e, this.selectedEntry === e && this.editorPane && this.editorPane.childElementCount > 0 ? this.editorPane : e);
+			this.pendingSummaryUpdates.delete(e), this.mounted && e.isConnected && hp(e, this.selectedEntry === e && this.editorPane && this.editorPane.childElementCount > 0 ? this.editorPane : e);
 		});
 		this.pendingSummaryUpdates.set(e, t);
 	};
@@ -7772,13 +7902,17 @@ var op = class {
 			return;
 		}
 		let e = this.findWorldInfo(), t = this.findWorldPopup(), n = this.findEntriesList();
-		e && t && n && (this.mounted = !0, this.selectedWorldName = vf(this.document), e.classList.add(Kd), this.ensureLayout(t), this.bindResponsiveMode(), this.bindEvents(), this.restoreNativeWorldEditor(), this.needsFullEntryScan = !0, this.enhanceEntries(), this.isNarrowMode() || this.selectFirstEntry());
+		e && t && n && (this.mounted = !0, this.selectedWorldName = jf(this.document), e.classList.add(of), this.ensureLayout(t), this.bindResponsiveMode(), this.bindEvents(), this.restoreNativeWorldEditor(), this.needsFullEntryScan = !0, this.enhanceEntries(), this.isNarrowMode() || this.selectFirstEntry());
 	}
 	destroy() {
-		let e = this.mounted;
-		this.worldRevision += 1, this.window.clearTimeout(this.slowWriteTimer), this.deletingWorldName = void 0, this.observedWorldWrite = void 0, this.findWorldInfo()?.classList.remove(Kd, Yd, Qd), this.observer?.disconnect(), this.observer = void 0, this.popupObserver?.disconnect(), this.popupObserver = void 0, this.observedPopup = void 0, this.pendingReconcileFrame &&= (this.window.cancelAnimationFrame(this.pendingReconcileFrame), 0), this.cancelPendingEditorRetry(), this.cancelPendingSummaryUpdates(), this.clearSelection(), this.selectedUids.clear(), ff.clear(), this.selectedWorldName = "", this.multiSelect = !1, this.mounted = !1, this.paginationObserver?.disconnect(), this.paginationObserver = void 0, this.observedPagination = void 0, this.listFooter = void 0, this.pageJump = void 0, this.pageJumpInput = void 0, this.pageJumpTotal = void 0, this.pendingEnhance &&= (this.window.cancelAnimationFrame(this.pendingEnhance), 0), this.clearTitleRecheck(), this.dirtyEntries.clear(), this.unresolvedTitleEntries.clear(), this.needsFullEntryScan = !1, this.documentClickHandler &&= (this.document.removeEventListener("click", this.documentClickHandler, !0), void 0), this.documentKeyDownHandler &&= (this.document.removeEventListener("keydown", this.documentKeyDownHandler, !0), void 0), this.documentChangeHandler &&= (this.document.removeEventListener("input", this.documentChangeHandler, !0), this.document.removeEventListener("change", this.documentChangeHandler, !0), void 0), this.worldSelect && this.worldSelectChangeHandler && this.worldSelect.off("change.thModernWorldInfo_modern_ui", "#world_editor_select", this.worldSelectChangeHandler), this.worldSelect = void 0, this.worldSelectChangeHandler = void 0, this.narrowQuery && this.narrowQueryHandler && this.narrowQuery.removeEventListener("change", this.narrowQueryHandler), this.narrowQuery = void 0, this.narrowQueryHandler = void 0, this.mobileDetailOpen = !1, this.mobileListScrollTop = 0;
-		for (let e of this.document.querySelectorAll(".world_entry")) e.classList.remove(qd, Jd, $d), e.querySelector(`:scope > form.world_entry_form > .inline-drawer > .inline-drawer-header.${nf}`)?.classList.remove(nf);
-		return this.observedList = void 0, this.observedEditorSelect = void 0, this.reloadedHiddenList = void 0, this.checkEntriesOnOpen = !1, this.restoreUnavailableWorldControls(), Df(this.moved), this.shell?.remove(), this.shell = void 0, this.worldbar = void 0, this.toolbar = void 0, this.main = void 0, this.listPane = void 0, this.editorPane = void 0, this.moreMenu = void 0, this.selectionBar = void 0, this.selectPageButton = void 0, this.clearSelectionButton = void 0, this.deleteSelectedButton = void 0, e;
+		let e = this.mounted, t = this.observedEditorSelect?.selectedOptions?.[0]?.textContent?.trim() || this.selectedWorldName;
+		this.worldRevision += 1, this.window.clearTimeout(this.slowWriteTimer), this.deletingWorldName = void 0, this.observedWorldWrite = void 0, this.findWorldInfo()?.classList.remove(of, lf, ff), this.observer?.disconnect(), this.observer = void 0, this.stopResize?.(), this.stopResize = void 0, this.resizeObserver?.disconnect(), this.resizeObserver = void 0, this.popupObserver?.disconnect(), this.popupObserver = void 0, this.observedPopup = void 0, this.pendingReconcileFrame &&= (this.window.cancelAnimationFrame(this.pendingReconcileFrame), 0), this.cancelPendingEditorRetry(), this.cancelPendingSummaryUpdates(), this.clearSelection(), this.selectedUids.clear(), Tf.clear(), this.selectedWorldName = "", this.multiSelect = !1, this.mounted = !1, this.paginationObserver?.disconnect(), this.paginationObserver = void 0, this.restorePaginationDom(), this.observedPagination = void 0, this.listFooter = void 0, this.pageJump = void 0, this.pageJumpInput = void 0, this.pageJumpTotal = void 0, this.pendingEnhance &&= (this.window.cancelAnimationFrame(this.pendingEnhance), 0), this.clearTitleRecheck(), this.dirtyEntries.clear(), this.unresolvedTitleEntries.clear(), this.needsFullEntryScan = !1, this.documentClickHandler &&= (this.document.removeEventListener("click", this.documentClickHandler, !0), void 0), this.documentKeyDownHandler &&= (this.document.removeEventListener("keydown", this.documentKeyDownHandler, !0), void 0), this.documentChangeHandler &&= (this.document.removeEventListener("input", this.documentChangeHandler, !0), this.document.removeEventListener("change", this.documentChangeHandler, !0), void 0), this.worldSelect && this.worldSelectChangeHandler && this.worldSelect.off("change.thModernWorldInfo_modern_ui", "#world_editor_select", this.worldSelectChangeHandler), this.worldSelect = void 0, this.worldSelectChangeHandler = void 0, this.narrowQuery && this.narrowQueryHandler && this.narrowQuery.removeEventListener("change", this.narrowQueryHandler), this.narrowQuery = void 0, this.narrowQueryHandler = void 0, this.mobileDetailOpen = !1, this.mobileListScrollTop = 0;
+		let n = /* @__PURE__ */ new Set([...this.observedList ? Array.from(this.observedList.querySelectorAll(".world_entry")) : [], ...Array.from(this.document.querySelectorAll(".world_entry"))]);
+		for (let e of n) xp(e);
+		return this.observedList = void 0, this.observedEditorSelect = void 0, this.reloadedHiddenList = void 0, this.checkEntriesOnOpen = !1, this.restoreUnavailableWorldControls(), Bf(this.moved), this.shell?.remove(), this.shell = void 0, this.worldbar = void 0, this.toolbar = void 0, this.main = void 0, this.resizer = void 0, this.listPane = void 0, this.editorPane = void 0, this.moreMenu = void 0, this.selectionBar = void 0, this.selectPageButton = void 0, this.clearSelectionButton = void 0, this.deleteSelectedButton = void 0, {
+			wasMounted: e,
+			worldName: t
+		};
 	}
 	bindResponsiveMode() {
 		this.narrowQuery = this.window.matchMedia("(max-width: 899.98px)"), this.narrowQueryHandler = () => this.syncResponsiveMode(), this.narrowQuery.addEventListener("change", this.narrowQueryHandler), this.syncResponsiveMode();
@@ -7788,7 +7922,7 @@ var op = class {
 	}
 	syncResponsiveMode() {
 		let e = this.isNarrowMode(), t = e && this.mobileDetailOpen && !!this.selectedEntry;
-		this.shell?.classList.toggle(Xd, e), this.findWorldInfo()?.classList.toggle(Qd, t), e ? this.shell?.classList.toggle(Zd, t) : (this.mobileDetailOpen = !1, this.shell?.classList.remove(Zd), this.selectFirstEntry());
+		this.shell?.classList.toggle(uf, e), this.findWorldInfo()?.classList.toggle(ff, t), e ? this.shell?.classList.toggle(df, t) : (this.mobileDetailOpen = !1, this.shell?.classList.remove(df), this.selectFirstEntry());
 	}
 	openMobileDetail() {
 		if (!this.isNarrowMode()) return;
@@ -7820,22 +7954,22 @@ var op = class {
 		return this.document.querySelector("#world_popup_entries_list");
 	}
 	ensureToolbarButtons(e, t) {
-		if (this.multiButton && this.multiButton.isConnected || (this.multiButton = kf(this.document, "menu_button th-modern-wi-multi-toggle", "多选条目", "fa-regular fa-square-check"), this.multiButton.addEventListener("click", () => this.toggleMultiSelect())), !this.selectionBar || !this.selectionBar.isConnected) {
+		if (this.multiButton && this.multiButton.isConnected || (this.multiButton = Hf(this.document, "menu_button th-modern-wi-multi-toggle", "多选条目", "fa-regular fa-square-check"), this.multiButton.addEventListener("click", () => this.toggleMultiSelect())), !this.selectionBar || !this.selectionBar.isConnected) {
 			let e = X(this.document, "div", "th-modern-wi-selection-bar");
 			e.hidden = !0;
-			let t = Af(this.document, "menu_button th-modern-wi-select-page", "全选当前页", "fa-solid fa-check-double", "全选当前页");
+			let t = Uf(this.document, "menu_button th-modern-wi-select-page", "全选当前页", "fa-solid fa-check-double", "全选当前页");
 			t.addEventListener("click", () => this.selectCurrentPage());
-			let n = Af(this.document, "menu_button th-modern-wi-clear-selection", "清空选择", "fa-solid fa-xmark", "清空选择");
+			let n = Uf(this.document, "menu_button th-modern-wi-clear-selection", "清空选择", "fa-solid fa-xmark", "清空选择");
 			n.addEventListener("click", () => this.clearSelectedEntries());
-			let r = Af(this.document, "menu_button th-modern-wi-delete-selected danger", "删除选中条目", "fa-regular fa-trash-can", "删除选中");
+			let r = Uf(this.document, "menu_button th-modern-wi-delete-selected danger", "删除选中条目", "fa-regular fa-trash-can", "删除选中");
 			r.hidden = !0, r.addEventListener("click", () => void this.deleteSelectedEntries()), e.append(t, n, r), this.selectionBar = e, this.selectPageButton = t, this.clearSelectionButton = n, this.deleteSelectedButton = r;
 		}
 		if (!this.moreMenu || !this.moreMenu.isConnected) {
 			let e = X(this.document, "details", "th-modern-wi-more-menu"), t = X(this.document, "summary", "menu_button th-modern-wi-more-toggle");
-			t.title = "更多条目操作", t.setAttribute("aria-label", "更多条目操作"), t.append(Of(this.document, "fa-solid fa-ellipsis"));
+			t.title = "更多条目操作", t.setAttribute("aria-label", "更多条目操作"), t.append(Vf(this.document, "fa-solid fa-ellipsis"));
 			let n = X(this.document, "div", "th-modern-wi-more-popover");
 			e.append(t, n), e.addEventListener("click", (t) => {
-				Sf(t.target)?.closest("#OpenAllWIEntries, #CloseAllWIEntries, #world_backfill_memos, #world_apply_current_sorting") && (e.open = !1);
+				Ff(t.target)?.closest("#OpenAllWIEntries, #CloseAllWIEntries, #world_backfill_memos, #world_apply_current_sorting") && (e.open = !1);
 			}), this.moreMenu = e;
 		}
 		let n = this.moreMenu.querySelector(".th-modern-wi-more-popover");
@@ -7846,15 +7980,15 @@ var op = class {
 			"#world_apply_current_sorting"
 		]) {
 			let i = t.querySelector(r) ?? e.querySelector(r);
-			i && i.parentElement !== n && Ef(i, n, this.moved);
+			i && i.parentElement !== n && zf(i, n, this.moved);
 		}
 		this.multiButton.parentElement !== e && e.append(this.multiButton), this.selectionBar.parentElement !== e && e.append(this.selectionBar), this.moreMenu.parentElement !== e && e.append(this.moreMenu), this.updateDeleteSelectedButton();
 	}
 	ensureListFooter(e, t) {
 		let n = this.listFooter;
-		n && n.isConnected && n.parentElement === e || (n = e.querySelector(":scope > .th-modern-wi-list-footer") ?? X(this.document, "div", "th-modern-wi-list-footer"), n.parentElement !== e && e.append(n), this.listFooter = n);
+		n && n.isConnected && n.parentElement === e || (n = e.querySelector(":scope > .th-modern-wi-list-footer") ?? X(this.document, "div", "th-modern-wi-list-footer"), this.listFooter = n), (n.parentElement !== e || e.lastElementChild !== n) && e.append(n);
 		let r = t.querySelector("#world_info_pagination") ?? this.document.querySelector("#world_info_pagination");
-		if (r && r.parentElement !== n && Ef(r, n, this.moved), !this.pageJump) {
+		if (r && r.parentElement !== n && zf(r, n, this.moved), !this.pageJump) {
 			let e = X(this.document, "label", "th-modern-wi-page-jump");
 			e.title = "输入页码并按回车跳转";
 			let t = X(this.document, "input", "th-modern-wi-page-jump-input");
@@ -7929,9 +8063,18 @@ var op = class {
 		};
 		for (let n of e.querySelectorAll(".paginationjs-pages li > a")) {
 			if (n.dataset.thModernArrowUpgraded === "1") continue;
-			let e = t[n.textContent?.trim() ?? ""];
-			e && (n.dataset.thModernArrowUpgraded = "1", n.setAttribute("aria-label", e.label), n.title ||= e.label, n.parentElement?.classList.add(e.roleClass), n.replaceChildren(Of(this.document, e.icon)));
+			let e = n.textContent?.trim() ?? "", r = t[e];
+			r && (n.dataset.thModernArrowUpgraded = "1", n.dataset.thModernOriginalArrow ??= e, n.setAttribute("aria-label", r.label), n.title ||= r.label, n.parentElement?.classList.add(r.roleClass), n.replaceChildren(Vf(this.document, r.icon)));
 		}
+	}
+	restorePaginationDom() {
+		this.pageJump?.closest(".th-modern-wi-page-jump-slot")?.remove(), this.pageJump?.remove();
+		let e = this.observedPagination ?? this.document.querySelector("#world_info_pagination");
+		e && (e.querySelectorAll(".th-modern-wi-page-jump-slot, .th-modern-wi-page-jump").forEach((e) => e.remove()), e.querySelectorAll(".paginationjs-pages li").forEach((e) => {
+			e.classList.remove("is-elided", "th-wi-pg-edge", "th-wi-pg-step");
+		}), e.querySelectorAll(".paginationjs-pages li > a[data-th-modern-arrow-upgraded=\"1\"]").forEach((e) => {
+			e.dataset.thModernOriginalArrow !== void 0 && (e.textContent = e.dataset.thModernOriginalArrow, delete e.dataset.thModernOriginalArrow), delete e.dataset.thModernArrowUpgraded;
+		}));
 	}
 	getPaginationPages(e) {
 		let t = Array.from(e.querySelectorAll(".paginationjs-pages li[data-num]")), n = t.map((e) => Number(e.dataset.num)).filter((e) => Number.isSafeInteger(e) && e > 0), r = t.find((e) => e.classList.contains("active")), i = n.length ? Math.max(...n) : 0, a = r ? Number(r.dataset.num) : 0, o = e.querySelector(".paginationjs-pages li.paginationjs-prev:not(.disabled)[data-num]"), s = e.querySelector(".paginationjs-pages li.paginationjs-next:not(.disabled)[data-num]"), c = o ? Number(o.dataset.num) : NaN, l = s ? Number(s.dataset.num) : NaN;
@@ -8023,31 +8166,87 @@ var op = class {
 		let c = s.querySelector(":scope > .th-modern-wi-native-editor");
 		c || (c = X(this.document, "div", "th-modern-wi-native-editor"), s.append(c), n = !0);
 		let l = s.querySelector(":scope > .th-modern-wi-native-list");
-		l || (l = X(this.document, "div", "th-modern-wi-native-list"), s.insertBefore(l, c), n = !0), this.worldbar = a, this.toolbar = o, this.main = s, this.listPane = l, this.editorPane = c;
-		let u = [
+		l || (l = X(this.document, "div", "th-modern-wi-native-list"), s.insertBefore(l, c), n = !0);
+		let u = s.querySelector(":scope > .th-modern-wi-native-resizer");
+		u || (u = X(this.document, "div", "th-modern-wi-native-resizer"), u.setAttribute("role", "separator"), u.setAttribute("aria-orientation", "vertical"), u.setAttribute("aria-label", "拖动调整世界书条目列表与编辑区宽度（双击重置）"), u.title = "拖动调整宽度（双击重置）", u.tabIndex = 0, s.insertBefore(u, c), n = !0), this.bindResizerEvents(u);
+		let d = this.main !== s;
+		if (this.worldbar = a, this.toolbar = o, this.main = s, this.resizer = u, this.listPane = l, this.editorPane = c, d) {
+			this.resizeObserver?.disconnect();
+			let e = this.window.ResizeObserver;
+			this.resizeObserver = e ? new e(() => this.applyListWidth()) : void 0, this.resizeObserver?.observe(s);
+		}
+		let f = [
 			a,
 			o,
 			s
-		], d = Array.from(this.shell.children).filter((e) => u.includes(e));
-		if (u.some((e, t) => d[t] !== e)) {
-			for (let e of u) this.shell.append(e);
+		], p = Array.from(this.shell.children).filter((e) => f.includes(e));
+		if (f.some((e, t) => p[t] !== e)) {
+			for (let e of f) this.shell.append(e);
 			n = !0;
 		}
-		l.nextElementSibling !== c && (s.append(l, c), n = !0), r && r.parentElement !== l && (Ef(r, l, this.moved), n = !0);
-		let f = t.querySelector("#world_create_button")?.closest(".flex-container");
-		f && f.parentElement !== a && (Ef(f, a, this.moved), n = !0);
-		let p = t.querySelector("#world_info_search")?.closest(".flex-container");
-		p && p.parentElement !== o && (Ef(p, o, this.moved), n = !0), this.ensureToolbarButtons(o, t), this.ensureListFooter(l, t);
-		let m = this.findWorldInfo()?.querySelector(":scope > .th-modern-drawer-titlebar .th-modern-drawer-actions");
-		if (m) {
-			let e = m.firstElementChild;
+		if ((l.nextElementSibling !== u || u.nextElementSibling !== c) && (s.insertBefore(l, c), s.insertBefore(u, c), n = !0), this.applyListWidth(), r && r.parentElement !== l) {
+			let e = this.listFooter?.parentElement === l ? this.listFooter : null;
+			zf(r, l, this.moved, e), n = !0;
+		}
+		let m = t.querySelector("#world_create_button")?.closest(".flex-container");
+		m && m.parentElement !== a && (zf(m, a, this.moved), n = !0);
+		let h = t.querySelector("#world_info_search")?.closest(".flex-container");
+		h && h.parentElement !== o && (zf(h, o, this.moved), n = !0), this.ensureToolbarButtons(o, t), this.ensureListFooter(l, t);
+		let g = this.findWorldInfo()?.querySelector(":scope > .th-modern-drawer-titlebar .th-modern-drawer-actions");
+		if (g) {
+			let e = g.firstElementChild;
 			for (let t of ["#WI_panel_pin_div", "#WorldInfoheader + .flex-container .notes-link"]) {
 				let n = this.findWorldInfo()?.querySelector(t);
-				n && n.parentElement !== m && Ef(n, m, this.moved, e);
+				n && n.parentElement !== g && zf(n, g, this.moved, e);
 			}
 		}
 		return this.isNarrowMode() || this.multiSelect || c.childElementCount || (this.selectedEntry && this.selectedEntry.isConnected ? this.ensureEntryEditor(this.selectedEntry) : this.selectFirstEntry()), this.syncWorldAvailability(), this.syncResponsiveMode(), this.observeNativeEditor(), this.observePopup(), n;
 	}
+	clampListWidth(e, t) {
+		let n = t ?? this.main?.getBoundingClientRect().width ?? 0, r = n > 550 ? n - $d - ef : Math.max(Qd, e);
+		return Math.round(Math.min(r, Math.max(Qd, e)));
+	}
+	applyListWidth(e) {
+		if (!this.main) return;
+		if (this.listWidthPx === null) {
+			this.main.style.removeProperty("--th-modern-wi-custom-list-width");
+			return;
+		}
+		let t = this.clampListWidth(this.listWidthPx, e);
+		this.main.style.setProperty("--th-modern-wi-custom-list-width", `${t}px`);
+	}
+	bindResizerEvents(e) {
+		e.dataset.thModernBound !== "1" && (e.dataset.thModernBound = "1", e.addEventListener("pointerdown", this.handleResizerPointerDown), e.addEventListener("dblclick", this.handleResizerDoubleClick), e.addEventListener("keydown", this.handleResizerKeyDown));
+	}
+	handleResizerPointerDown = (e) => {
+		if (e.pointerType === "mouse" && e.button !== 0 || !this.main || !this.listPane || !this.resizer) return;
+		e.preventDefault(), this.stopResize?.();
+		let t = e.clientX, n = this.listPane.getBoundingClientRect().width, r = this.main.getBoundingClientRect().width;
+		this.main.classList.add("is-resizing"), this.stopResize = zs({
+			target: this.resizer,
+			event: e,
+			cursor: "col-resize",
+			onMove: (e) => {
+				let i = this.clampListWidth(n + (e.clientX - t), r);
+				this.listWidthPx = i, this.applyListWidth(r);
+			},
+			onStop: () => {
+				this.main?.classList.remove("is-resizing"), this.stopResize = void 0, this.listWidthPx !== null && rf(this.window, Zd, String(this.listWidthPx));
+			}
+		});
+	};
+	handleResizerDoubleClick = () => {
+		this.listWidthPx = null, this.applyListWidth(), rf(this.window, Zd, null);
+	};
+	handleResizerKeyDown = (e) => {
+		if (this.listPane && this.main) {
+			if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+				e.preventDefault();
+				let t = this.listWidthPx ?? this.listPane.getBoundingClientRect().width, n = e.key === "ArrowLeft" ? -24 : tf;
+				this.listWidthPx = this.clampListWidth(t + n), this.applyListWidth(), rf(this.window, Zd, String(this.listWidthPx));
+			} else e.key === "Home" && (e.preventDefault(), this.handleResizerDoubleClick());
+		}
+	};
 	observePopup() {
 		let e = this.findWorldPopup();
 		e && this.observedPopup !== e && (this.popupObserver?.disconnect(), this.observedPopup = e, this.popupObserver = new this.window.MutationObserver((e) => {
@@ -8055,7 +8254,7 @@ var op = class {
 				if (e.type !== "childList") return !1;
 				for (let t = 0; t < e.addedNodes.length; t++) {
 					let n = e.addedNodes[t];
-					if (n instanceof HTMLElement && (n.id === "world_popup_entries_list" || n.id === "world_create_button" || n.id === "world_info_search" || n.classList.contains("th-modern-wi-native-shell") || n.classList.contains("flex-container"))) return !0;
+					if (n instanceof HTMLElement && (n.id === "world_popup_entries_list" || n.id === "world_info_pagination" || n.id === "world_create_button" || n.id === "world_info_search" || n.classList.contains("th-modern-wi-native-shell") || n.classList.contains("flex-container"))) return !0;
 				}
 				return !1;
 			}) && this.scheduleLayoutReconciliation();
@@ -8068,12 +8267,12 @@ var op = class {
 	}
 	bindEvents() {
 		this.documentClickHandler = (e) => {
-			let t = Sf(e.target);
-			this.moreMenu?.open && t && !this.moreMenu.contains(t) && (this.moreMenu.open = !1), Tf(e.target) && this.onEntryClick(e);
+			let t = Ff(e.target);
+			this.moreMenu?.open && t && !this.moreMenu.contains(t) && (this.moreMenu.open = !1), Rf(e.target) && this.onEntryClick(e);
 		}, this.documentKeyDownHandler = (e) => this.onEntryKeyDown(e), this.documentChangeHandler = (e) => {
-			let t = Sf(e.target);
+			let t = Ff(e.target);
 			e.type === "change" && t?.matches("#world_editor_select") && this.syncSelectedWorld();
-			let n = Cf(e.target);
+			let n = If(e.target);
 			n && n.parentElement === this.observedList && this.scheduleSummaryUpdate(n);
 		}, this.document.addEventListener("click", this.documentClickHandler, !0), this.document.addEventListener("keydown", this.documentKeyDownHandler, !0), this.document.addEventListener("input", this.documentChangeHandler, !0), this.document.addEventListener("change", this.documentChangeHandler, !0), typeof this.window.$ == "function" && (this.worldSelectChangeHandler = () => this.syncSelectedWorld(), this.worldSelect = this.window.$(this.document), this.worldSelect.on("change.thModernWorldInfo_modern_ui", "#world_editor_select", this.worldSelectChangeHandler)), this.observer = new this.window.MutationObserver((e) => {
 			if (this.isEnhancing) return;
@@ -8100,7 +8299,7 @@ var op = class {
 				}
 				if (e.nodeType === 1 && e.closest(".th-modern-wi-row-summary") || (i.addedNodes.length === 0 || Array.from(i.addedNodes).every((e) => e.nodeType === 1 && e.classList.contains("th-modern-wi-row-summary"))) && (i.removedNodes.length === 0 || Array.from(i.removedNodes).every((e) => e.nodeType === 1 && e.classList.contains("th-modern-wi-row-summary")))) continue;
 				let a = e.nodeType === 1 ? e.closest(".world_entry") : null;
-				a && a.parentElement === this.observedList && ($f(a) || a.querySelector(`:scope > form.world_entry_form > .inline-drawer > .inline-drawer-header.${nf}`)?.classList.remove(nf), this.dirtyEntries.add(a), r = !0);
+				a && a.parentElement === this.observedList && (gp(a) || a.querySelector(`:scope > form.world_entry_form > .inline-drawer > .inline-drawer-header.${gf}`)?.classList.remove(gf), this.dirtyEntries.add(a), r = !0);
 			}
 			t && !this.findWorldInfo()?.classList.contains("openDrawer") && (this.checkEntriesOnOpen = !0), n && this.restoreNativeWorldEditor(), (t || r) && this.scheduleEnhance();
 		}), this.observeNativeEditor(), this.observePopup();
@@ -8145,19 +8344,19 @@ var op = class {
 	}
 	scheduleTitleRecheck() {
 		if (!this.mounted || this.titleRecheckTimer || this.unresolvedTitleEntries.size === 0) return;
-		let e = of[Math.min(this.titleRecheckAttempt, of.length - 1)];
+		let e = yf[Math.min(this.titleRecheckAttempt, yf.length - 1)];
 		this.titleRecheckTimer = this.window.setTimeout(() => {
 			if (this.titleRecheckTimer = 0, !this.mounted) return;
 			let e = this.findEntriesList(), t = [];
 			this.isEnhancing = !0;
 			try {
-				for (let n of this.unresolvedTitleEntries) !n.isConnected || e && n.parentElement !== e || n.classList.contains("dormant") || ep(this.document, n) || t.push(n);
+				for (let n of this.unresolvedTitleEntries) !n.isConnected || e && n.parentElement !== e || n.classList.contains("dormant") || _p(this.document, n) || t.push(n);
 			} finally {
 				this.isEnhancing = !1;
 			}
 			this.unresolvedTitleEntries.clear();
 			for (let e of t) this.unresolvedTitleEntries.add(e);
-			this.titleRecheckAttempt += 1, this.unresolvedTitleEntries.size > 0 && this.titleRecheckAttempt < of.length && this.scheduleTitleRecheck();
+			this.titleRecheckAttempt += 1, this.unresolvedTitleEntries.size > 0 && this.titleRecheckAttempt < yf.length && this.scheduleTitleRecheck();
 		}, e);
 	}
 	enhanceEntries() {
@@ -8172,11 +8371,11 @@ var op = class {
 		this.isEnhancing = !0;
 		try {
 			for (let i of this.dirtyEntries) if (this.dirtyEntries.delete(i), i.isConnected && i.parentElement === e && !i.classList.contains("dormant")) {
-				if (ep(this.document, i) ? this.unresolvedTitleEntries.delete(i) : this.unresolvedTitleEntries.add(i), r) {
-					let e = hf(i);
-					i.classList.toggle(Jd, e !== void 0 && this.selectedUids.has(e));
+				if (_p(this.document, i) ? this.unresolvedTitleEntries.delete(i) : this.unresolvedTitleEntries.add(i), r) {
+					let e = Of(i);
+					i.classList.toggle(cf, e !== void 0 && this.selectedUids.has(e));
 				}
-				if (n += 1, n >= rf && this.dirtyEntries.size > 0 && (typeof performance < "u" ? performance.now() : Date.now()) - t >= af) break;
+				if (n += 1, n >= _f && this.dirtyEntries.size > 0 && (typeof performance < "u" ? performance.now() : Date.now()) - t >= vf) break;
 			}
 		} finally {
 			this.isEnhancing = !1;
@@ -8191,12 +8390,12 @@ var op = class {
 		this.unavailableWorldControls.clear();
 	}
 	get deleteBusy() {
-		let e = vf(this.document);
-		return this.deletingWorldName === e || pf.has(e);
+		let e = jf(this.document);
+		return this.deletingWorldName === e || Ef.has(e);
 	}
 	syncWorldAvailability() {
 		if (!this.shell || !this.main) return;
-		let e = vf(this.document), t = e === "", n = this.deleteBusy, r = pf.get(e);
+		let e = jf(this.document), t = e === "", n = this.deleteBusy, r = Ef.get(e);
 		if (r && this.deletingWorldName !== e && this.observedWorldWrite !== r) {
 			this.observedWorldWrite = r;
 			let e = () => {
@@ -8218,45 +8417,45 @@ var op = class {
 	syncSelectedWorld() {
 		if (!this.document.getElementById("world_editor_select")) return;
 		this.syncWorldAvailability();
-		let e = vf(this.document);
+		let e = jf(this.document);
 		if (e !== this.selectedWorldName) {
-			this.selectedWorldName = e, this.worldRevision += 1, this.clearSelection(), this.cancelPendingSummaryUpdates(), this.clearTitleRecheck(), this.dirtyEntries.clear(), this.unresolvedTitleEntries.clear(), this.needsFullEntryScan = !0, this.selectedUids.clear(), ff.clear();
-			for (let e of this.document.querySelectorAll(".world_entry")) e.classList.remove(Jd);
+			this.selectedWorldName = e, this.worldRevision += 1, this.clearSelection(), this.cancelPendingSummaryUpdates(), this.clearTitleRecheck(), this.dirtyEntries.clear(), this.unresolvedTitleEntries.clear(), this.needsFullEntryScan = !0, this.selectedUids.clear(), Tf.clear();
+			for (let e of this.document.querySelectorAll(".world_entry")) e.classList.remove(cf);
 			this.updateDeleteSelectedButton();
 		}
 	}
 	onEntryKeyDown(e) {
 		if (this.deleteBusy || e.repeat || e.key !== "Enter" && e.key !== " ") return;
-		let t = Sf(e.target)?.closest(".th-modern-wi-row-summary"), n = t ? Tf(t) : null;
+		let t = Ff(e.target)?.closest(".th-modern-wi-row-summary"), n = t ? Rf(t) : null;
 		n && (e.preventDefault(), e.stopImmediatePropagation(), e.stopPropagation(), this.multiSelect ? this.toggleEntrySelected(n) : this.selectEntry(n));
 	}
 	onEntryClick(e) {
 		if (this.deleteBusy) return;
-		let t = Tf(e.target);
+		let t = Rf(e.target);
 		if (!t) return;
-		let n = Sf(e.target);
+		let n = Ff(e.target);
 		this.nativeEditorToggleEntry === t && n?.closest(".inline-drawer-toggle") || (this.multiSelect ? (e.preventDefault(), e.stopImmediatePropagation(), e.stopPropagation(), this.toggleEntrySelected(t)) : (e.preventDefault(), e.stopImmediatePropagation(), e.stopPropagation(), this.selectEntry(t)));
 	}
 	selectFirstEntry() {
 		if (this.selectedEntry?.isConnected || this.multiSelect || this.deleteBusy) return;
-		let e = vf(this.document);
+		let e = jf(this.document);
 		if (!e) return;
 		let t = this.findEntriesList()?.querySelectorAll(":scope > .world_entry"), n = t && Array.from(t).find((t) => {
-			let n = _f(t);
+			let n = Af(t);
 			return n === void 0 || n === e;
 		});
 		n && this.selectEntry(n);
 	}
 	clearSelection() {
-		this.cancelPendingEditorRetry(), this.cancelPendingSummaryUpdates(this.selectedEntry), this.selectedEntry?.classList.remove($d), this.detachEntryEditor(), this.selectedEntry?.classList.remove(qd), this.selectedEntry = void 0, this.mobileDetailOpen = !1, this.shell?.classList.toggle(Zd, !1), this.findWorldInfo()?.classList.toggle(Qd, !1);
+		this.cancelPendingEditorRetry(), this.cancelPendingSummaryUpdates(this.selectedEntry), this.selectedEntry?.classList.remove(pf), this.detachEntryEditor(), this.selectedEntry?.classList.remove(sf), this.selectedEntry = void 0, this.mobileDetailOpen = !1, this.shell?.classList.toggle(df, !1), this.findWorldInfo()?.classList.toggle(ff, !1);
 	}
 	selectEntry(e) {
-		let t = vf(this.document), n = _f(e);
-		!t || n !== void 0 && n !== t || (this.selectedEntry === e ? (this.editorPane?.childElementCount || this.ensureEntryEditor(e), this.openMobileDetail()) : (this.clearSelection(), this.selectedEntry = e, e.classList.add(qd), this.ensureEntryEditor(e), this.openMobileDetail()));
+		let t = jf(this.document), n = Af(e);
+		!t || n !== void 0 && n !== t || (this.selectedEntry === e ? (this.editorPane?.childElementCount || this.ensureEntryEditor(e), this.openMobileDetail()) : (this.clearSelection(), this.selectedEntry = e, e.classList.add(sf), this.ensureEntryEditor(e), this.openMobileDetail()));
 	}
 	ensureEntryEditor(e) {
-		if (e.classList.contains($d)) return;
-		if (this.cancelPendingEditorRetry(), ep(this.document, e), ap(this.document, e)) {
+		if (e.classList.contains(pf)) return;
+		if (this.cancelPendingEditorRetry(), _p(this.document, e), Cp(this.document, e)) {
 			this.attachEntryEditor(e);
 			return;
 		}
@@ -8268,10 +8467,10 @@ var op = class {
 			} finally {
 				this.nativeEditorToggleEntry = void 0;
 			}
-			e.classList.add($d);
+			e.classList.add(pf);
 		}
 		let r = 0, i = this.editorRetryRevision, a = () => {
-			this.mounted && this.selectedEntry === e && i === this.editorRetryRevision && (r += 1, ap(this.document, e) ? (e.classList.remove($d), this.attachEntryEditor(e)) : r > 20 ? e.classList.remove($d) : this.pendingEditorRetry = this.window.setTimeout(() => {
+			this.mounted && this.selectedEntry === e && i === this.editorRetryRevision && (r += 1, Cp(this.document, e) ? (e.classList.remove(pf), this.attachEntryEditor(e)) : r > 20 ? e.classList.remove(pf) : this.pendingEditorRetry = this.window.setTimeout(() => {
 				this.pendingEditorRetry = 0, a();
 			}, 50));
 		};
@@ -8292,64 +8491,64 @@ var op = class {
 	detachEntryEditor() {
 		let e = this.selectedEntry;
 		for (let e of this.editorMoved) e.node.nodeType === 1 && e.node.classList.remove("th-modern-wi-active-editor-content");
-		Df(this.editorMoved), e && Qf(e), this.editorPane?.replaceChildren();
+		Bf(this.editorMoved), e && hp(e), this.editorPane?.replaceChildren();
 	}
 	attachEntryEditor(e) {
 		if (!this.editorPane || this.selectedEntry !== e) return;
 		let t = e.querySelector(":scope > form.world_entry_form > .inline-drawer > .inline-drawer-content.inline-drawer-outlet");
 		if (!t || t.closest(".th-modern-wi-native-editor")) return;
 		this.detachEntryEditor();
-		let n = kf(this.document, "menu_button th-modern-wi-mobile-back", "返回世界书条目列表", "fa-solid fa-arrow-left");
+		let n = Hf(this.document, "menu_button th-modern-wi-mobile-back", "返回世界书条目列表", "fa-solid fa-arrow-left");
 		n.append(X(this.document, "span", "", "返回条目列表")), n.addEventListener("click", (e) => {
 			e.preventDefault(), this.closeMobileDetail();
 		});
 		let r = X(this.document, "div", `${e.className} th-modern-wi-editor-entry-host`);
 		for (let t of Array.from(e.attributes)) t.name !== "class" && r.setAttribute(t.name, t.value);
-		let i = X(this.document, "form", "world_entry_form"), a = X(this.document, "div", "inline-drawer"), o = () => Qf(e, r);
-		r.addEventListener("input", o), r.addEventListener("change", o), i.append(a), r.append(i), this.editorPane.replaceChildren(n, r), t.classList.add("th-modern-wi-active-editor-content"), Ef(t, a, this.editorMoved), Qf(e, r);
+		let i = X(this.document, "form", "world_entry_form"), a = X(this.document, "div", "inline-drawer"), o = () => hp(e, r);
+		r.addEventListener("input", o), r.addEventListener("change", o), i.append(a), r.append(i), this.editorPane.replaceChildren(n, r), t.classList.add("th-modern-wi-active-editor-content"), zf(t, a, this.editorMoved), hp(e, r);
 	}
 	toggleMultiSelect() {
-		this.deleteBusy || (this.multiSelect = !this.multiSelect, this.findWorldInfo()?.classList.toggle(Yd, this.multiSelect), this.multiButton?.classList.toggle("active", this.multiSelect), this.multiSelect || this.clearSelectedEntries(), this.updateDeleteSelectedButton());
+		this.deleteBusy || (this.multiSelect = !this.multiSelect, this.findWorldInfo()?.classList.toggle(lf, this.multiSelect), this.multiButton?.classList.toggle("active", this.multiSelect), this.multiSelect || this.clearSelectedEntries(), this.updateDeleteSelectedButton());
 	}
 	getPageEntries() {
 		let e = this.findEntriesList(), t = this.selectedWorldName;
-		return !e || !t ? [] : Array.from(e.querySelectorAll(":scope > .world_entry")).filter((e) => _f(e) === t);
+		return !e || !t ? [] : Array.from(e.querySelectorAll(":scope > .world_entry")).filter((e) => Af(e) === t);
 	}
 	selectCurrentPage() {
 		if (!this.deleteBusy && (this.syncSelectedWorld(), this.selectedWorldName)) {
 			for (let e of this.getPageEntries()) {
-				let t = hf(e);
-				t !== void 0 && (this.selectedUids.add(t), e.classList.add(Jd));
+				let t = Of(e);
+				t !== void 0 && (this.selectedUids.add(t), e.classList.add(cf));
 			}
 			this.updateDeleteSelectedButton();
 		}
 	}
 	clearSelectedEntries() {
 		this.selectedUids.clear();
-		for (let e of this.document.querySelectorAll(".world_entry")) e.classList.remove(Jd);
+		for (let e of this.document.querySelectorAll(".world_entry")) e.classList.remove(cf);
 		this.updateDeleteSelectedButton();
 	}
 	toggleEntrySelected(e) {
 		this.syncSelectedWorld();
-		let t = hf(e);
-		t !== void 0 && this.selectedWorldName && _f(e) === this.selectedWorldName && (this.selectedUids.has(t) ? (this.selectedUids.delete(t), e.classList.remove(Jd)) : (this.selectedUids.add(t), e.classList.add(Jd)), this.updateDeleteSelectedButton());
+		let t = Of(e);
+		t !== void 0 && this.selectedWorldName && Af(e) === this.selectedWorldName && (this.selectedUids.has(t) ? (this.selectedUids.delete(t), e.classList.remove(cf)) : (this.selectedUids.add(t), e.classList.add(cf)), this.updateDeleteSelectedButton());
 	}
 	updateDeleteSelectedButton() {
 		if (!this.selectionBar) return;
 		let e = this.selectedUids.size, t = this.multiSelect ? this.getPageEntries().length : 0;
-		this.selectionBar.hidden = !this.multiSelect, this.selectPageButton && (this.selectPageButton.disabled = t === 0 || this.deleteBusy, jf(this.selectPageButton, `全选当前页 ${t} 条`, `全选当前页的 ${t} 条条目（不会影响其他分页）`)), this.clearSelectionButton && (this.clearSelectionButton.disabled = e === 0 || this.deleteBusy, jf(this.clearSelectionButton, "清空选择", e ? `清空已选的 ${e} 条（含其他分页）` : "清空选择")), this.deleteSelectedButton && (this.deleteSelectedButton.hidden = e === 0, this.deleteSelectedButton.disabled = this.deleteBusy, jf(this.deleteSelectedButton, `删除已选 ${e} 条（全书）`, `删除全书已选的 ${e} 条条目（跨页累计，不是仅当前页）`));
+		this.selectionBar.hidden = !this.multiSelect, this.selectPageButton && (this.selectPageButton.disabled = t === 0 || this.deleteBusy, Wf(this.selectPageButton, `全选当前页 ${t} 条`, `全选当前页的 ${t} 条条目（不会影响其他分页）`)), this.clearSelectionButton && (this.clearSelectionButton.disabled = e === 0 || this.deleteBusy, Wf(this.clearSelectionButton, "清空选择", e ? `清空已选的 ${e} 条（含其他分页）` : "清空选择")), this.deleteSelectedButton && (this.deleteSelectedButton.hidden = e === 0, this.deleteSelectedButton.disabled = this.deleteBusy, Wf(this.deleteSelectedButton, `删除已选 ${e} 条（全书）`, `删除全书已选的 ${e} 条条目（跨页累计，不是仅当前页）`));
 	}
 	async resolveSelectedEntryNames(e, t, n) {
 		let r = [], i = [];
 		for (let a of e) {
 			let e = n?.querySelector(`.world_entry[uid="${a}"]`);
-			e && _f(e) === t ? r.push(Xf(e).text) : (r.push(""), i.push(a));
+			e && Af(e) === t ? r.push(pp(e).text) : (r.push(""), i.push(a));
 		}
 		if (i.length) try {
-			let n = await this.window.SillyTavern.getContext().loadWorldInfo(t), i = yf(n) && yf(n.entries) ? n.entries : null, a = /* @__PURE__ */ new Map();
+			let n = await this.window.SillyTavern.getContext().loadWorldInfo(t), i = Mf(n) && Mf(n.entries) ? n.entries : null, a = /* @__PURE__ */ new Map();
 			if (i) for (let [e, t] of Object.entries(i)) {
-				if (!yf(t)) continue;
-				let n = gf(t.uid === void 0 ? e : t.uid), r = typeof t.comment == "string" ? t.comment.trim() : "";
+				if (!Mf(t)) continue;
+				let n = kf(t.uid === void 0 ? e : t.uid), r = typeof t.comment == "string" ? t.comment.trim() : "";
 				n !== void 0 && r && a.set(n, r);
 			}
 			e.forEach((e, t) => {
@@ -8364,16 +8563,16 @@ var op = class {
 		this.syncSelectedWorld();
 		let e = Array.from(this.selectedUids);
 		if (!e.length) return;
-		let t = vf(this.document);
+		let t = jf(this.document);
 		if (!t) {
 			toastr.error("无法确定当前正在编辑的世界书");
 			return;
 		}
-		if (this.deletingWorldName || pf.has(t)) {
+		if (this.deletingWorldName || Ef.has(t)) {
 			this.window.toastr?.info?.("上一次世界书删除仍在等待结果，请稍后再试。");
 			return;
 		}
-		let n = this.findWorldPopup(), r = this.worldRevision, i = () => this.mounted && this.worldRevision === r && vf(this.document) === t && this.findWorldPopup() === n, a = this.findEntriesList(), o = new Set(this.getPageEntries().map(hf).filter((e) => e !== void 0)), s = e.filter((e) => !o.has(e)).length, c = await this.resolveSelectedEntryNames(e.slice(0, 5), t, a), l = e.length > c.length ? ` 等 ${e.length} 项` : "", u = s > 0 ? `\n其中 ${s} 条不在当前页（跨页累计选择）。` : "", d = `确认从「${t}」删除 ${e.length} 个世界书条目？\n${c.join("、")}${l}${u}`;
+		let n = this.findWorldPopup(), r = this.worldRevision, i = () => this.mounted && this.worldRevision === r && jf(this.document) === t && this.findWorldPopup() === n, a = this.findEntriesList(), o = new Set(this.getPageEntries().map(Of).filter((e) => e !== void 0)), s = e.filter((e) => !o.has(e)).length, c = await this.resolveSelectedEntryNames(e.slice(0, 5), t, a), l = e.length > c.length ? ` 等 ${e.length} 项` : "", u = s > 0 ? `\n其中 ${s} 条不在当前页（跨页累计选择）。` : "", d = `确认从「${t}」删除 ${e.length} 个世界书条目？\n${c.join("、")}${l}${u}`;
 		if (!this.window.confirm(d) || !i()) return;
 		let f = new Set(e);
 		this.deletingWorldName = t, this.syncWorldAvailability();
@@ -8391,32 +8590,32 @@ var op = class {
 				});
 				if (!i.ok) throw Error(r);
 				return i.json();
-			}, a = await Wd(async (n) => {
+			}, a = await Xd(async (n) => {
 				let a = await e.loadWorldInfo(t);
 				if (n.aborted || !i()) return;
 				if (!a) throw Error(`无法读取世界书“${t}”`);
-				let o = Hd(a), s = await r(n, "无法验证世界书是否被其他窗口修改");
+				let o = Jd(a), s = await r(n, "无法验证世界书是否被其他窗口修改");
 				if (n.aborted || !i()) return;
 				let c = await e.loadWorldInfo(t);
 				if (!n.aborted && i()) {
-					if (Vd(o, s, c)) throw Error("世界书已更改，请检查并刷新后重试");
-					return xf(c, f, this.window);
+					if (qd(o, s, c)) throw Error("世界书已更改，请检查并刷新后重试");
+					return Pf(c, f, this.window);
 				}
 			}, "读取世界书超时，请重试");
 			if (!a || !i() || !this.findWorldInfo()?.classList.contains("openDrawer")) return;
-			let o = Hd(a);
+			let o = Jd(a);
 			p = Promise.resolve().then(async () => {
 				this.slowWriteTimer = this.window.setTimeout(() => {
 					i() && this.window.toastr?.info?.("宿主仍在保存这本世界书。可以切换到其他书，保存结束后再编辑这本书。");
-				}, Ud), await e.saveWorldInfo(t, a, !0), this.window.clearTimeout(this.slowWriteTimer);
+				}, Yd), await e.saveWorldInfo(t, a, !0), this.window.clearTimeout(this.slowWriteTimer);
 				let n = "无法确认世界书已保存，请重新加载酒馆后核对条目";
-				if (Hd(await Wd((e) => r(e, n), n)) !== o) throw Error(n);
-			}), pf.set(t, p), await p;
+				if (Jd(await Xd((e) => r(e, n), n)) !== o) throw Error(n);
+			}), Ef.set(t, p), await p;
 		} catch (e) {
-			console.error("[现代化界面] 世界书批量删除失败", e), i() && toastr.error(`删除世界书条目失败：${bf(e)}`);
+			console.error("[现代化界面] 世界书批量删除失败", e), i() && toastr.error(`删除世界书条目失败：${Nf(e)}`);
 			return;
 		} finally {
-			this.window.clearTimeout(this.slowWriteTimer), p && pf.delete(t), this.deletingWorldName = void 0, this.mounted && this.syncWorldAvailability();
+			this.window.clearTimeout(this.slowWriteTimer), p && Ef.delete(t), this.deletingWorldName = void 0, this.mounted && this.syncWorldAvailability();
 		}
 		if (i()) {
 			this.clearSelection(), this.clearSelectedEntries();
@@ -8428,15 +8627,18 @@ var op = class {
 		}
 	}
 };
-function sp(e) {
+function Tp(e) {
 	let t = U(), n = W(), r, i, a = null, o = 0, s = [], c = () => t.querySelector("#WorldInfo"), l = () => {
 		for (let e of s) n.clearTimeout(e);
 		s = [];
 	}, u = () => {
-		let e = r?.destroy() ?? !1;
+		let e = r?.destroy() ?? {
+			wasMounted: !1,
+			worldName: ""
+		};
 		return r = void 0, e;
 	}, d = (t, n) => {
-		!t || !n ? (i?.destroy(), i = void 0) : i ? i.setEnabled(n) : i = Bd({
+		!t || !n ? (i?.destroy(), i = void 0) : i ? i.setEnabled(n) : i = Kd({
 			enabled: n,
 			onEnabledChange: (t) => {
 				e.settings.modernWorldSelect = t;
@@ -8447,9 +8649,15 @@ function sp(e) {
 		let n = e.is_active && e.settings.modernWorldInfoEditor, i = c();
 		i !== a && u(), b(i);
 		let s = i?.classList.contains("openDrawer") ?? !1;
-		i?.classList.toggle(Gd, n && (s || !!r)), n && s ? (r ??= new op(), r.mount()) : n ? r?.closeMobileDetail() : u() && cp(t), d(n, e.settings.modernWorldSelect);
+		if (i?.classList.toggle(af, n && (s || !!r)), n && s) r ??= new wp(), r.mount();
+		else if (n) r?.closeMobileDetail();
+		else {
+			let { wasMounted: e, worldName: n } = u();
+			e && Ep(t, n);
+		}
+		d(n, e.settings.modernWorldSelect);
 	}, p = (e) => {
-		if (Sf(e.target)?.closest("#WIDrawerIcon, .drawer-toggle:has(#WIDrawerIcon), [data-target=\"WorldInfo\"]")) {
+		if (Ff(e.target)?.closest("#WIDrawerIcon, .drawer-toggle:has(#WIDrawerIcon), [data-target=\"WorldInfo\"]")) {
 			m(), l();
 			for (let e of [120, 260]) {
 				let t = n.setTimeout(() => {
@@ -8471,11 +8679,12 @@ function sp(e) {
 		"world_popup",
 		"world_create_button",
 		"world_popup_entries_list",
+		"world_info_pagination",
 		"world_editor_select"
 	]), v = (e) => {
 		if (e.nodeType !== 1) return !1;
 		let t = e;
-		return g.has(t.id) ? !0 : t.closest("#chat, #toast-container") ? !1 : t.firstElementChild ? t.querySelector("#WorldInfo, #wi-holder, #wiTopBlock, #WIMultiSelector, #world_info, #world_popup, #world_create_button, #world_popup_entries_list, #world_editor_select") !== null : !1;
+		return g.has(t.id) ? !0 : t.closest("#chat, #toast-container") ? !1 : t.firstElementChild ? t.querySelector("#WorldInfo, #wi-holder, #wiTopBlock, #WIMultiSelector, #world_info, #world_popup, #world_create_button, #world_popup_entries_list, #world_info_pagination, #world_editor_select") !== null : !1;
 	}, y = new n.MutationObserver((e) => {
 		for (let t of e) if (!(t.target.nodeType === 1 && t.target.closest("#chat, #toast-container"))) {
 			for (let e of t.addedNodes) if (v(e)) {
@@ -8504,57 +8713,59 @@ function sp(e) {
 		e.settings.modernWorldSelect
 	], m, { immediate: !0 });
 	return { destroy() {
-		x(), h?.disconnect(), y.disconnect(), t.removeEventListener("click", p, !0), l(), o &&= (n.cancelAnimationFrame(o), 0), c()?.classList.remove(Gd), i?.destroy(), i = void 0, u() && cp(t);
+		x(), h?.disconnect(), y.disconnect(), t.removeEventListener("click", p, !0), l(), o &&= (n.cancelAnimationFrame(o), 0), c()?.classList.remove(af), i?.destroy(), i = void 0;
+		let { wasMounted: e, worldName: r } = u();
+		e && Ep(t, r);
 	} };
 }
-function cp(e) {
-	let t = vf(e);
-	if (t) try {
-		SillyTavern.getContext().reloadWorldInfoEditor(t, !0);
+function Ep(e, t = "") {
+	let n = jf(e) || t;
+	if (n) try {
+		SillyTavern.getContext().reloadWorldInfoEditor(n, !0);
 	} catch (e) {
 		console.error("[现代化界面] 恢复原生世界书编辑器失败", e), toastr.error("恢复原生世界书编辑器失败，请手动刷新");
 	}
 }
 // src/index.ts
-var lp = "th-modern-enabled", up = "th-modern-persona-management", dp = "th-modern-two-column", fp = "th-modern-three-column", pp = "th-modern-docked-drawer", mp = "th-modern-main-fill", hp = "th-modern-floating-input", gp = "th-modern-single-line-input", _p = "th-modern-reduce-motion", vp = "th-modern-reduce-advanced-effects", yp = "th-modern-sidebar-collapsed", bp = "th-modern-auto-collapse", xp = "th-modern-sidebar-temp-expanded", Sp = "th-modern-resizing", Cp = "th-modern-drawer-fullscreen", wp = "th-modern-drawer-open", Tp = "th-modern-drawer-switching", Ep = "th-modern-quick-replies-collapsed", Dp = "th-modern-sidebar", Op = "th-modern-sidebar-resize-handle", kp = "th-modern-overlay-resize-handle", Ap = "th-modern-quick-reply-toggle", jp = "th-modern-topbar-label", Mp = "th-modern-drawer-titlebar", Np = "th-modern-drawer-title", Pp = "th-modern-drawer-actions", Fp = "th-modern-drawer-close", Ip = "th-modern-drawer-fullscreen-toggle", Lp = "th-modern-drawer-fullscreen-content", Rp = "th-modern-drawer-active", zp = "thModernFullscreenPinned", Bp = "thModernFullscreenWasPinned", Vp = "thModernDockedPinned", Hp = "thModernDockedWasPinned", Up = "th-modern-api-source-group", Wp = "th-modern-api-footer", Gp = "SillyTavern", Kp = "TavernHelper.modernLayout.dispose", qp = "TavernHelper.modernLayout.runtimes", Jp = "TavernHelper.modernLayout.sidebarCollapsed", Yp = "TavernHelper.modernLayout.recentCollapsed", Xp = "(min-width: 900px) and (max-width: 1199.98px)", Zp = "(min-width: 900px)", Qp = 320, $p = 460, em = 720, tm = 24, nm = 480, rm = 1e3, im = "--th-modern-left-nav-height", am = "--th-modern-input-height", om = "--th-modern-input-stack-offset", sm = "--th-modern-quick-reply-max-height", cm = "--th-modern-quick-reply-reserve-height", lm = 66, um = 240, dm = 44, fm = 12, pm = "modern-ui", mm = "0.4.0", hm = !1, gm = !1;
-function _m(e, t, n, r) {
+var Dp = "th-modern-enabled", Op = "th-modern-persona-management", kp = "th-modern-two-column", Ap = "th-modern-three-column", jp = "th-modern-docked-drawer", Mp = "th-modern-main-fill", Np = "th-modern-floating-input", Pp = "th-modern-single-line-input", Fp = "th-modern-reduce-motion", Ip = "th-modern-reduce-advanced-effects", Lp = "th-modern-sidebar-collapsed", Rp = "th-modern-auto-collapse", zp = "th-modern-sidebar-temp-expanded", Bp = "th-modern-resizing", Vp = "th-modern-drawer-fullscreen", Hp = "th-modern-drawer-open", Up = "th-modern-drawer-switching", Wp = "th-modern-quick-replies-collapsed", Gp = "th-modern-sidebar", Kp = "th-modern-sidebar-resize-handle", qp = "th-modern-overlay-resize-handle", Jp = "th-modern-quick-reply-toggle", Yp = "th-modern-topbar-label", Xp = "th-modern-drawer-titlebar", Zp = "th-modern-drawer-title", Qp = "th-modern-drawer-actions", $p = "th-modern-drawer-close", em = "th-modern-drawer-fullscreen-toggle", tm = "th-modern-drawer-fullscreen-content", nm = "th-modern-drawer-active", rm = "thModernFullscreenPinned", im = "thModernFullscreenWasPinned", am = "thModernDockedPinned", om = "thModernDockedWasPinned", sm = "th-modern-api-source-group", cm = "th-modern-api-footer", lm = "SillyTavern", um = "TavernHelper.modernLayout.dispose", dm = "TavernHelper.modernLayout.runtimes", fm = "TavernHelper.modernLayout.sidebarCollapsed", pm = "TavernHelper.modernLayout.recentCollapsed", mm = "(min-width: 900px) and (max-width: 1199.98px)", hm = "(min-width: 900px)", gm = 320, _m = 460, vm = 720, ym = 24, bm = 480, xm = 1e3, Sm = "--th-modern-left-nav-height", Cm = "--th-modern-input-height", wm = "--th-modern-input-stack-offset", Tm = "--th-modern-quick-reply-max-height", Em = "--th-modern-quick-reply-reserve-height", Dm = 66, Om = 240, km = 44, Am = 12, jm = "modern-ui", Mm = "0.4.1", Nm = !1, Pm = !1;
+function Fm(e, t, n, r) {
 	return typeof e != "number" || !Number.isFinite(e) ? r : Math.min(Math.max(e, t), n);
 }
-function vm() {
+function Im() {
 	let e = U();
 	return e.body ? [e.documentElement, e.body] : [e.documentElement];
 }
-function ym(e) {
-	return ru(e, !1);
+function Lm(e) {
+	return lu(e, !1);
 }
-function bm(e, t) {
-	let n = iu(e, t);
-	n.ok || console.warn(`[${bl}] 保存浏览器状态失败。`, n.error);
+function Rm(e, t) {
+	let n = uu(e, t);
+	n.ok || console.warn(`[${El}] 保存浏览器状态失败。`, n.error);
 }
-function xm(e, t) {
-	vm().forEach((n) => {
+function zm(e, t) {
+	Im().forEach((n) => {
 		n.style.getPropertyValue(e) !== t && n.style.setProperty(e, t);
 	});
 }
 function Q(e) {
-	vm().forEach((t) => {
+	Im().forEach((t) => {
 		t.style.getPropertyValue(e) && t.style.removeProperty(e);
 	});
 }
-function Sm(e, t) {
+function Bm(e, t) {
 	let n = Number.parseFloat(e);
 	return Number.isFinite(n) ? n : t;
 }
-function Cm(e, t, n) {
+function Vm(e, t, n) {
 	e.forEach((e) => {
 		e.style.getPropertyValue(t) !== n && e.style.setProperty(t, n);
 	});
 }
-function wm(e, t) {
+function Hm(e, t) {
 	let n = $("<button>").attr({
 		type: "button",
 		title: e.date_long ? `${e.char_name} - ${e.chat_name}\n${e.date_long}` : `${e.char_name} - ${e.chat_name}`
-	}).addClass("th-modern-recent-chat").toggleClass("is-current", $l(e)).on("click", () => t(e)), r = $("<span>").addClass("th-modern-recent-avatar");
+	}).addClass("th-modern-recent-chat").toggleClass("is-current", au(e)).on("click", () => t(e)), r = $("<span>").addClass("th-modern-recent-avatar");
 	$("<img>").attr({
 		src: e.char_thumbnail || "img/ai4.png",
 		alt: e.char_name || "聊天头像"
@@ -8564,39 +8775,39 @@ function wm(e, t) {
 	let a = $("<span>").addClass("th-modern-recent-meta");
 	return $("<span>").text(e.date_short ?? "").appendTo(a), $("<span>").text(`${e.chat_items ?? 0} 条`).appendTo(a), n.append(r, i, a);
 }
-async function Tm(e, t, n) {
-	let r = Zl(e.chat_name ?? e.file_name);
+async function Um(e, t, n) {
+	let r = ru(e.chat_name ?? e.file_name);
 	if (!r) throw Error("最近聊天缺少聊天文件名。");
 	let i = W?.() ?? window, a = J(), o = i.SillyTavern?.saveSettingsDebounced ?? a?.saveSettingsDebounced ?? i.saveSettingsDebounced, s = i.SillyTavern?.openGroupChat ?? a?.openGroupChat ?? i.openGroupChat, c = i.SillyTavern?.selectCharacterById ?? a?.selectCharacterById ?? i.selectCharacterById, l = i.SillyTavern?.openCharacterChat ?? a?.openCharacterChat ?? i.openCharacterChat;
 	if (e.is_group && e.group) {
-		if (!Gl(e.group)) throw Error("未找到对应群组。");
+		if (!Zl(e.group)) throw Error("未找到对应群组。");
 		if (String(J().groupId ?? "") !== e.group) {
 			let r = await t.openGroupById(e.group);
 			if (n(), !r && String(J().groupId ?? "") !== e.group) throw Error("群组切换被聊天保存或生成状态阻止。");
 		}
 		if (String(J().groupId ?? "") !== e.group) throw Error("群组未能正确激活。");
-		if (t.setActiveGroup(e.group), o?.(), Zl(J().getCurrentChatId?.()) !== r && (await s?.(e.group, r), n()), String(J().groupId ?? "") !== e.group || Zl(J().getCurrentChatId?.()) !== r) throw Error("群组聊天不存在或未能正确打开。");
+		if (t.setActiveGroup(e.group), o?.(), ru(J().getCurrentChatId?.()) !== r && (await s?.(e.group, r), n()), String(J().groupId ?? "") !== e.group || ru(J().getCurrentChatId?.()) !== r) throw Error("群组聊天不存在或未能正确打开。");
 	} else if (e.avatar) {
 		let i = () => {
 			let e = J().characters;
-			return Array.isArray(e) ? e : Hl();
+			return Array.isArray(e) ? e : Jl();
 		}, a = i().findIndex((t) => t?.avatar === e.avatar);
 		if (a === -1) throw Error("未找到对应角色。");
-		if (!await Ql(e.avatar, r)) throw n(), Error("角色聊天已不存在。");
+		if (!await iu(e.avatar, r)) throw n(), Error("角色聊天已不存在。");
 		if (n(), a = i().findIndex((t) => t?.avatar === e.avatar), a === -1) throw Error("角色已不存在。");
 		await c?.(a), n();
 		let s = i()[Number(J().characterId)];
 		if (J().groupId || s?.avatar !== e.avatar) throw Error("角色切换被聊天保存或生成状态阻止。");
-		if (t.setActiveCharacter(e.avatar), o?.(), Zl(J().getCurrentChatId?.()) !== r) {
-			if (!await Ql(e.avatar, r)) throw n(), Error("角色聊天已不存在。");
+		if (t.setActiveCharacter(e.avatar), o?.(), ru(J().getCurrentChatId?.()) !== r) {
+			if (!await iu(e.avatar, r)) throw n(), Error("角色聊天已不存在。");
 			if (n(), J().groupId || i()[Number(J().characterId)]?.avatar !== e.avatar) throw Error("角色已不再处于激活状态。");
 			t.setActiveCharacter(e.avatar), await l?.(r), n();
 		}
 		let u = i()[Number(J().characterId)];
-		if (J().groupId || u?.avatar !== e.avatar || Zl(J().getCurrentChatId?.()) !== r) throw Error("角色聊天未能正确打开。");
+		if (J().groupId || u?.avatar !== e.avatar || ru(J().getCurrentChatId?.()) !== r) throw Error("角色聊天未能正确打开。");
 	} else throw Error("最近聊天缺少角色或群组标识。");
 }
-function Em(e, t) {
+function Wm(e, t) {
 	let n = String(e ?? "").replace(/\s+/g, " ").trim();
 	if (n) {
 		if (t === "version") {
@@ -8607,20 +8818,20 @@ function Em(e, t) {
 		if (!(!n || n.length > 64 || n.includes("://"))) return n;
 	}
 }
-function Dm(e = U()) {
+function Gm(e = U()) {
 	for (let t of [
 		".welcomeHeaderVersionDisplay",
 		"#version_display_welcome",
 		"#version_display"
 	]) {
-		let n = Em(e.querySelector(t)?.textContent, "version");
+		let n = Wm(e.querySelector(t)?.textContent, "version");
 		if (n) return n;
 	}
-	return Em(e.querySelector("meta[name=\"application-name\"]")?.content, "plain") || Em(e.querySelector(".welcomePanel .welcomeHeaderLogo")?.alt, "logo") || (Em(e.title, "plain") ?? Gp);
+	return Wm(e.querySelector("meta[name=\"application-name\"]")?.content, "plain") || Wm(e.querySelector(".welcomePanel .welcomeHeaderLogo")?.alt, "logo") || (Wm(e.title, "plain") ?? lm);
 }
-function Om(e) {
-	let t = W(), n = U(), r = $("<div>").attr("id", Dp).addClass("th-modern-sidebar recentChat"), i = $("<div>").addClass("th-modern-sidebar-brand"), a = $("<span>").addClass("th-modern-brand-main").appendTo(i), o = $("<img>").addClass("th-modern-brand-logo welcomeHeaderLogo").attr("src", "img/logo.png").appendTo(a), s = $("<span>").addClass("th-modern-brand-name").appendTo(a), c = () => {
-		let e = Dm(n);
+function Km(e) {
+	let t = W(), n = U(), r = $("<div>").attr("id", Gp).addClass("th-modern-sidebar recentChat"), i = $("<div>").addClass("th-modern-sidebar-brand"), a = $("<span>").addClass("th-modern-brand-main").appendTo(i), o = $("<img>").addClass("th-modern-brand-logo welcomeHeaderLogo").attr("src", "img/logo.png").appendTo(a), s = $("<span>").addClass("th-modern-brand-name").appendTo(a), c = () => {
+		let e = Gm(n);
 		s.text(e), o.attr("alt", `${e} Logo`);
 	};
 	c();
@@ -8641,7 +8852,7 @@ function Om(e) {
 		type: "button",
 		title: "折叠侧边栏",
 		"aria-pressed": "false"
-	}).addClass("th-modern-icon-button th-modern-sidebar-toggle fa-solid fa-chevron-left").appendTo(i), d = $("<section>").addClass("th-modern-recent-section"), f = `${Dp}-recent-list`, p = $("<div>").addClass("th-modern-section-header"), m = $("<span>").addClass("th-modern-section-actions"), h = $("<button>").attr({
+	}).addClass("th-modern-icon-button th-modern-sidebar-toggle fa-solid fa-chevron-left").appendTo(i), d = $("<section>").addClass("th-modern-recent-section"), f = `${Gp}-recent-list`, p = $("<div>").addClass("th-modern-section-header"), m = $("<span>").addClass("th-modern-section-actions"), h = $("<button>").attr({
 		type: "button",
 		title: "折叠最近聊天",
 		"aria-controls": f,
@@ -8649,9 +8860,9 @@ function Om(e) {
 	}).addClass("th-modern-section-title th-modern-recent-toggle"), g = $("<span>").attr("aria-hidden", "true").addClass("th-modern-icon-button th-modern-recent-collapse fa-solid fa-chevron-up").appendTo(h);
 	$("<span>").addClass("th-modern-section-label").text("最近聊天").appendTo(h);
 	let v = (e, t = !0) => {
-		$(U().body).toggleClass(yp, e), $(U().body).removeClass(xp), r.toggleClass("is-collapsed", e), y(), t && bm(Jp, e);
+		$(U().body).toggleClass(Lp, e), $(U().body).removeClass(zp), r.toggleClass("is-collapsed", e), y(), t && Rm(fm, e);
 	}, y = () => {
-		let e = U().body, t = e.classList.contains(yp), n = e.classList.contains(bp) && !e.classList.contains(xp), r = t || n;
+		let e = U().body, t = e.classList.contains(Lp), n = e.classList.contains(Rp) && !e.classList.contains(zp), r = t || n;
 		u.toggleClass("fa-chevron-left", !r).toggleClass("fa-chevron-right", r).attr({
 			title: r ? "展开侧边栏" : "折叠侧边栏",
 			"aria-pressed": String(r)
@@ -8661,14 +8872,14 @@ function Om(e) {
 		d.toggleClass("is-collapsed", e), h.attr({
 			title: n,
 			"aria-expanded": String(!e)
-		}), g.toggleClass("fa-chevron-up", !e).toggleClass("fa-chevron-down", e), t && bm(Yp, e);
+		}), g.toggleClass("fa-chevron-up", !e).toggleClass("fa-chevron-down", e), t && Rm(pm, e);
 	}, x = () => {
 		b(!d.hasClass("is-collapsed"));
 	};
 	u.on("click", (e) => {
 		e.preventDefault(), e.stopPropagation();
 		let t = U().body;
-		t.classList.contains(bp) && !t.classList.contains(yp) ? (t.classList.toggle(xp), y()) : v(!t.classList.contains(yp));
+		t.classList.contains(Rp) && !t.classList.contains(Lp) ? (t.classList.toggle(zp), y()) : v(!t.classList.contains(Lp));
 	}), h.on("click", (e) => {
 		e.preventDefault(), x();
 	});
@@ -8685,34 +8896,34 @@ function Om(e) {
 	return w.observe(U().body, {
 		attributes: !0,
 		attributeFilter: ["class"]
-	}), v(ym(Jp), !1), b(ym(Yp), !1), y(), {
+	}), v(Lm(fm), !1), b(Lm(pm), !1), y(), {
 		$list: C,
 		destroy: () => {
-			w.disconnect(), l.disconnect(), $(U().body).removeClass(yp), r.remove();
+			w.disconnect(), l.disconnect(), $(U().body).removeClass(Lp), r.remove();
 		}
 	};
 }
-function km(e) {
+function qm(e) {
 	e.empty().append($("<div>").addClass("th-modern-recent-state").text("正在读取最近聊天..."));
 }
-function Am(e, t) {
+function Jm(e, t) {
 	let n = t instanceof Error ? t.message : String(t);
 	e.empty().append($("<div>").addClass("th-modern-recent-state").text(`读取失败：${n}`));
 }
-function jm(e) {
-	let t = zl(), n, r = 0, i = 0, a = !1, o = !1, s = !1, c = (t) => {
+function Ym(e) {
+	let t = Gl(), n, r = 0, i = 0, a = !1, o = !1, s = !1, c = (t) => {
 		a = t, e.toggleClass("is-navigating", t).attr("aria-busy", String(t)), e.find("button").prop("disabled", t);
 	}, l = (e) => {
-		if (s || a || $l(e)) return;
+		if (s || a || au(e)) return;
 		let n = ++i, r = () => {
 			if (s || n !== i) throw new DOMException("导航已取消。", "AbortError");
 		};
 		c(!0), t.get().then(async (t) => {
-			r(), await Tm(e, t, r);
+			r(), await Um(e, t, r);
 		}).catch((e) => {
-			if (Bl(e)) return;
+			if (Kl(e)) return;
 			let t = e instanceof Error ? e.message : String(e);
-			toastr.error(`打开最近聊天失败：${t}`, bl), console.error(`[${bl}] 打开最近聊天失败。`, e);
+			toastr.error(`打开最近聊天失败：${t}`, El), console.error(`[${El}] 打开最近聊天失败。`, e);
 		}).finally(() => {
 			!s && n === i && c(!1);
 		});
@@ -8722,12 +8933,12 @@ function jm(e) {
 			if (s) return;
 			n?.abort(), n = new AbortController();
 			let t = ++r;
-			o || km(e), Xl(n.signal).then((n) => {
+			o || qm(e), nu(n.signal).then((n) => {
 				s || t !== r || (o = !0, e.empty().removeAttr("title"), n.length === 0 ? e.append($("<div>").addClass("th-modern-recent-state").text("暂无最近聊天")) : (n.forEach((t) => {
-					e.append(wm(t, l));
+					e.append(Hm(t, l));
 				}), a && c(!0)));
 			}).catch((n) => {
-				s || t !== r || Bl(n) || (o ? e.attr("title", `刷新最近聊天失败：${n instanceof Error ? n.message : String(n)}`) : Am(e, n));
+				s || t !== r || Kl(n) || (o ? e.attr("title", `刷新最近聊天失败：${n instanceof Error ? n.message : String(n)}`) : Jm(e, n));
 			});
 		},
 		destroy: () => {
@@ -8735,83 +8946,83 @@ function jm(e) {
 		}
 	};
 }
-function Mm(e) {
+function Xm(e) {
 	let t = e.children(".drawer-icon").first();
 	return String(t.attr("title") || e.attr("title") || e.text()).trim();
 }
-function Nm() {
-	return U().querySelector(`#top-settings-holder > .drawer > .drawer-content.${Lp}`) ?? void 0;
+function Zm() {
+	return U().querySelector(`#top-settings-holder > .drawer > .drawer-content.${tm}`) ?? void 0;
 }
-function Pm() {
-	let e = Nm();
-	$(`.${Ip}`, U()).each((t, n) => {
-		let r = hm && !!(e && $(n).closest(".drawer-content")[0] === e);
+function Qm() {
+	let e = Zm();
+	$(`.${em}`, U()).each((t, n) => {
+		let r = Nm && !!(e && $(n).closest(".drawer-content")[0] === e);
 		$(n).toggleClass("is-fullscreen", r).toggleClass("fa-expand", !r).toggleClass("fa-compress", r).attr({
 			title: r ? "恢复面板宽度" : "全屏显示面板",
 			"aria-label": r ? "恢复面板宽度" : "全屏显示面板"
 		});
 	});
 }
-function Fm(e) {
+function $m(e) {
 	let t = U(), n = e === void 0 ? !!t.querySelector("#top-settings-holder > .drawer > .drawer-content.openDrawer") : e.length > 0;
-	t.body.classList.contains(wp) !== n && t.body.classList.toggle(wp, n);
+	t.body.classList.contains(Hp) !== n && t.body.classList.toggle(Hp, n);
 }
-function Im(e) {
-	if (e.dataset[Hp] === void 0) {
+function eh(e) {
+	if (e.dataset[om] === void 0) {
 		let t = e.classList.contains("pinnedOpen");
-		e.dataset[Hp] = String(t), t || (e.dataset[Vp] = "true");
+		e.dataset[om] = String(t), t || (e.dataset[am] = "true");
 	}
 	e.classList.add("pinnedOpen");
 }
-function Lm(e) {
-	if (e.dataset[Hp] === void 0) return;
-	let t = e.dataset[Hp] === "true";
-	e.dataset[Vp] === "true" ? e.classList.remove("pinnedOpen") : t && e.classList.add("pinnedOpen"), delete e.dataset[Vp], delete e.dataset[Hp];
+function th(e) {
+	if (e.dataset[om] === void 0) return;
+	let t = e.dataset[om] === "true";
+	e.dataset[am] === "true" ? e.classList.remove("pinnedOpen") : t && e.classList.add("pinnedOpen"), delete e.dataset[am], delete e.dataset[om];
 }
-function Rm(e) {
-	let t = U(), n = t.body.classList.contains(pp), r = new Set(e);
+function nh(e) {
+	let t = U(), n = t.body.classList.contains(jp), r = new Set(e);
 	t.querySelectorAll("#top-settings-holder > .drawer > .drawer-content").forEach((e) => {
-		n && r.has(e) ? Im(e) : e.classList.contains(Lp) || Lm(e);
+		n && r.has(e) ? eh(e) : e.classList.contains(tm) || th(e);
 	});
 }
-function zm() {
-	let e = Nm();
+function rh() {
+	let e = Zm();
 	if (e) {
-		let t = e.dataset[Bp] === "true", n = e.dataset[Bp] === void 0 || !t;
-		$(e).removeClass(Lp), n ? $(e).removeClass("pinnedOpen") : t && $(e).addClass("pinnedOpen"), delete e.dataset[zp], delete e.dataset[Bp];
+		let t = e.dataset[im] === "true", n = e.dataset[im] === void 0 || !t;
+		$(e).removeClass(tm), n ? $(e).removeClass("pinnedOpen") : t && $(e).addClass("pinnedOpen"), delete e.dataset[rm], delete e.dataset[im];
 	}
-	U().body.classList.remove(Cp), Fm();
+	U().body.classList.remove(Vp), $m();
 }
-function Bm() {
-	hm = !1, zm(), Pm();
+function ih() {
+	Nm = !1, rh(), Qm();
 }
-function Vm(e) {
-	let t = Nm();
-	if (t && t !== e && zm(), !(e instanceof (U().defaultView ?? window).HTMLElement)) return;
+function ah(e) {
+	let t = Zm();
+	if (t && t !== e && rh(), !(e instanceof (U().defaultView ?? window).HTMLElement)) return;
 	let n = U().body, r = $(e);
-	if (e.dataset[Bp] === void 0) {
+	if (e.dataset[im] === void 0) {
 		let t = r.hasClass("pinnedOpen");
-		e.dataset[Bp] = String(t), t || (e.dataset[zp] = "true");
+		e.dataset[im] = String(t), t || (e.dataset[rm] = "true");
 	}
-	r.addClass(`${Lp} pinnedOpen openDrawer`).removeClass("closedDrawer");
+	r.addClass(`${tm} pinnedOpen openDrawer`).removeClass("closedDrawer");
 	let i = r.closest(".drawer").find(".drawer-icon").first();
-	i.hasClass("closedIcon") && i.removeClass("closedIcon").addClass("openIcon"), n.classList.add(Cp), Fm([e]), n.classList.contains(bp) && !n.classList.contains(yp) && n.classList.add(xp), Pm();
+	i.hasClass("closedIcon") && i.removeClass("closedIcon").addClass("openIcon"), n.classList.add(Vp), $m([e]), n.classList.contains(Rp) && !n.classList.contains(Lp) && n.classList.add(zp), Qm();
 }
-function Hm(e, t) {
-	hm = t, t ? Vm(e) : Bm();
+function oh(e, t) {
+	Nm = t, t ? ah(e) : ih();
 }
-function Um(e, t) {
-	Nm() === e && zm();
+function sh(e, t) {
+	Zm() === e && rh();
 	let n = $(e);
 	if (n.hasClass("openDrawer")) {
-		if (Lm(e), t?.useNativeToggle && !gm) {
+		if (th(e), t?.useNativeToggle && !Pm) {
 			let t = e.closest(".drawer"), n = t?.querySelector(":scope > .drawer-toggle") ?? t?.querySelector(".drawer-toggle"), r = n?.querySelector(".drawer-icon") ?? n;
 			if (r) {
-				gm = !0;
+				Pm = !0;
 				try {
 					r.click();
 				} finally {
-					gm = !1;
+					Pm = !1;
 				}
 			}
 		}
@@ -8820,148 +9031,164 @@ function Um(e, t) {
 			let e = n.closest(".drawer").find(".drawer-icon").first();
 			e.hasClass("openIcon") && e.removeClass("openIcon").addClass("closedIcon");
 		}
-		Fm();
+		$m();
 	}
 }
-function Wm(e) {
-	let t = U(), n = t.defaultView ?? window, r = /* @__PURE__ */ new Map(), i = 0, a, o = 0, s, c = (e, n) => {
-		n?.classList.contains("openDrawer") ? s = n : s?.isConnected && s.classList.contains("openDrawer") || (s = e[e.length - 1]);
+function ch(e) {
+	let t = U(), n = t.defaultView ?? window, r = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Set(), a = /* @__PURE__ */ new Set(), o = /* @__PURE__ */ new Map(), s = 0, c, l = 0, u, d = (e, t, n) => {
+		if (e.parentElement === t) return;
+		o.get(e)?.();
+		let r = e.ownerDocument.createComment("th-modern-drawer-help");
+		e.before(r), n === "prepend" ? t.prepend(e) : t.append(e), o.set(e, () => {
+			r.parentNode && r.parentNode.insertBefore(e, r), r.remove(), o.delete(e);
+		});
+	}, f = (e, n) => {
+		n?.classList.contains("openDrawer") ? u = n : u?.isConnected && u.classList.contains("openDrawer") || (u = e[e.length - 1]);
 		let r = e.length > 1;
-		t.querySelectorAll("#top-settings-holder > .drawer > .drawer-content").forEach((e) => e.classList.toggle(Rp, r && e === s));
-	}, l = () => {
-		o !== 0 && (n.clearTimeout(o), o = 0), a = void 0, t.body.classList.remove(Tp);
-	}, u = (e) => {
-		a = e, t.body.classList.add(Tp), o !== 0 && n.clearTimeout(o), o = n.setTimeout(() => {
-			o = 0, a = void 0, t.body.classList.remove(Tp), Fm();
-		}, rm);
-	}, d = () => {
-		i === 0 && (i = n.requestAnimationFrame(() => {
-			i = 0, f();
+		t.querySelectorAll("#top-settings-holder > .drawer > .drawer-content").forEach((e) => e.classList.toggle(nm, r && e === u));
+	}, p = () => {
+		l !== 0 && (n.clearTimeout(l), l = 0), c = void 0, t.body.classList.remove(Up);
+	}, m = (e) => {
+		c = e, t.body.classList.add(Up), l !== 0 && n.clearTimeout(l), l = n.setTimeout(() => {
+			l = 0, c = void 0, t.body.classList.remove(Up), $m();
+		}, xm);
+	}, h = () => {
+		s === 0 && (s = n.requestAnimationFrame(() => {
+			s = 0, g();
 		}));
-	}, f = () => {
-		let e = Nm(), n = Array.from(t.querySelectorAll("#top-settings-holder > .drawer > .drawer-content.openDrawer"));
-		if (c(n), Rm(n), Fm(n), a && (!a.isConnected || a.classList.contains("openDrawer")) && l(), !e) {
-			if (t.body.classList.contains(Cp) && t.body.classList.remove(Cp), hm && n[0]) {
-				Vm(n[0]);
+	}, g = () => {
+		let e = Zm(), n = Array.from(t.querySelectorAll("#top-settings-holder > .drawer > .drawer-content.openDrawer"));
+		if (f(n), nh(n), $m(n), c && (!c.isConnected || c.classList.contains("openDrawer")) && p(), !e) {
+			if (t.body.classList.contains(Vp) && t.body.classList.remove(Vp), Nm && n[0]) {
+				ah(n[0]);
 				return;
 			}
-			Pm();
+			Qm();
 			return;
 		}
 		if (!e.isConnected || !e.classList.contains("openDrawer")) {
-			zm(), hm && n[0] ? Vm(n[0]) : Pm();
+			rh(), Nm && n[0] ? ah(n[0]) : Qm();
 			return;
 		}
 		let r = n.find((t) => t !== e);
-		r && (zm(), Um(e), hm ? Vm(r) : Pm());
-	}, p = () => {
+		r && (rh(), sh(e), Nm ? ah(r) : Qm());
+	}, v = () => {
 		$("#top-settings-holder .drawer-toggle").each((e, t) => {
-			let n = $(t), i = Mm(n);
-			if (i) {
-				let e = t, a = r.get(e);
-				a ? a.written = i : r.set(e, {
+			let n = $(t), a = Xm(n);
+			if (a) {
+				let e = t, i = r.get(e);
+				i ? i.written = a : r.set(e, {
 					title: e.getAttribute("title"),
 					ariaLabel: e.getAttribute("aria-label"),
-					written: i
+					written: a
 				}), n.attr({
-					title: i,
-					"aria-label": i
+					title: a,
+					"aria-label": a
 				});
 			}
-			n.children(`.${jp}`).length > 0 || i && $("<span>").addClass(jp).text(i).appendTo(n);
+			if (n.children(`.${Yp}`).length > 0 || !a) return;
+			let o = $("<span>").addClass(Yp).text(a).appendTo(n);
+			o[0] && i.add(o[0]);
 		});
 		let e = ".notes-link, .help_button, .help-button, a:has(.note-link-span), a[href*=\"docs.sillytavern.app\"], .note-link-span, [title*=\"帮助\"], [title*=\"Help\"]", t = (t) => {
-			let n = t.find(e).not(`.${Mp} *`);
+			let n = t.find(e).not(`.${Xp} *`);
 			if (n.length === 0) return $();
 			let r = n.first(), i = r.closest("a, button, .notes-link, .help_button");
 			return i.length > 0 ? i : r;
 		};
 		$("#top-settings-holder .drawer-content").each((n, r) => {
-			let i = $(r), a = i.attr("id"), o = a !== "WorldInfo" && a !== "rm_extensions_block", s = i.children(`.${Mp}`), c = s.first();
-			if (s.slice(1).remove(), c.length > 0) {
-				let n = c.find(`.${Pp}`).first();
-				if (!o) n.find(e).remove();
-				else if (!(n.find(e).length > 0)) {
+			let i = $(r), s = i.attr("id"), c = s !== "WorldInfo" && s !== "rm_extensions_block", l = i.children(`.${Xp}`), u = l.first();
+			if (l.slice(1).remove(), u.length > 0) {
+				u[0] && a.add(u[0]);
+				let n = u.find(`.${Qp}`).first();
+				if (!c) n.find(e).each((e, t) => {
+					o.get(t)?.();
+				});
+				else if (!(n.find(e).length > 0) && n[0]) {
 					let e = t(i);
-					e.length > 0 && n.prepend(e);
+					e[0] && d(e[0], n[0], "prepend");
 				}
 				return;
 			}
-			let l = Mm(i.closest(".drawer").children(".drawer-toggle").first()), u = $("<div>").addClass(Mp);
-			$("<span>").addClass(Np).text(l || "菜单").appendTo(u);
-			let d = $("<div>").addClass(Pp).appendTo(u);
-			if (o) {
+			let f = Xm(i.closest(".drawer").children(".drawer-toggle").first()), p = $("<div>").addClass(Xp);
+			p[0] && a.add(p[0]), $("<span>").addClass(Zp).text(f || "菜单").appendTo(p);
+			let m = $("<div>").addClass(Qp).appendTo(p);
+			if (c && m[0]) {
 				let e = t(i);
-				e.length > 0 && d.append(e);
+				e[0] && d(e[0], m[0], "append");
 			}
 			$("<button>").attr({
 				type: "button",
 				title: "全屏显示面板",
 				"aria-label": "全屏显示面板"
-			}).addClass(`${Ip} fa-solid fa-expand`).appendTo(d), $("<button>").attr({
+			}).addClass(`${em} fa-solid fa-expand`).appendTo(m), $("<button>").attr({
 				type: "button",
 				title: "关闭面板"
-			}).addClass(`${Fp} fa-solid fa-xmark`).appendTo(d), i.prepend(u);
-		}), Pm(), f();
-	}, m = (e) => {
-		if (gm) return;
+			}).addClass(`${$p} fa-solid fa-xmark`).appendTo(m), i.prepend(p);
+		}), Qm(), g();
+	}, y = (e) => {
+		if (Pm) return;
 		let r = e.target instanceof n.Element ? e.target : null, i = r?.closest("#top-settings-holder > .drawer > .drawer-toggle, #top-settings-holder .drawer-toggle"), a = r?.closest(".drawer-opener");
 		if (i || a) {
 			let e = i?.closest(".drawer") ?? i?.parentElement ?? (a?.dataset.target ? t.getElementById(a.dataset.target) : null), n = e?.querySelector(":scope > .drawer-content") ?? e?.querySelector(".drawer-content"), r = !!n?.classList.contains("openDrawer");
-			if (t.body.classList.contains(pp)) {
+			if (t.body.classList.contains(jp)) {
 				let e = Array.from(t.querySelectorAll("#top-settings-holder .drawer > .drawer-content.openDrawer, #top-settings-holder .drawer-content.openDrawer"));
-				n && !r && e.length > 0 && u(n), e.forEach((e) => {
-					e !== n && Lm(e);
+				n && !r && e.length > 0 && m(n), e.forEach((e) => {
+					e !== n && th(e);
 				});
 			}
 		}
-		let o = r?.closest(`.${Ip}, .${Fp}`);
+		let o = r?.closest(`.${em}, .${$p}`);
 		if (!o) {
-			i && d();
+			i && h();
 			return;
 		}
 		let s = o.closest("#top-settings-holder > .drawer > .drawer-content");
-		s && (e.preventDefault(), e.stopPropagation(), o.classList.contains(Ip) ? Hm(s, Nm() !== s) : (Um(s, { useNativeToggle: !0 }), d()));
-	}, h = t.getElementById("top-settings-holder"), g = h instanceof n.HTMLElement ? new n.MutationObserver((r) => {
+		s && (e.preventDefault(), e.stopPropagation(), o.classList.contains(em) ? oh(s, Zm() !== s) : (sh(s, { useNativeToggle: !0 }), h()));
+	}, b = t.getElementById("top-settings-holder"), x = b instanceof n.HTMLElement ? new n.MutationObserver((r) => {
 		let i = r.find((e) => e.target instanceof n.HTMLElement && !(e.oldValue?.split(/\s+/).includes("openDrawer") ?? !1) && e.target.classList.contains("openDrawer"))?.target;
 		if (i instanceof n.HTMLElement) {
 			let n = Array.from(t.querySelectorAll("#top-settings-holder > .drawer > .drawer-content.openDrawer"));
-			c(n, i), p(), e?.(i.id);
+			f(n, i), v(), e?.(i.id);
 		}
-		d();
-	}) : void 0, v = () => {
-		g?.disconnect(), h?.querySelectorAll(":scope > .drawer > .drawer-content").forEach((e) => g?.observe(e, {
+		h();
+	}) : void 0, S = () => {
+		x?.disconnect(), b?.querySelectorAll(":scope > .drawer > .drawer-content").forEach((e) => x?.observe(e, {
 			attributes: !0,
 			attributeFilter: ["class"],
 			attributeOldValue: !0
 		}));
-	}, y = () => {
-		p(), v();
-	}, b = h instanceof n.HTMLElement ? new n.MutationObserver((e) => {
-		S();
-	}) : void 0, x = () => {
-		b && h instanceof n.HTMLElement && (b.disconnect(), b.observe(h, { childList: !0 }), h.querySelectorAll(":scope > .drawer").forEach((e) => b.observe(e, { childList: !0 })));
-	}, S = () => {
-		y(), x();
+	}, C = () => {
+		v(), S();
+	}, w = b instanceof n.HTMLElement ? new n.MutationObserver((e) => {
+		ee();
+	}) : void 0, T = () => {
+		w && b instanceof n.HTMLElement && (w.disconnect(), w.observe(b, { childList: !0 }), b.querySelectorAll(":scope > .drawer").forEach((e) => w.observe(e, { childList: !0 })));
+	}, ee = () => {
+		C(), T();
 	};
-	S();
-	let C = new n.MutationObserver(() => {
-		d();
+	ee();
+	let te = new n.MutationObserver(() => {
+		h();
 	});
-	return C.observe(t.body, {
+	return te.observe(t.body, {
 		attributes: !0,
 		attributeFilter: ["class"]
-	}), t.addEventListener("click", m, !0), { destroy: () => {
-		i !== 0 && n.cancelAnimationFrame(i), l(), b?.disconnect(), g?.disconnect(), C.disconnect(), t.removeEventListener("click", m, !0), Bm(), t.querySelectorAll("#top-settings-holder > .drawer > .drawer-content").forEach((e) => {
-			Lm(e), e.classList.remove(Rp);
-		}), s = void 0, $(`.${jp}`).remove(), $(`.${Mp}`).remove(), r.forEach((e, t) => {
+	}), t.addEventListener("click", y, !0), { destroy: () => {
+		s !== 0 && n.cancelAnimationFrame(s), p(), w?.disconnect(), x?.disconnect(), te.disconnect(), t.removeEventListener("click", y, !0), ih(), t.querySelectorAll("#top-settings-holder > .drawer > .drawer-content").forEach((e) => {
+			th(e), e.classList.remove(nm);
+		}), u = void 0, [...o.values()].reverse().forEach((e) => e()), o.clear(), (/* @__PURE__ */ new Set([...a, ...Array.from(t.querySelectorAll(`.${Xp}`))])).forEach((e) => {
+			let t = e.querySelector(`.${Qp}`), n = e.parentElement;
+			if (t && n) for (let r of Array.from(t.children)) !r.classList.contains(em) && !r.classList.contains($p) && n.insertBefore(r, e);
+			e.remove();
+		}), a.clear(), (/* @__PURE__ */ new Set([...i, ...Array.from(t.querySelectorAll(`.${Yp}`))])).forEach((e) => e.remove()), i.clear(), r.forEach((e, t) => {
 			t.getAttribute("title") === e.written && (e.title === null ? t.removeAttribute("title") : t.setAttribute("title", e.title)), t.getAttribute("aria-label") === e.written && (e.ariaLabel === null ? t.removeAttribute("aria-label") : t.setAttribute("aria-label", e.ariaLabel));
 		}), r.clear();
 	} };
 }
-function Gm(e) {
+function lh(e) {
 	let t = U(), n = t.defaultView ?? window, r = t.createElement("button");
-	r.id = Ap, r.type = "button", r.className = "menu_button fa-solid", r.setAttribute("aria-controls", "qr--bar"), r.hidden = !0;
+	r.id = Jp, r.type = "button", r.className = "menu_button fa-solid", r.setAttribute("aria-controls", "qr--bar"), r.hidden = !0;
 	let i = 0, a, o = new n.ResizeObserver(() => g()), s = new n.MutationObserver(g), c = [], l = null, u = (e, t) => {
 		(e.length !== c.length || e.some((e, t) => e !== c[t])) && (o.disconnect(), e.forEach((e) => o.observe(e)), c = e), t !== l && (s.disconnect(), t && s.observe(t, {
 			childList: !0,
@@ -9001,16 +9228,16 @@ function Gm(e) {
 			...d ? Array.from(d.children) : []
 		].filter((e) => e instanceof n.HTMLElement);
 		if (u(h, c), f(d), !c || !d) {
-			t.body.classList.remove("th-modern-quick-reply-external"), r.remove(), r.hidden = !0, Q(am), Q(om), Q(sm), Q(cm);
+			t.body.classList.remove("th-modern-quick-reply-external"), r.remove(), r.hidden = !0, Q(Cm), Q(wm), Q(Tm), Q(Em);
 			return;
 		}
 		r.parentElement !== c && c.append(r);
 		let g = d.querySelector("#mc3-qr-toggle-btn"), v = !(!g || g.hidden || n.getComputedStyle(g).display === "none");
 		t.body.classList.toggle("th-modern-quick-reply-external", v);
-		let y = !v && t.body.classList.contains(Ep), b = m(d);
+		let y = !v && t.body.classList.contains(Wp), b = m(d);
 		r.hidden = v || !b, r.classList.toggle("fa-chevron-down", b && !y), r.classList.toggle("fa-chevron-up", b && y), r.setAttribute("aria-expanded", String(b && !y)), r.setAttribute("aria-label", y ? "展开快速回复栏" : "收起快速回复栏"), r.title = y ? "展开快速回复栏" : "收起快速回复栏", d.toggleAttribute("inert", y || a?.inert === !0), y ? d.setAttribute("aria-hidden", "true") : a?.ariaHidden === null ? d.removeAttribute("aria-hidden") : a && d.setAttribute("aria-hidden", a.ariaHidden);
-		let x = c.getBoundingClientRect(), S = Math.ceil(l?.getBoundingClientRect().height ?? x.height), C = Math.max(0, Math.ceil(x.bottom - p(c))), w = b ? Math.max(0, Math.ceil(d.scrollHeight)) : 0, T = r.hidden ? 0 : Math.ceil(r.getBoundingClientRect().height || 26), ee = Math.ceil(d.getBoundingClientRect().height), te = y || !y && w > 1 && ee <= 1 ? 0 : w, ne = Sm(n.getComputedStyle(t.body).getPropertyValue("--th-modern-input-toolbar-gap"), 8), E = b ? Math.max(T, te) + ne : 0;
-		xm(am, `${Math.max(0, S)}px`), xm(om, `${C}px`), xm(sm, `${w}px`), xm(cm, `${E}px`);
+		let x = c.getBoundingClientRect(), S = Math.ceil(l?.getBoundingClientRect().height ?? x.height), C = Math.max(0, Math.ceil(x.bottom - p(c))), w = b ? Math.max(0, Math.ceil(d.scrollHeight)) : 0, T = r.hidden ? 0 : Math.ceil(r.getBoundingClientRect().height || 26), ee = Math.ceil(d.getBoundingClientRect().height), te = y || !y && w > 1 && ee <= 1 ? 0 : w, ne = Bm(n.getComputedStyle(t.body).getPropertyValue("--th-modern-input-toolbar-gap"), 8), E = b ? Math.max(T, te) + ne : 0;
+		zm(Cm, `${Math.max(0, S)}px`), zm(wm, `${C}px`), zm(Tm, `${w}px`), zm(Em, `${E}px`);
 	};
 	function g() {
 		i === 0 && (i = n.requestAnimationFrame(h));
@@ -9044,46 +9271,46 @@ function Gm(e) {
 		t.preventDefault(), t.stopPropagation(), e.settings.quickReplyCollapsed = !e.settings.quickReplyCollapsed;
 	};
 	return r.addEventListener("click", x), n.addEventListener("resize", g), g(), { destroy: () => {
-		i !== 0 && n.cancelAnimationFrame(i), y.disconnect(), b.disconnect(), s.disconnect(), o.disconnect(), r.removeEventListener("click", x), r.remove(), d(), t.body.classList.remove("th-modern-quick-reply-external"), n.removeEventListener("resize", g), Q(am), Q(om), Q(sm), Q(cm);
+		i !== 0 && n.cancelAnimationFrame(i), y.disconnect(), b.disconnect(), s.disconnect(), o.disconnect(), r.removeEventListener("click", x), r.remove(), d(), t.body.classList.remove("th-modern-quick-reply-external"), n.removeEventListener("resize", g), Q(Cm), Q(wm), Q(Tm), Q(Em);
 	} };
 }
-function Km(e) {
-	let t = U(), n = t.defaultView ?? window, r = n.matchMedia(Xp), i = 0, a = () => {
-		$m(e.settings, e.is_active, e.should_use_two_column);
+function uh(e) {
+	let t = U(), n = t.defaultView ?? window, r = n.matchMedia(mm), i = 0, a = () => {
+		_h(e.settings, e.is_active, e.should_use_two_column);
 	}, o = () => {
 		i === 0 && (i = n.requestAnimationFrame(() => {
 			i = 0, a();
 		}));
 	}, s = (e) => {
 		let r = t.body;
-		if (!r.classList.contains(bp) || r.classList.contains(yp)) return;
-		let i = !!(e.target instanceof n.Element ? e.target : null)?.closest(`#${Dp}, #top-settings-holder`);
-		r.classList.contains(Cp) ? r.classList.add(xp) : r.classList.contains(xp) && !i && r.classList.remove(xp);
+		if (!r.classList.contains(Rp) || r.classList.contains(Lp)) return;
+		let i = !!(e.target instanceof n.Element ? e.target : null)?.closest(`#${Gp}, #top-settings-holder`);
+		r.classList.contains(Vp) ? r.classList.add(zp) : r.classList.contains(zp) && !i && r.classList.remove(zp);
 	};
 	return r.addEventListener("change", o), n.addEventListener("resize", o), t.addEventListener("pointerdown", s, !0), a(), { destroy: () => {
-		i !== 0 && n.cancelAnimationFrame(i), r.removeEventListener("change", o), n.removeEventListener("resize", o), t.removeEventListener("pointerdown", s, !0), t.body.classList.remove(bp, xp);
+		i !== 0 && n.cancelAnimationFrame(i), r.removeEventListener("change", o), n.removeEventListener("resize", o), t.removeEventListener("pointerdown", s, !0), t.body.classList.remove(Rp, zp);
 	} };
 }
-function qm() {
+function dh() {
 	let e = U(), t = e.defaultView ?? window, n = e.getElementById("top-settings-holder"), r = 0, i = () => {
 		if (r = 0, !(n instanceof t.HTMLElement)) {
-			Q(im);
+			Q(Sm);
 			return;
 		}
 		let i = e.body;
-		if (!i.classList.contains(lp) || !i.classList.contains(dp)) {
-			Q(im);
+		if (!i.classList.contains(Dp) || !i.classList.contains(kp)) {
+			Q(Sm);
 			return;
 		}
-		let a = t.getComputedStyle(i), o = Sm(a.getPropertyValue("--th-modern-left-nav-top"), lm), s = Sm(a.getPropertyValue("--th-modern-left-nav-min-height"), um), c = Sm(a.getPropertyValue("--th-modern-recent-min-height"), dm), l = Math.min(c, 44), u = Math.max(s, t.innerHeight - o - l - fm), d = t.getComputedStyle(n), f = Sm(d.paddingTop, 0) + Sm(d.paddingBottom, 0) + Array.from(n.querySelectorAll(":scope > .drawer > .drawer-toggle")).map((e) => {
+		let a = t.getComputedStyle(i), o = Bm(a.getPropertyValue("--th-modern-left-nav-top"), Dm), s = Bm(a.getPropertyValue("--th-modern-left-nav-min-height"), Om), c = Bm(a.getPropertyValue("--th-modern-recent-min-height"), km), l = Math.min(c, 44), u = Math.max(s, t.innerHeight - o - l - Am), d = t.getComputedStyle(n), f = Bm(d.paddingTop, 0) + Bm(d.paddingBottom, 0) + Array.from(n.querySelectorAll(":scope > .drawer > .drawer-toggle")).map((e) => {
 			let n = e.closest(".drawer");
 			if (n?.classList.contains("mc3-hidden") || n?.classList.contains("displayNone") || n?.hidden || e.classList.contains("mc3-hidden") || e.classList.contains("displayNone") || e.hidden) return 0;
 			let r = n ? t.getComputedStyle(n) : null;
 			if (r && (r.display === "none" || r.visibility === "hidden")) return 0;
 			let i = t.getComputedStyle(e);
-			return i.display === "none" || i.visibility === "hidden" ? 0 : e.getBoundingClientRect().height + Sm(i.marginTop, 0) + Sm(i.marginBottom, 0);
+			return i.display === "none" || i.visibility === "hidden" ? 0 : e.getBoundingClientRect().height + Bm(i.marginTop, 0) + Bm(i.marginBottom, 0);
 		}).reduce((e, t) => e + t, 0);
-		xm(im, `${Math.ceil(Math.min(f > 0 ? f : s, u))}px`);
+		zm(Sm, `${Math.ceil(Math.min(f > 0 ? f : s, u))}px`);
 	}, a = () => {
 		r === 0 && (r = t.requestAnimationFrame(i));
 	}, o = n instanceof t.HTMLElement ? new t.ResizeObserver(a) : void 0, s = () => {
@@ -9120,36 +9347,36 @@ function qm() {
 		attributes: !0,
 		attributeFilter: ["class"]
 	}), t.addEventListener("resize", a), a(), { destroy: () => {
-		r !== 0 && t.cancelAnimationFrame(r), c?.disconnect(), o?.disconnect(), u.disconnect(), t.removeEventListener("resize", a), Q(im);
+		r !== 0 && t.cancelAnimationFrame(r), c?.disconnect(), o?.disconnect(), u.disconnect(), t.removeEventListener("resize", a), Q(Sm);
 	} };
 }
-function Jm(e) {
-	let t = U(), n = t.defaultView ?? window, r = $("<div>").attr("id", Op).appendTo("body"), i = $("<div>").attr("id", kp).appendTo("body"), a, o = (r, i) => {
+function fh(e) {
+	let t = U(), n = t.defaultView ?? window, r = $("<div>").attr("id", Kp).appendTo("body"), i = $("<div>").attr("id", qp).appendTo("body"), a, o = (r, i) => {
 		if (r.button !== 0) return;
-		let o = t.body, s = t.getElementById(Dp), c = t.querySelector("#top-settings-holder .drawer > .drawer-content.openDrawer.th-modern-drawer-active, #top-settings-holder .drawer-content.openDrawer.th-modern-drawer-active") ?? t.querySelector("#top-settings-holder .drawer > .drawer-content.openDrawer, #top-settings-holder .drawer-content.openDrawer"), l = o.classList.contains(pp);
-		if (i === "sidebar" && (!s || c && !l || o.classList.contains(yp) || o.classList.contains(bp)) || i === "overlay" && !c) return;
+		let o = t.body, s = t.getElementById(Gp), c = t.querySelector("#top-settings-holder .drawer > .drawer-content.openDrawer.th-modern-drawer-active, #top-settings-holder .drawer-content.openDrawer.th-modern-drawer-active") ?? t.querySelector("#top-settings-holder .drawer > .drawer-content.openDrawer, #top-settings-holder .drawer-content.openDrawer"), l = o.classList.contains(jp);
+		if (i === "sidebar" && (!s || c && !l || o.classList.contains(Lp) || o.classList.contains(Rp)) || i === "overlay" && !c) return;
 		a?.(), r.preventDefault();
 		let u = r.target;
 		try {
 			u?.setPointerCapture?.(r.pointerId);
 		} catch {}
-		let d = r.clientX, f = i === "sidebar" ? s.getBoundingClientRect().width : c.getBoundingClientRect().width, p = c?.getBoundingClientRect().left ?? 0, m = i === "sidebar" ? "--th-modern-left-width" : "--th-modern-overlay-width", h = vm(), g = Math.round(f), v = 0;
-		o.classList.add(Sp);
+		let d = r.clientX, f = i === "sidebar" ? s.getBoundingClientRect().width : c.getBoundingClientRect().width, p = c?.getBoundingClientRect().left ?? 0, m = i === "sidebar" ? "--th-modern-left-width" : "--th-modern-overlay-width", h = Im(), g = Math.round(f), v = 0;
+		o.classList.add(Bp);
 		let y = () => {
-			v = 0, Cm(h, m, `${g}px`);
+			v = 0, Vm(h, m, `${g}px`);
 		}, b = (e) => {
 			e !== g && (g = e, v === 0 && (v = n.requestAnimationFrame(y)));
 		}, x = (e) => {
 			let t = e.clientX - d;
 			if (i === "sidebar") {
-				let e = c ? n.innerWidth - c.getBoundingClientRect().width - nm - 28 : $p, r = l ? Math.min($p, e) : $p;
-				b(Math.round(_m(f + t, Qp, r, 360)));
+				let e = c ? n.innerWidth - c.getBoundingClientRect().width - bm - 28 : _m, r = l ? Math.min(_m, e) : _m;
+				b(Math.round(Fm(f + t, gm, r, 360)));
 				return;
 			}
-			let r = l ? 508 : tm, a = Math.max(em, n.innerWidth - p - r);
-			b(Math.round(_m(f + t, em, a, 960)));
+			let r = l ? 508 : ym, a = Math.max(vm, n.innerWidth - p - r);
+			b(Math.round(Fm(f + t, vm, a, 960)));
 		}, S = () => {
-			v !== 0 && (n.cancelAnimationFrame(v), y()), i === "sidebar" && e.settings.leftSidebarWidth !== g && (e.settings.leftSidebarWidth = g), i === "overlay" && e.settings.overlayPanelWidth !== g && (e.settings.overlayPanelWidth = g), o.classList.remove(Sp);
+			v !== 0 && (n.cancelAnimationFrame(v), y()), i === "sidebar" && e.settings.leftSidebarWidth !== g && (e.settings.leftSidebarWidth = g), i === "overlay" && e.settings.overlayPanelWidth !== g && (e.settings.overlayPanelWidth = g), o.classList.remove(Bp);
 			try {
 				u?.hasPointerCapture?.(r.pointerId) && u.releasePointerCapture(r.pointerId);
 			} catch {}
@@ -9162,34 +9389,34 @@ function Jm(e) {
 	}), i.on("pointerdown", (e) => {
 		o(e.originalEvent, "overlay");
 	}), { destroy: () => {
-		a?.(), r.remove(), i.remove(), t.body.classList.remove(Sp);
+		a?.(), r.remove(), i.remove(), t.body.classList.remove(Bp);
 	} };
 }
-function Ym(e, t, n) {
+function ph(e, t, n, r = "append") {
 	if (e.parentElement === t) return () => {};
-	let r = e.ownerDocument.createComment(n);
-	return e.before(r), t.append(e), () => {
-		r.parentNode && r.replaceWith(e);
+	let i = e.ownerDocument.createComment(n);
+	return e.before(i), r === "prepend" ? t.prepend(e) : t.append(e), () => {
+		i.parentNode && i.parentNode.insertBefore(e, i), i.remove();
 	};
 }
-function Xm() {
-	let e = U(), t = e.defaultView ?? window, n = t.matchMedia(Zp), r = [], i = /* @__PURE__ */ new Map(), a = [], o = /* @__PURE__ */ new Map(), s, c, l = 0, u = () => n.matches && e.body.classList.contains(dp), d = (e) => {
+function mh() {
+	let e = U(), t = e.defaultView ?? window, n = t.matchMedia(hm), r = [], i = /* @__PURE__ */ new Map(), a = [], o = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Set(), c = /* @__PURE__ */ new Set(), l = /* @__PURE__ */ new Set(), u, d, f = 0, p = () => n.matches && e.body.classList.contains(kp), m = (e) => {
 		if (!i.has(e)) return;
 		let t = i.get(e);
 		t !== void 0 && (t === null ? e.hasAttribute("size") && e.removeAttribute("size") : e.getAttribute("size") !== t && e.setAttribute("size", t));
-	}, f = (t, n) => {
+	}, h = (t, n) => {
 		let r = e.querySelector(t);
 		if (!r) return;
 		if (!n) {
-			d(r);
+			m(r);
 			return;
 		}
 		i.has(r) || i.set(r, r.getAttribute("size"));
 		let a = r.options.length, o;
 		o = t.includes("main_api") ? String(Math.min(6, Math.max(1, a))) : String(Math.min(14, Math.max(4, a))), r.getAttribute("size") !== o && r.setAttribute("size", o);
-	}, p = () => {
-		s?.(), s = void 0, c = void 0;
-	}, m = () => {
+	}, g = () => {
+		u?.(), u = void 0, d = void 0;
+	}, v = () => {
 		switch (e.querySelector("#rm_api_block #main_api")?.value) {
 			case "openai": return {
 				selector: "#rm_api_block #chat_completion_source",
@@ -9205,24 +9432,24 @@ function Xm() {
 			};
 			default: return;
 		}
-	}, h = (t, n) => {
-		let r = m();
-		if (f("#rm_api_block #chat_completion_source", !!(t && r?.selector === "#rm_api_block #chat_completion_source" && n)), f("#rm_api_block #textgen_type", !!(t && r?.selector === "#rm_api_block #textgen_type" && n)), !t) {
-			p();
+	}, y = (t, n) => {
+		let r = v();
+		if (h("#rm_api_block #chat_completion_source", !!(t && r?.selector === "#rm_api_block #chat_completion_source" && n)), h("#rm_api_block #textgen_type", !!(t && r?.selector === "#rm_api_block #textgen_type" && n)), !t) {
+			g();
 			return;
 		}
-		let i = t.querySelector(`.${Up}`);
-		i || (i = e.createElement("div"), i.className = Up, t.append(i));
+		let i = t.querySelector(`.${sm}`);
+		i || (i = e.createElement("div"), i.className = sm, t.append(i)), s.add(i);
 		let a = r ? e.querySelector(r.selector) : null;
-		if (!r || !a) p(), i.classList.add("is-empty");
-		else if (i.classList.remove("is-empty"), c !== r.selector || a.parentElement !== i) {
-			p();
+		if (!r || !a) g(), i.classList.add("is-empty");
+		else if (i.classList.remove("is-empty"), d !== r.selector || a.parentElement !== i) {
+			g();
 			let t = e.querySelector(r.block_selector), n = (a.previousElementSibling?.matches("h4") ? a.previousElementSibling : t?.querySelector("h4")) ?? null, o = [];
-			n && n.parentElement !== i && o.push(Ym(n, i, r.title_marker)), a.parentElement !== i && o.push(Ym(a, i, r.select_marker)), s = () => {
+			n && n.parentElement !== i && o.push(ph(n, i, r.title_marker)), a.parentElement !== i && o.push(ph(a, i, r.select_marker)), u = () => {
 				o.reverse().forEach((e) => e());
-			}, c = r.selector;
+			}, d = r.selector;
 		}
-	}, g = () => {
+	}, b = () => {
 		e.querySelectorAll("#rm_api_block #chat_completion_source, #rm_api_block #textgen_type, #rm_api_block #main_api").forEach((n) => {
 			let r = Array.from(n.querySelectorAll("optgroup"));
 			r.length > 0 && r.forEach((r) => {
@@ -9244,97 +9471,102 @@ function Xm() {
 				(!t || /^[-─—_.\s]+$/.test(t)) && (o.has(e) || o.set(e, e.style.display), e.style.display = "none");
 			});
 		});
-	}, v = () => {
+	}, x = () => {
 		let t = e.querySelector("#rm_api_block");
 		if (!t?.classList.contains("openDrawer")) {
-			f("#rm_api_block #main_api", !1), f("#rm_api_block #chat_completion_source", !1), f("#rm_api_block #textgen_type", !1);
+			h("#rm_api_block #main_api", !1), h("#rm_api_block #chat_completion_source", !1), h("#rm_api_block #textgen_type", !1);
 			return;
 		}
 		let n = e.querySelector("#rm_api_block #main-API-selector-block"), i = e.querySelector("#rm_api_block > .flex-container.flexFlowColumn"), a = Array.from(e.querySelectorAll("#rm_api_block > .flex-container.alignitemscenter.spaceBetween.wide100p")).find((e) => e.textContent?.includes("自动连接到上次的服务器") || e.querySelector("#viewSecrets"));
-		i && a && a.parentElement !== i && (a.classList.add(Wp), r.push(Ym(a, i, "th-modern-api-footer")));
-		let o = u();
-		f("#rm_api_block #main_api", o), h(n, o), g();
-		let s = t.querySelector("#quicker_api"), c = t.querySelector("#openai_api");
-		if (s && c && s.parentElement !== c && (c.prepend(s), r.push(() => {
-			s.isConnected && e.querySelector("#chat_completion_source")?.after(s);
-		})), n && n.querySelectorAll(".th-modern-api-hint-card").forEach((e) => e.remove()), n) {
-			let t = n.querySelector(".th-modern-api-main-title");
-			t || (t = e.createElement("h4"), t.className = "th-modern-api-main-title", t.textContent = "接口模式", n.prepend(t));
+		i && a && a.parentElement !== i && (a.classList.add(cm), l.add(a), r.push(ph(a, i, "th-modern-api-footer")));
+		let o = p();
+		h("#rm_api_block #main_api", o), y(n, o), b();
+		let s = t.querySelector("#quicker_api"), u = t.querySelector("#openai_api");
+		if (s && u && s.parentElement !== u) {
+			let n = t.querySelector("#chat_completion_source");
+			u.prepend(s), r.push(() => {
+				let t = n?.parentNode ? n : e.querySelector("#chat_completion_source");
+				s.parentNode && t?.parentNode && t.after(s);
+			});
 		}
-	}, y = () => {
-		l !== 0 && (t.cancelAnimationFrame(l), l = 0);
-	}, b = () => {
-		l === 0 && (l = t.requestAnimationFrame(() => {
-			l = 0, v();
+		if (n && n.querySelectorAll(".th-modern-api-hint-card").forEach((e) => e.remove()), n) {
+			let t = n.querySelector(".th-modern-api-main-title");
+			t || (t = e.createElement("h4"), t.className = "th-modern-api-main-title", t.textContent = "接口模式", n.prepend(t)), c.add(t);
+		}
+	}, S = () => {
+		f !== 0 && (t.cancelAnimationFrame(f), f = 0);
+	}, C = () => {
+		f === 0 && (f = t.requestAnimationFrame(() => {
+			f = 0, x();
 		}));
 	};
-	v();
-	let x = e.querySelector("#rm_api_block"), S = x instanceof t.HTMLElement ? new t.MutationObserver(() => {
-		b();
+	x();
+	let w = e.querySelector("#rm_api_block"), T = w instanceof t.HTMLElement ? new t.MutationObserver(() => {
+		C();
 	}) : void 0;
-	x instanceof t.HTMLElement && S?.observe(x, {
+	w instanceof t.HTMLElement && T?.observe(w, {
 		childList: !0,
 		subtree: !0
 	});
-	let C = x instanceof t.HTMLElement ? new t.MutationObserver(() => {
-		b();
+	let ee = w instanceof t.HTMLElement ? new t.MutationObserver(() => {
+		C();
 	}) : void 0;
-	C?.observe(x, {
+	ee?.observe(w, {
 		attributes: !0,
 		attributeFilter: ["class"]
 	});
-	let w = u(), T = () => {
-		let e = u();
-		e !== w && (w = e, b());
-	}, ee = new t.MutationObserver(() => {
-		T();
+	let te = p(), ne = () => {
+		let e = p();
+		e !== te && (te = e, C());
+	}, E = new t.MutationObserver(() => {
+		ne();
 	});
-	ee.observe(e.body, {
+	E.observe(e.body, {
 		attributes: !0,
 		attributeFilter: ["class"]
 	});
-	let te = (e) => {
-		e.target instanceof t.HTMLSelectElement && e.target.matches("#rm_api_block #main_api, #rm_api_block #chat_completion_source, #rm_api_block #textgen_type") && b();
+	let re = (e) => {
+		e.target instanceof t.HTMLSelectElement && e.target.matches("#rm_api_block #main_api, #rm_api_block #chat_completion_source, #rm_api_block #textgen_type") && C();
 	};
-	return e.addEventListener("input", te), e.addEventListener("change", te), n.addEventListener("change", T), { destroy: () => {
-		y(), S?.disconnect(), C?.disconnect(), ee.disconnect(), e.removeEventListener("input", te), e.removeEventListener("change", te), n.removeEventListener("change", T), p(), r.reverse().forEach((e) => e()), e.querySelectorAll(`.${Up}:empty`).forEach((e) => e.remove()), e.querySelectorAll(`.${Wp}`).forEach((e) => e.classList.remove(Wp)), e.querySelectorAll(".th-modern-api-main-title, .th-modern-api-hint-card").forEach((e) => e.remove()), a.splice(0).reverse().forEach((e) => e()), o.forEach((e, t) => {
+	return e.addEventListener("input", re), e.addEventListener("change", re), n.addEventListener("change", ne), { destroy: () => {
+		S(), T?.disconnect(), ee?.disconnect(), E.disconnect(), e.removeEventListener("input", re), e.removeEventListener("change", re), n.removeEventListener("change", ne), g(), r.reverse().forEach((e) => e()), (/* @__PURE__ */ new Set([...s, ...Array.from(e.querySelectorAll(`.${sm}`))])).forEach((e) => e.remove()), s.clear(), (/* @__PURE__ */ new Set([...l, ...Array.from(e.querySelectorAll(`.${cm}`))])).forEach((e) => e.classList.remove(cm)), l.clear(), (/* @__PURE__ */ new Set([...c, ...Array.from(e.querySelectorAll(".th-modern-api-main-title, .th-modern-api-hint-card"))])).forEach((e) => e.remove()), c.clear(), a.splice(0).reverse().forEach((e) => e()), o.forEach((e, t) => {
 			t.style.display = e;
 		}), o.clear(), i.forEach((e, t) => {
 			e === null ? t.removeAttribute("size") : t.setAttribute("size", e);
 		});
 	} };
 }
-function Zm(e, t, n) {
+function hh(e, t, n) {
 	if (!t || !n || !e.desktopDockedDrawer) return !1;
 	let r = U(), i = W();
-	return i.matchMedia(Zp).matches ? Math.min(i.innerWidth, r.documentElement.clientWidth || i.innerWidth) >= _m(e.leftSidebarWidth, Qp, $p, 360) + _m(e.overlayPanelWidth, em, 2 ** 53 - 1, 960) + nm + 28 : !1;
+	return i.matchMedia(hm).matches ? Math.min(i.innerWidth, r.documentElement.clientWidth || i.innerWidth) >= Fm(e.leftSidebarWidth, gm, _m, 360) + Fm(e.overlayPanelWidth, vm, 2 ** 53 - 1, 960) + bm + 28 : !1;
 }
-var Qm;
-function $m(e, t, n) {
-	let r = U(), i = W(), a = $(r.body), o = t && n && i.matchMedia(Xp).matches, s = Zm(e, t, n), c = t && e.floatingChatInput, l = t && e.singleLineChatInput;
-	if (a.toggleClass(lp, t).toggleClass(up, t && e.modernPersonaManagement).toggleClass(dp, n).toggleClass(pp, s).toggleClass(mp, t && n && e.mainChatMaxWidth === 0).toggleClass(hp, c).toggleClass(gp, l).toggleClass(_p, t && e.reduceMotion).toggleClass(vp, t && e.reduceAdvancedEffects).toggleClass(Ep, t && e.quickReplyCollapsed).toggleClass(bp, o).removeClass(fp), Qm !== void 0 && Qm !== l) {
+var gh;
+function _h(e, t, n) {
+	let r = U(), i = W(), a = $(r.body), o = t && n && i.matchMedia(mm).matches, s = hh(e, t, n), c = t && e.floatingChatInput, l = t && e.singleLineChatInput;
+	if (a.toggleClass(Dp, t).toggleClass(Op, t && e.modernPersonaManagement).toggleClass(kp, n).toggleClass(jp, s).toggleClass(Mp, t && n && e.mainChatMaxWidth === 0).toggleClass(Np, c).toggleClass(Pp, l).toggleClass(Fp, t && e.reduceMotion).toggleClass(Ip, t && e.reduceAdvancedEffects).toggleClass(Wp, t && e.quickReplyCollapsed).toggleClass(Rp, o).removeClass(Ap), gh !== void 0 && gh !== l) {
 		let e = r.getElementById("send_textarea");
 		e instanceof i.HTMLTextAreaElement && (e.style.height = "", e.dispatchEvent(new i.Event("input", { bubbles: !0 })));
 	}
-	Qm = l, (!o || a.hasClass(yp)) && a.removeClass(xp), t && n || Bm(), xm("--th-modern-left-width", `${_m(e.leftSidebarWidth, Qp, $p, 360)}px`), xm("--th-modern-overlay-width", `${_m(e.overlayPanelWidth, em, 2 ** 53 - 1, 960)}px`), xm("--th-modern-main-min-width", `${_m(e.mainChatMaxWidth, 0, 2 ** 53 - 1, 960)}px`), xm("--th-modern-input-bottom-gap", `${_m(e.inputBottomGap, 0, 120, 15)}px`), xm("--th-modern-input-side-gap", `${_m(e.inputSideGap, 0, 80, 16)}px`);
+	gh = l, (!o || a.hasClass(Lp)) && a.removeClass(zp), t && n || ih(), zm("--th-modern-left-width", `${Fm(e.leftSidebarWidth, gm, _m, 360)}px`), zm("--th-modern-overlay-width", `${Fm(e.overlayPanelWidth, vm, 2 ** 53 - 1, 960)}px`), zm("--th-modern-main-min-width", `${Fm(e.mainChatMaxWidth, 0, 2 ** 53 - 1, 960)}px`), zm("--th-modern-input-bottom-gap", `${Fm(e.inputBottomGap, 0, 120, 15)}px`), zm("--th-modern-input-side-gap", `${Fm(e.inputSideGap, 0, 80, 16)}px`);
 }
-function eh() {
-	Qm = void 0, $(U().body).removeClass(`${lp} ${up} ${dp} ${fp} ${pp} ${mp} ${hp} ${gp} ${_p} ${vp} ${Ep} ${yp} ${bp} ${xp} ${Sp} ${Cp} ${wp} ${Tp}`), Q("--th-modern-left-width"), Q("--th-modern-overlay-width"), Q("--th-modern-main-min-width"), Q("--th-modern-input-bottom-gap"), Q("--th-modern-input-side-gap"), Q(am), Q(om), Q(sm), Q(cm), Q(im);
+function vh() {
+	gh = void 0, $(U().body).removeClass(`${Dp} ${Op} ${kp} ${Ap} ${jp} ${Mp} ${Np} ${Pp} ${Fp} ${Ip} ${Wp} ${Lp} ${Rp} ${zp} ${Bp} ${Vp} ${Hp} ${Up}`), Q("--th-modern-left-width"), Q("--th-modern-overlay-width"), Q("--th-modern-main-min-width"), Q("--th-modern-input-bottom-gap"), Q("--th-modern-input-side-gap"), Q(Cm), Q(wm), Q(Tm), Q(Em), Q(Sm);
 }
-function th(e) {
+function yh(e) {
 	if (e) try {
 		e();
 	} catch (e) {
-		console.error(`[${bl}] 清理运行时资源失败。`, e);
+		console.error(`[${El}] 清理运行时资源失败。`, e);
 	}
 }
-function nh(e) {
-	for (; e.length > 0;) th(e.pop());
+function bh(e) {
+	for (; e.length > 0;) yh(e.pop());
 }
-function rh() {
+function xh() {
 	return window.eventSource ?? window.SillyTavern?.getContext?.()?.eventSource;
 }
-var ih = {
+var Sh = {
 	APP_READY: "app_ready",
 	CHAT_CHANGED: "chat_id_changed",
 	CHAT_CREATED: "chat_created",
@@ -9343,13 +9575,13 @@ var ih = {
 	MESSAGE_RECEIVED: "message_received",
 	CHARACTER_PAGE_LOADED: "character_page_loaded"
 };
-function ah(e, t) {
-	let n = rh();
+function Ch(e, t) {
+	let n = xh();
 	return n && typeof n.on == "function" ? (n.on(e, t), { stop: () => {
 		typeof n.removeListener == "function" ? n.removeListener(e, t) : typeof n.off == "function" && n.off(e, t);
 	} }) : { stop: () => {} };
 }
-function oh(e) {
+function wh(e) {
 	let t = U().body, n = () => t.dataset.generating === "true", r = !1, i = !1, a = _.debounce(() => {
 		let t = i && !n();
 		(r || t) && (r = !1, t && (i = !1), e());
@@ -9358,13 +9590,13 @@ function oh(e) {
 	}, s = () => {
 		i = !0, n() || a();
 	}, c = [
-		ah(ih.APP_READY, o),
-		ah(ih.CHAT_CHANGED, o),
-		ah(ih.CHAT_CREATED, o),
-		ah(ih.CHAT_DELETED, o),
-		ah(ih.CHARACTER_PAGE_LOADED, o),
-		ah(ih.MESSAGE_SENT, s),
-		ah(ih.MESSAGE_RECEIVED, s)
+		Ch(Sh.APP_READY, o),
+		Ch(Sh.CHAT_CHANGED, o),
+		Ch(Sh.CHAT_CREATED, o),
+		Ch(Sh.CHAT_DELETED, o),
+		Ch(Sh.CHARACTER_PAGE_LOADED, o),
+		Ch(Sh.MESSAGE_SENT, s),
+		Ch(Sh.MESSAGE_RECEIVED, s)
 	], l = new (W()).MutationObserver(() => {
 		i && !n() && a();
 	});
@@ -9375,63 +9607,63 @@ function oh(e) {
 		l.disconnect(), a.cancel(), c.forEach((e) => e.stop());
 	};
 }
-function sh(e) {
-	let t = [eh], n;
+function Th(e) {
+	let t = [vh], n;
 	try {
-		let r = Om(() => n?.refresh());
-		t.push(r.destroy), n = jm(r.$list), t.push(n.destroy);
-		let i = qc(e);
-		t.push(i.destroy), t.push(Wm((e) => {
-			e === "left-nav-panel" && i.scheduleSync();
-		}).destroy), t.push(_l(e).destroy), t.push(eu().destroy), t.push(qm().destroy), t.push(Pl(e, Dm).destroy), t.push(Rl(Sp).destroy), t.push(Gm(e).destroy), t.push(Km(e).destroy), t.push(Jm(e).destroy), t.push(Xm().destroy), t.push(sp(e).destroy), t.push(Rs(e).destroy);
+		let r = Km(() => n?.refresh());
+		t.push(r.destroy), n = Ym(r.$list), t.push(n.destroy);
+		let i;
+		t.push(ch((e) => {
+			e === "left-nav-panel" && i?.scheduleSync();
+		}).destroy), i = $c(e), t.push(i.destroy), t.push(Cl(e).destroy), t.push(ou().destroy), t.push(dh().destroy), t.push(Bl(e, Gm).destroy), t.push(Wl(Bp).destroy), t.push(lh(e).destroy), t.push(uh(e).destroy), t.push(fh(e).destroy), t.push(mh().destroy), t.push(Tp(e).destroy), t.push(Rs(e).destroy);
 		let a = Kn(() => e.settings, (t) => {
-			$m(t, !0, e.should_use_two_column);
+			_h(t, !0, e.should_use_two_column);
 		}, {
 			immediate: !0,
 			deep: !0,
 			flush: "sync"
 		});
-		return t.push(a), t.push(oh(() => n?.refresh())), { destroy: _.once(() => nh(t)) };
+		return t.push(a), t.push(wh(() => n?.refresh())), { destroy: _.once(() => bh(t)) };
 	} catch (e) {
-		throw nh(t), e;
+		throw bh(t), e;
 	}
 }
-function ch() {
-	let e = W(), t = _.get(e, qp);
+function Eh() {
+	let e = W(), t = _.get(e, dm);
 	if (t && typeof t.get == "function" && typeof t.set == "function") return t;
 	let n = /* @__PURE__ */ new Map();
-	return _.set(e, qp, n), n;
+	return _.set(e, dm, n), n;
 }
-function lh() {
-	let e = W(), t = window, n = _.get(e, Kp);
-	typeof n == "function" && (n(), _.unset(e, Kp));
-	let r = "modern-ui", i = ch();
+function Dh() {
+	let e = W(), t = window, n = _.get(e, um);
+	typeof n == "function" && (n(), _.unset(e, um));
+	let r = "modern-ui", i = Eh();
 	i.get(r)?.({ unregisterUnique: !1 });
 	let a = Vo() ?? is();
 	Bo(a);
-	let o = Al(), s, c, l, u;
+	let o = Il(), s, c, l, u;
 	try {
-		s = fd(a).destroy, l = Kn(() => o.is_active, () => {
-			o.is_active ? c ??= sh(o) : (c?.destroy(), c = void 0);
+		s = vd(a).destroy, l = Kn(() => o.is_active, () => {
+			o.is_active ? c ??= Th(o) : (c?.destroy(), c = void 0);
 		}, {
 			immediate: !0,
 			flush: "sync"
 		});
 		let e = () => u?.();
 		return u = _.once((n = {}) => {
-			t.removeEventListener("pagehide", e), th(l), l = void 0, th(c?.destroy), c = void 0, th(s), s = void 0, i.get(r) === u && i.delete(r), o.destroy(), o.$dispose();
+			t.removeEventListener("pagehide", e), yh(l), l = void 0, yh(c?.destroy), c = void 0, yh(s), s = void 0, i.get(r) === u && i.delete(r), o.destroy(), o.$dispose();
 		}), i.set(r, u), t.addEventListener("pagehide", e), { dispose: () => u?.() };
 	} catch (e) {
-		throw th(l), th(c?.destroy), th(s), o.destroy(), o.$dispose(), e;
+		throw yh(l), yh(c?.destroy), yh(s), o.destroy(), o.$dispose(), e;
 	}
 }
-async function uh() {
-	return await new Promise((e) => $(e)), lh();
+async function Oh() {
+	return await new Promise((e) => $(e)), Dh();
 }
 $(() => {
-	uh().catch((e) => {
-		console.error(`[${bl}] 自动初始化失败:`, e);
+	Oh().catch((e) => {
+		console.error(`[${El}] 自动初始化失败:`, e);
 	});
 });
-var dh = { activate: uh };
-export { pm as PLUGIN_ID, mm as PLUGIN_VERSION, uh as activate, dh as default };
+var kh = { activate: Oh };
+export { jm as PLUGIN_ID, Mm as PLUGIN_VERSION, Oh as activate, kh as default };

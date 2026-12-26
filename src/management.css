@@ -1,10 +1,13 @@
 /* 人设与角色管理沿用统一现代设计令牌。 */
 body.th-modern-enabled :is(#PersonaManagement:where(.th-modern-persona-management *), #right-nav-panel.th-modern-character-panel) {
   --th-modern-management-border: var(--th-modern-border-subtle, color-mix(in srgb, var(--SmartThemeBorderColor) 50%, transparent));
-  --th-modern-management-card: var(--th-modern-surface-card, color-mix(in srgb, var(--SmartThemeBlurTintColor) 72%, var(--SmartThemeBodyColor) 4%));
-  --th-modern-management-control: var(--th-modern-surface-control, color-mix(in srgb, var(--SmartThemeBlurTintColor) 70%, var(--SmartThemeBodyColor) 7%));
+  --th-modern-management-card: var(--th-modern-surface-card, color-mix(in srgb, var(--SmartThemeBodyColor) 4%, transparent));
+  --th-modern-management-control: var(--th-modern-surface-control, color-mix(in srgb, var(--SmartThemeBodyColor) 7%, transparent));
   min-width: 0;
-  background: var(--SmartThemeBlurTintColor) !important;
+}
+
+body.th-modern-enabled.th-modern-persona-management #PersonaManagement {
+  background: transparent !important;
 }
 
 body.th-modern-enabled :is(#PersonaManagement:where(.th-modern-persona-management *), #right-nav-panel.th-modern-character-panel)

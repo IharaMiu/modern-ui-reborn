@@ -447,18 +447,6 @@ body.th-modern-enabled.th-modern-extension-settings
 }
 
 body.th-modern-enabled.th-modern-extension-settings
-  #rm_extensions_block
-  .th-modern-extension-layout > :first-child :is(h3, h4, .standoutHeader)::before {
-  content: '' !important;
-  display: inline-block !important;
-  width: 4px !important;
-  height: 18px !important;
-  border-radius: 999px !important;
-  background: var(--SmartThemeQuoteColor) !important;
-  flex: 0 0 auto !important;
-}
-
-body.th-modern-enabled.th-modern-extension-settings
   #rm_extensions_block.th-modern-extension-mobile-accordion
   .th-modern-extension-nav {
   display: none !important;
@@ -541,8 +529,7 @@ body.th-modern-enabled.th-modern-extension-settings
   border-left: 1px solid var(--SmartThemeBorderColor) !important;
   border-left: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 32%, transparent) !important;
   border-radius: var(--th-modern-radius-xs, 8px) !important;
-  background: var(--SmartThemeBlurTintColor) !important;
-  background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 82%, var(--SmartThemeBodyColor) 12%) !important;
+  background: var(--th-modern-surface-control) !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12) !important;
   color: var(--SmartThemeBodyColor) !important;
   cursor: pointer !important;
@@ -561,8 +548,7 @@ body.th-modern-enabled.th-modern-extension-settings
   > .inline-drawer-toggle:hover {
   border-color: var(--SmartThemeBorderColor) !important;
   border-color: color-mix(in srgb, var(--SmartThemeQuoteColor) 36%, var(--SmartThemeBorderColor)) !important;
-  background: var(--SmartThemeBlurTintColor) !important;
-  background: color-mix(in srgb, var(--SmartThemeQuoteColor) 12%, var(--SmartThemeBlurTintColor)) !important;
+  background: var(--th-modern-surface-control-hover) !important;
   color: var(--SmartThemeEmColor) !important;
 }
 
@@ -570,8 +556,7 @@ body.th-modern-enabled.th-modern-extension-settings
   #rm_extensions_block.th-modern-extension-mobile-accordion
   :is(.th-modern-extension-drawer, .inline-drawer)
   > .inline-drawer-toggle:active {
-  background: var(--SmartThemeBlurTintColor) !important;
-  background: color-mix(in srgb, var(--SmartThemeQuoteColor) 18%, var(--SmartThemeBlurTintColor)) !important;
+  background: var(--th-modern-surface-active) !important;
   transform: scale(0.992) !important;
 }
 
@@ -587,26 +572,6 @@ body.th-modern-enabled.th-modern-extension-settings
   text-overflow: ellipsis;
   font-size: calc(var(--mainFontSize) * 0.96);
   font-weight: 600;
-}
-
-body.th-modern-enabled.th-modern-extension-settings
-  #rm_extensions_block.th-modern-extension-mobile-accordion
-  :is(.th-modern-extension-drawer, .inline-drawer)
-  > .inline-drawer-toggle
-  > :first-child::before,
-body.th-modern-enabled
-  #extensions_settings
-  :is(.th-modern-extension-drawer, .inline-drawer)
-  > .inline-drawer-toggle
-  > :first-child::before {
-  content: '';
-  display: inline-block;
-  width: 3.5px;
-  height: 16px;
-  border-radius: 999px;
-  background: var(--SmartThemeQuoteColor);
-  margin-right: 10px;
-  flex: 0 0 auto;
 }
 
 body.th-modern-enabled.th-modern-extension-settings
@@ -684,8 +649,7 @@ body.th-modern-enabled.th-modern-extension-settings
   overflow-x: hidden;
   border: 0;
   border-radius: 0;
-  background: var(--SmartThemeBlurTintColor);
-  background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 62%, transparent);
+  background: transparent;
 }
 
 body.th-modern-enabled.th-modern-extension-settings

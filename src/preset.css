@@ -2,7 +2,7 @@ body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled {
   --th-modern-pm-border: var(--th-modern-border-subtle, color-mix(in srgb, var(--SmartThemeBorderColor) 50%, transparent));
   --th-modern-pm-muted: color-mix(in srgb, var(--SmartThemeBodyColor) 68%, transparent);
   --th-modern-pm-accent: var(--th-modern-accent, var(--SmartThemeQuoteColor));
-  --th-modern-pm-card: var(--th-modern-surface-card, color-mix(in srgb, var(--SmartThemeBlurTintColor) 72%, var(--SmartThemeBodyColor) 4%));
+  --th-modern-pm-card: var(--th-modern-surface-card, color-mix(in srgb, var(--SmartThemeBodyColor) 4%, transparent));
   --th-modern-pm-hover: var(--th-modern-surface-control-hover, color-mix(in srgb, var(--SmartThemeBodyColor) 6%, transparent));
   --th-modern-pm-selected: var(--th-modern-surface-active, color-mix(in srgb, var(--th-modern-pm-accent) 18%, transparent));
   --th-modern-pm-row-height: 2.35rem;
@@ -39,18 +39,41 @@ body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled > .th-modern-dra
 }
 
 body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-preset-toolbar {
-  position: sticky;
-  top: 0;
-  z-index: var(--th-modern-z-sticky, 4);
+  flex: 0 0 auto;
   width: 100%;
   margin-bottom: 0.65rem;
   padding: 0.4rem 0 0;
   border-bottom: 1px solid var(--th-modern-pm-border);
-  background-color: var(--SmartThemeBlurTintColor);
+  background: transparent;
 }
 
 body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-preset-toolbar > #respective-presets-block {
   padding-bottom: 0.45rem;
+}
+
+body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-preset-toolbar :is(h3, h4, .standoutHeader) {
+  justify-content: flex-start !important;
+  text-align: left !important;
+}
+
+body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-preset-toolbar :is(h3, h4, .standoutHeader) > :is(span, b, strong) {
+  flex: 0 1 auto !important;
+  margin-inline: 0 !important;
+  text-align: left !important;
+}
+
+body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-preset-toolbar :is(h3, h4, .standoutHeader) > :is(span, b, strong):first-child {
+  margin-inline-end: auto !important;
+}
+
+body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-preset-toolbar :is(h3, h4, .standoutHeader):not(:has(> :is(span, b, strong))) > :is(div, .flex-container):first-child {
+  margin-inline-start: auto !important;
+}
+
+body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-preset-toolbar .title_restorable > :is(h3, h4, .standoutHeader) {
+  width: auto !important;
+  flex: 0 1 auto !important;
+  margin-inline-end: auto !important;
 }
 
 body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-preset-tabs {
@@ -216,11 +239,43 @@ body.th-modern-enabled #left-nav-panel[data-th-preset-tab='advanced'] #openai_se
   display: none !important;
 }
 
-/* 提示词页让列表和编辑区各自滚动，整页不再滚动。 */
-body.th-modern-enabled #left-nav-panel[data-th-preset-tab='prompts'] > .scrollableInner {
+/* 顶部预设工具栏固定在上方、下方内容区独立滚动，既避免内容穿透又不叠加背景色差。 */
+body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled > .scrollableInner {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
+  flex-wrap: nowrap !important;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
   overflow: hidden;
+}
+
+body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled #ai_response_configuration {
+  display: flex !important;
+  flex: 1 1 auto;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled[data-th-preset-tab='params'] #respective-ranges-and-temps,
+body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled[data-th-preset-tab='advanced'] #advanced-ai-config-block {
+  box-sizing: border-box;
+  flex: 1 1 0%;
+  align-self: stretch;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 body.th-modern-enabled #left-nav-panel[data-th-preset-tab='prompts'] #ai_response_configuration,
@@ -445,9 +500,42 @@ body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-pm-ba
 body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-pm-body {
   display: grid;
   flex: 1 1 auto;
-  grid-template-columns: clamp(15rem, 30vw, 22rem) minmax(0, 1fr);
-  gap: 0.75rem;
+  grid-template-columns: minmax(0, var(--th-modern-pm-list-width, clamp(15rem, 30vw, 22rem))) 10px minmax(0, 1fr);
+  gap: 0;
   min-height: 18rem;
+}
+
+body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-pm-body.is-resizing {
+  user-select: none;
+}
+
+body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-pm-resizer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+
+body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-pm-resizer::before {
+  width: 3px;
+  height: 2.5rem;
+  max-height: 50%;
+  border-radius: 999px;
+  background: var(--th-modern-pm-border);
+  content: '';
+  transition: background-color 150ms ease, height 150ms ease;
+}
+
+body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-pm-resizer:hover::before,
+body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-pm-resizer:focus-visible::before,
+body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-pm-body.is-resizing .th-modern-pm-resizer::before {
+  height: 4rem;
+  background: var(--th-modern-pm-accent);
 }
 
 body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-pm-list,
@@ -1261,6 +1349,10 @@ body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-pm-ed
 @media (max-width: 899.98px) {
   body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-pm.th-modern-pm-narrow .th-modern-pm-body {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-pm.th-modern-pm-narrow .th-modern-pm-resizer {
+    display: none;
   }
 
   body.th-modern-enabled #left-nav-panel.th-modern-preset-enabled .th-modern-pm.th-modern-pm-narrow:not(.th-modern-pm-detail-open) .th-modern-pm-editor,

@@ -248,7 +248,7 @@ class MobileWorldSelectManager {
     this.clearRenameIntent();
     this.closePicker();
     this.unmountControllers();
-    this.clearAllParkedAnchors();
+    this.pruneDisconnectedParkedAnchors();
     this.document.querySelector('#WorldInfo')?.classList.remove(CUSTOM_MODE_CLASS);
   }
 
@@ -523,6 +523,19 @@ class MobileWorldSelectManager {
     this.parkedAnchors.clear();
   }
 
+  private pruneDisconnectedParkedAnchors(): void {
+    for (const anchors of this.parkedAnchors.values()) {
+      for (const anchor of anchors) {
+        if (!anchor.isConnected) {
+          anchor.remove();
+        } else if (anchor.style) {
+          anchor.style.display = 'none';
+        }
+      }
+    }
+    this.parkedAnchors.clear();
+  }
+
   private unmountControllers(): void {
     while (this.controllers.length > 0) {
       this.controllers.pop()?.destroy();
@@ -781,6 +794,9 @@ class MobileWorldSelectController {
       anchor.removeAttribute('data-source');
       anchor.hidden = true;
       anchor.setAttribute('aria-hidden', 'true');
+      if (anchor.style) {
+        anchor.style.display = 'none';
+      }
       preservedAnchor = anchor;
     } else {
       this.wrapper?.remove();

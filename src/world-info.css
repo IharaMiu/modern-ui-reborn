@@ -1,12 +1,12 @@
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled {
-  --th-modern-wi-panel: var(--th-modern-surface-elevated, color-mix(in srgb, var(--SmartThemeBlurTintColor) 86%, transparent));
-  --th-modern-wi-panel-soft: var(--th-modern-surface-card, color-mix(in srgb, var(--SmartThemeBlurTintColor) 72%, transparent));
-  --th-modern-wi-card: var(--th-modern-surface-card, color-mix(in srgb, var(--SmartThemeBlurTintColor) 56%, var(--SmartThemeBodyColor) 4%));
+  --th-modern-wi-panel: var(--th-modern-surface-elevated, color-mix(in srgb, var(--SmartThemeBodyColor) 6%, transparent));
+  --th-modern-wi-panel-soft: var(--th-modern-surface-card, color-mix(in srgb, var(--SmartThemeBodyColor) 4%, transparent));
+  --th-modern-wi-card: var(--th-modern-surface-card, color-mix(in srgb, var(--SmartThemeBodyColor) 4%, transparent));
   --th-modern-wi-border: var(--th-modern-border-subtle, color-mix(in srgb, var(--SmartThemeBorderColor) 50%, transparent));
   --th-modern-wi-muted: color-mix(in srgb, var(--SmartThemeBodyColor) 64%, transparent);
   --th-modern-wi-accent: var(--th-modern-accent, var(--SmartThemeQuoteColor));
-  --th-modern-wi-button-bg: var(--th-modern-surface-control, color-mix(in srgb, var(--SmartThemeBlurTintColor) 68%, var(--SmartThemeBodyColor) 7%));
-  --th-modern-wi-button-bg-hover: var(--th-modern-surface-control-hover, color-mix(in srgb, var(--th-modern-wi-accent) 16%, var(--SmartThemeBlurTintColor) 68%));
+  --th-modern-wi-button-bg: var(--th-modern-surface-control, color-mix(in srgb, var(--SmartThemeBodyColor) 7%, transparent));
+  --th-modern-wi-button-bg-hover: var(--th-modern-surface-control-hover, color-mix(in srgb, var(--th-modern-wi-accent) 14%, var(--SmartThemeBodyColor) 5%));
   --th-modern-wi-control-size: 2.1rem;
   --th-modern-wi-native-list-width: minmax(260px, 1fr);
   overflow: hidden;
@@ -222,8 +222,7 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .inline-drawer:not(.world
   border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 45%, transparent) !important;
   border-radius: var(--th-modern-radius-sm, 10px) !important;
   padding: 0.65rem 0.75rem;
-  background: var(--SmartThemeBlurTintColor) !important;
-  background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 75%, transparent) !important;
+  background: var(--th-modern-wi-panel) !important;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   color: var(--SmartThemeBodyColor) !important;
@@ -602,8 +601,7 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-worldbar .s
   min-height: var(--th-modern-wi-control-size);
   border-color: var(--th-modern-wi-border);
   border-radius: 7px;
-  background-color: var(--SmartThemeBlurTintColor);
-  background-color: color-mix(in srgb, var(--SmartThemeBlurTintColor) 76%, transparent);
+  background-color: var(--th-modern-wi-button-bg);
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-worldbar .select2-selection__rendered {
@@ -622,6 +620,7 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-worldbar #w
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-toolbar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.35rem;
   min-width: 0;
 }
@@ -654,6 +653,7 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer
   position: sticky;
   bottom: 0;
   z-index: var(--th-modern-z-sticky, 4);
+  order: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -661,9 +661,10 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer
   container-type: inline-size;
   flex-wrap: nowrap;
   min-width: 0;
+  margin-top: auto;
   padding: 0.35rem 0.5rem;
   border-top: 1px solid var(--th-modern-wi-border);
-  background-color: var(--th-modern-wi-panel);
+  background-color: transparent;
   --th-wi-pager-height: 30px;
   --th-wi-pager-surface: color-mix(in srgb, var(--SmartThemeBodyColor) 5%, transparent);
   --th-wi-pager-surface-hover: color-mix(in srgb, var(--SmartThemeBodyColor) 11%, transparent);
@@ -904,6 +905,7 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-toolbar .me
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-selection-bar {
   display: inline-flex;
   flex: 0 1 auto;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.3rem;
   min-width: 0;
@@ -913,10 +915,11 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-selection-b
   display: none;
 }
 
-body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-selection-bar .menu_button {
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-toolbar .th-modern-wi-selection-bar .menu_button {
   width: auto;
+  min-width: max-content;
   gap: 0.3rem;
-  padding: 0 0.5rem;
+  padding: 0 0.55rem;
   font-size: calc(var(--mainFontSize) * 0.85);
   white-space: nowrap;
 }
@@ -937,20 +940,6 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-selection-b
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-selection-bar .th-modern-wi-delete-selected[hidden] {
   display: none;
-}
-
-body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-toolbar .menu_button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: var(--th-modern-wi-control-size);
-  height: var(--th-modern-wi-control-size);
-  padding: 0;
-  border: 1px solid var(--th-modern-wi-border);
-  border-radius: 8px;
-  background-color: var(--th-modern-wi-button-bg);
-  color: var(--SmartThemeBodyColor);
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-toolbar .menu_button:hover,
@@ -1028,12 +1017,45 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-more-popove
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-native-main {
   position: relative;
   display: grid;
-  grid-template-columns: var(--th-modern-wi-native-list-width) minmax(0, 2fr);
-  gap: 0.55rem;
+  grid-template-columns: var(--th-modern-wi-custom-list-width, var(--th-modern-wi-native-list-width)) 10px minmax(0, 2fr);
+  gap: 0;
   flex: 1 1 auto;
   min-height: 0;
   height: 100%;
   overflow: hidden;
+}
+
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-native-main.is-resizing {
+  user-select: none;
+}
+
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-native-resizer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-native-resizer::before {
+  width: 3px;
+  height: 2.5rem;
+  max-height: 50%;
+  border-radius: 999px;
+  background: var(--th-modern-wi-border);
+  content: '';
+  transition: background-color 150ms ease, height 150ms ease;
+}
+
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-native-resizer:hover::before,
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-native-resizer:focus-visible::before,
+body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-native-main.is-resizing .th-modern-wi-native-resizer::before {
+  height: 4rem;
+  background: var(--th-modern-wi-accent);
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-native-list {
@@ -1060,6 +1082,7 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-native-edit
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled #world_popup_entries_list {
   display: block !important;
+  order: 1;
   flex: 1 1 auto;
   height: 100%;
   min-height: 0;
@@ -1354,8 +1377,7 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-tabs {
   padding: 0.14rem;
   border: 1px solid var(--th-modern-wi-border);
   border-radius: 999px;
-  background-color: var(--SmartThemeBlurTintColor);
-  background-color: color-mix(in srgb, var(--SmartThemeBlurTintColor) 46%, transparent);
+  background-color: var(--th-modern-wi-button-bg);
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-tab {
@@ -1787,8 +1809,7 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-content-pan
   padding: 0.35rem 0.5rem;
   border-color: var(--th-modern-wi-border);
   border-radius: 7px;
-  background-color: var(--SmartThemeBlurTintColor);
-  background-color: color-mix(in srgb, var(--SmartThemeBlurTintColor) 72%, transparent);
+  background-color: var(--th-modern-wi-button-bg);
   color: var(--SmartThemeBodyColor);
   font-size: calc(var(--mainFontSize) * 0.981);
   line-height: 1.35;
@@ -1804,8 +1825,7 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-panel input
   padding: 0.35rem 0.5rem;
   border-color: var(--th-modern-wi-border);
   border-radius: 7px;
-  background-color: var(--SmartThemeBlurTintColor);
-  background-color: color-mix(in srgb, var(--SmartThemeBlurTintColor) 72%, transparent);
+  background-color: var(--th-modern-wi-button-bg);
   color: var(--SmartThemeBodyColor);
   color-scheme: dark;
   font-size: calc(var(--mainFontSize) * 0.981);
@@ -1837,8 +1857,7 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-jump-shortc
   padding: 0 0.55rem;
   border: 1px solid var(--th-modern-wi-border);
   border-radius: 7px;
-  background-color: var(--SmartThemeBlurTintColor);
-  background-color: color-mix(in srgb, var(--SmartThemeBlurTintColor) 72%, transparent);
+  background-color: var(--th-modern-wi-button-bg);
   color: var(--SmartThemeBodyColor);
   font-size: calc(var(--mainFontSize) * 0.96);
   text-align: left;
@@ -1892,8 +1911,7 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-match-sourc
   padding: 0.25rem 0.45rem;
   border: 1px solid var(--th-modern-wi-border);
   border-radius: 7px;
-  background-color: var(--SmartThemeBlurTintColor);
-  background-color: color-mix(in srgb, var(--SmartThemeBlurTintColor) 50%, transparent);
+  background-color: var(--th-modern-wi-button-bg);
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-match-source-field {
@@ -1914,8 +1932,7 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-panel-main 
   padding: 0.25rem 0.45rem;
   border: 1px solid var(--th-modern-wi-border);
   border-radius: 7px;
-  background-color: var(--SmartThemeBlurTintColor);
-  background-color: color-mix(in srgb, var(--SmartThemeBlurTintColor) 50%, transparent);
+  background-color: var(--th-modern-wi-button-bg);
 }
 
 body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-panel .th-modern-wi-selective-field,
@@ -2249,6 +2266,10 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-active-edit
     overflow: visible;
   }
 
+  body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-native-resizer {
+    display: none;
+  }
+
   body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-native-list,
   body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-native-editor {
     width: 100%;
@@ -2313,8 +2334,7 @@ body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-active-edit
     flex-wrap: wrap;
     border: 1px solid var(--th-modern-wi-border);
     border-radius: 8px;
-    background-color: var(--SmartThemeBlurTintColor);
-    background-color: color-mix(in srgb, var(--SmartThemeBlurTintColor) 54%, transparent);
+    background-color: var(--th-modern-wi-panel-soft);
   }
 
   body.th-modern-enabled #WorldInfo.th-modern-wi-enabled .th-modern-wi-list-footer #world_info_pagination {
@@ -2644,7 +2664,7 @@ body.th-modern-enabled .th-modern-wi-empty-world {
 }
 
 body.th-modern-enabled .th-modern-wi-empty-world[hidden],
-body.th-modern-enabled .th-modern-wi-no-world :is(.th-modern-wi-native-list, .th-modern-wi-native-editor) {
+body.th-modern-enabled .th-modern-wi-no-world :is(.th-modern-wi-native-list, .th-modern-wi-native-resizer, .th-modern-wi-native-editor) {
   display: none !important;
 }
 

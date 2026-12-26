@@ -2,8 +2,35 @@ import { watch } from 'vue';
 
 import { getHostDocument, getHostWindow } from './host-context';
 import { mountMobileWorldSelects } from './mobile-world-select-module';
+import { trackHostPointerDrag } from './pointer-drag';
 import { readWorldInfoWithTimeout, WORLD_INFO_RESPONSE_TIMEOUT, worldInfoChanged, worldInfoSnapshot } from './world-info-concurrency';
 import type { useModernLayoutStore } from './store';
+
+const WI_LIST_WIDTH_STORAGE_KEY = 'th-modern-wi-list-width';
+const WI_LIST_MIN_WIDTH = 220;
+const WI_EDITOR_MIN_WIDTH = 320;
+const WI_RESIZER_WIDTH = 10;
+const WI_RESIZER_KEY_STEP = 24;
+
+function readWiStorage(hostWindow: Window, key: string): string | null {
+    try {
+        return hostWindow.localStorage.getItem(key);
+    } catch {
+        return null;
+    }
+}
+
+function writeWiStorage(hostWindow: Window, key: string, value: string | null): void {
+    try {
+        if (value === null) {
+            hostWindow.localStorage.removeItem(key);
+        } else {
+            hostWindow.localStorage.setItem(key, value);
+        }
+    } catch {
+        /* 隐私模式或禁用存储时仅保留当前会话状态 */
+    }
+}
 
 const WORLD_INFO_ENABLED_CLASS = 'th-modern-wi-enabled';
 const WORLD_INFO_NATIVE_CLASS = 'th-modern-wi-native';
@@ -296,11 +323,52 @@ function setButtonLabel(button: HTMLButtonElement | undefined, label: string, ti
     }
 }
 
-function wrapField(document: Document, target: HTMLElement, label: string, wide = false): HTMLElement {
+type EntryFieldModification = {
+    node: HTMLElement;
+    addedClasses: string[];
+    clearSharedDataset?: boolean;
+};
+
+const entryControlMoves = new WeakMap<HTMLElement, MovedNode[]>();
+const entryFieldModifications = new WeakMap<HTMLElement, EntryFieldModification[]>();
+
+function getEntryMoves(entry: HTMLElement): MovedNode[] {
+    let moves = entryControlMoves.get(entry);
+    if (!moves) {
+        moves = [];
+        entryControlMoves.set(entry, moves);
+    }
+    return moves;
+}
+
+function recordEntryFieldModification(
+    entry: HTMLElement,
+    node: HTMLElement,
+    classes: string[],
+    clearSharedDataset = false,
+): void {
+    const addedClasses = classes.filter(Boolean);
+    if (addedClasses.length === 0 && !clearSharedDataset) {
+        return;
+    }
+    let list = entryFieldModifications.get(entry);
+    if (!list) {
+        list = [];
+        entryFieldModifications.set(entry, list);
+    }
+    list.push({ node, addedClasses, clearSharedDataset });
+}
+
+function wrapField(document: Document, target: HTMLElement, label: string, wide = false, moves?: MovedNode[]): HTMLElement {
     const wrapper = makeElement(document, 'label', `th-modern-wi-field${wide ? ' th-modern-wi-field-wide' : ''}`);
     wrapper.classList.add('th-modern-wi-labeled-field');
     const title = makeElement(document, 'span', 'th-modern-wi-field-label', label);
-    wrapper.append(title, target);
+    wrapper.append(title);
+    if (moves) {
+        moveNode(target, wrapper, moves);
+    } else {
+        wrapper.append(target);
+    }
     return wrapper;
 }
 
@@ -339,7 +407,7 @@ function appendExistingControl(
     }
 
     if (label && root === control) {
-        const wrapper = wrapField(document, root, label, wide);
+        const wrapper = wrapField(document, root, label, wide, getEntryMoves(entry));
         if (fieldClass) {
             wrapper.classList.add(fieldClass);
         }
@@ -347,20 +415,25 @@ function appendExistingControl(
         return;
     }
 
+    const addedClasses: string[] = ['th-modern-wi-native-field'];
     root.classList.add('th-modern-wi-native-field');
     if (label) {
         root.classList.add('th-modern-wi-labeled-field');
+        addedClasses.push('th-modern-wi-labeled-field');
         if (!root.querySelector(':scope > .th-modern-wi-field-label')) {
             root.prepend(makeElement(document, 'span', 'th-modern-wi-field-label', label));
         }
     }
     if (wide) {
         root.classList.add('th-modern-wi-native-field-wide');
+        addedClasses.push('th-modern-wi-native-field-wide');
     }
     if (fieldClass) {
         root.classList.add(fieldClass);
+        addedClasses.push(fieldClass);
     }
-    panel.append(root);
+    recordEntryFieldModification(entry, root, addedClasses);
+    moveNode(root, panel, getEntryMoves(entry));
 }
 
 function appendExistingControlFromRoot(
@@ -378,20 +451,25 @@ function appendExistingControlFromRoot(
         return;
     }
 
+    const addedClasses: string[] = ['th-modern-wi-native-field'];
     root.classList.add('th-modern-wi-native-field');
     if (label) {
         root.classList.add('th-modern-wi-labeled-field');
+        addedClasses.push('th-modern-wi-labeled-field');
         if (!root.querySelector(':scope > .th-modern-wi-field-label')) {
             root.prepend(makeElement(getHostDocument(), 'span', 'th-modern-wi-field-label', label));
         }
     }
     if (wide) {
         root.classList.add('th-modern-wi-native-field-wide');
+        addedClasses.push('th-modern-wi-native-field-wide');
     }
     if (fieldClass) {
         root.classList.add(fieldClass);
+        addedClasses.push(fieldClass);
     }
-    panel.append(root);
+    recordEntryFieldModification(entry, root, addedClasses);
+    moveNode(root, panel, getEntryMoves(entry));
 }
 
 function appendHeaderControl(
@@ -408,7 +486,7 @@ function appendHeaderControl(
         return;
     }
 
-    const wrapper = wrapField(document, control, label, wide);
+    const wrapper = wrapField(document, control, label, wide, getEntryMoves(entry));
     if (fieldClass) {
         wrapper.classList.add(fieldClass);
     }
@@ -606,7 +684,10 @@ function appendSharedExistingControl(
 
     root.classList.add('th-modern-wi-shared-control');
     root.dataset.sharedName = sharedName;
-    slots[0]?.append(root);
+    recordEntryFieldModification(entry, root, ['th-modern-wi-shared-control'], true);
+    if (slots[0]) {
+        moveNode(root, slots[0], getEntryMoves(entry));
+    }
 }
 
 function getSharedControlSearchRoots(entry: HTMLElement, editor: HTMLElement): HTMLElement[] {
@@ -883,9 +964,47 @@ function localizeEntryStateSelector(entry: HTMLElement): void {
     for (const option of selector.options) {
         const label = labels[option.value];
         if (label) {
+            option.dataset.thModernOriginalText ??= option.textContent ?? '';
             option.textContent = label;
         }
     }
+}
+
+function restoreEntryEditor(entry: HTMLElement): void {
+    const moves = entryControlMoves.get(entry);
+    if (moves) {
+        restoreMovedNodes(moves);
+        entryControlMoves.delete(entry);
+    }
+    const modifications = entryFieldModifications.get(entry);
+    if (modifications) {
+        for (const mod of modifications) {
+            if (mod.addedClasses.length > 0) {
+                mod.node.classList.remove(...mod.addedClasses);
+            }
+            if (mod.clearSharedDataset) {
+                delete mod.node.dataset.sharedName;
+            }
+            mod.node.querySelectorAll(':scope > .th-modern-wi-field-label').forEach(label => label.remove());
+        }
+        entryFieldModifications.delete(entry);
+    }
+    const stateSelector = entry.querySelector<HTMLSelectElement>('select[name="entryStateSelector"]');
+    if (stateSelector) {
+        for (const option of stateSelector.options) {
+            if (option.dataset.thModernOriginalText !== undefined) {
+                option.textContent = option.dataset.thModernOriginalText;
+                delete option.dataset.thModernOriginalText;
+            }
+        }
+    }
+    entry.querySelectorAll('.th-modern-wi-editor-surface, .th-modern-wi-row-summary').forEach(node => node.remove());
+    entry.classList.remove(SELECTED_ENTRY_CLASS, SELECTED_ROW_CLASS, NATIVE_EDITOR_LOADING_CLASS);
+    entry.querySelector(`:scope > form.world_entry_form > .inline-drawer > .inline-drawer-header.${SUMMARY_HEADER_CLASS}`)
+        ?.classList.remove(SUMMARY_HEADER_CLASS);
+    delete entry.dataset[TABS_READY_FLAG];
+    delete entry.dataset[CONDITIONAL_READY_FLAG];
+    delete entry.dataset.thModernActiveTab;
 }
 
 function bindEntryEditorEvents(entry: HTMLElement, editor: HTMLElement): void {
@@ -1101,6 +1220,10 @@ class NativeWorldInfoEnhancer {
     private toolbar?: HTMLElement;
     private readonly unavailableWorldControls = new Set<HTMLElement>();
     private main?: HTMLElement;
+    private resizer?: HTMLElement;
+    private resizeObserver?: ResizeObserver;
+    private stopResize?: () => void;
+    private listWidthPx: number | null = null;
     private popupObserver?: MutationObserver;
     private observedPopup?: HTMLElement;
     private pendingReconcileFrame = 0;
@@ -1141,6 +1264,10 @@ class NativeWorldInfoEnhancer {
     constructor() {
         this.document = getHostDocument();
         this.window = getHostWindow() as HostWindow;
+        const storedWidth = Number(readWiStorage(this.window, WI_LIST_WIDTH_STORAGE_KEY));
+        if (Number.isFinite(storedWidth) && storedWidth >= WI_LIST_MIN_WIDTH) {
+            this.listWidthPx = Math.round(storedWidth);
+        }
     }
 
     private readonly scheduleSummaryUpdate: ScheduleSummaryUpdate = entry => {
@@ -1188,8 +1315,9 @@ class NativeWorldInfoEnhancer {
         }
     }
 
-    destroy(): boolean {
+    destroy(): { wasMounted: boolean; worldName: string } {
         const wasMounted = this.mounted;
+        const lastWorldName = this.observedEditorSelect?.selectedOptions?.[0]?.textContent?.trim() || this.selectedWorldName;
         this.worldRevision += 1;
         this.window.clearTimeout(this.slowWriteTimer);
         this.deletingWorldName = undefined;
@@ -1198,6 +1326,10 @@ class NativeWorldInfoEnhancer {
         worldInfo?.classList.remove(WORLD_INFO_NATIVE_CLASS, MULTI_SELECT_CLASS, ROOT_DETAIL_OPEN_CLASS);
         this.observer?.disconnect();
         this.observer = undefined;
+        this.stopResize?.();
+        this.stopResize = undefined;
+        this.resizeObserver?.disconnect();
+        this.resizeObserver = undefined;
         this.popupObserver?.disconnect();
         this.popupObserver = undefined;
         this.observedPopup = undefined;
@@ -1215,6 +1347,7 @@ class NativeWorldInfoEnhancer {
         this.mounted = false;
         this.paginationObserver?.disconnect();
         this.paginationObserver = undefined;
+        this.restorePaginationDom();
         this.observedPagination = undefined;
         this.listFooter = undefined;
         this.pageJump = undefined;
@@ -1254,10 +1387,12 @@ class NativeWorldInfoEnhancer {
         this.mobileDetailOpen = false;
         this.mobileListScrollTop = 0;
 
-        for (const entry of this.document.querySelectorAll<HTMLElement>('.world_entry')) {
-            entry.classList.remove(SELECTED_ENTRY_CLASS, SELECTED_ROW_CLASS, NATIVE_EDITOR_LOADING_CLASS);
-            entry.querySelector(`:scope > form.world_entry_form > .inline-drawer > .inline-drawer-header.${SUMMARY_HEADER_CLASS}`)
-                ?.classList.remove(SUMMARY_HEADER_CLASS);
+        const entriesToRestore = new Set<HTMLElement>([
+            ...(this.observedList ? Array.from(this.observedList.querySelectorAll<HTMLElement>('.world_entry')) : []),
+            ...Array.from(this.document.querySelectorAll<HTMLElement>('.world_entry')),
+        ]);
+        for (const entry of entriesToRestore) {
+            restoreEntryEditor(entry);
         }
         this.observedList = undefined;
         this.observedEditorSelect = undefined;
@@ -1271,6 +1406,7 @@ class NativeWorldInfoEnhancer {
         this.worldbar = undefined;
         this.toolbar = undefined;
         this.main = undefined;
+        this.resizer = undefined;
         this.listPane = undefined;
         this.editorPane = undefined;
         this.moreMenu = undefined;
@@ -1278,7 +1414,7 @@ class NativeWorldInfoEnhancer {
         this.selectPageButton = undefined;
         this.clearSelectionButton = undefined;
         this.deleteSelectedButton = undefined;
-        return wasMounted;
+        return { wasMounted, worldName: lastWorldName };
     }
 
     private bindResponsiveMode(): void {
@@ -1414,10 +1550,10 @@ class NativeWorldInfoEnhancer {
         if (!footer || !footer.isConnected || footer.parentElement !== listPane) {
             footer = listPane.querySelector<HTMLElement>(':scope > .th-modern-wi-list-footer')
                 ?? makeElement(this.document, 'div', 'th-modern-wi-list-footer');
-            if (footer.parentElement !== listPane) {
-                listPane.append(footer);
-            }
             this.listFooter = footer;
+        }
+        if (footer.parentElement !== listPane || listPane.lastElementChild !== footer) {
+            listPane.append(footer);
         }
 
         const pagination = popup.querySelector<HTMLElement>('#world_info_pagination')
@@ -1518,6 +1654,7 @@ class NativeWorldInfoEnhancer {
                 continue;
             }
             link.dataset.thModernArrowUpgraded = '1';
+            link.dataset.thModernOriginalArrow ??= raw;
             link.setAttribute('aria-label', mapped.label);
             if (!link.title) {
                 link.title = mapped.label;
@@ -1525,6 +1662,26 @@ class NativeWorldInfoEnhancer {
             link.parentElement?.classList.add(mapped.roleClass);
             link.replaceChildren(createIconElement(this.document, mapped.icon));
         }
+    }
+
+    private restorePaginationDom(): void {
+        this.pageJump?.closest('.th-modern-wi-page-jump-slot')?.remove();
+        this.pageJump?.remove();
+        const pagination = this.observedPagination ?? this.document.querySelector<HTMLElement>('#world_info_pagination');
+        if (!pagination) {
+            return;
+        }
+        pagination.querySelectorAll('.th-modern-wi-page-jump-slot, .th-modern-wi-page-jump').forEach(node => node.remove());
+        pagination.querySelectorAll<HTMLElement>('.paginationjs-pages li').forEach(item => {
+            item.classList.remove('is-elided', 'th-wi-pg-edge', 'th-wi-pg-step');
+        });
+        pagination.querySelectorAll<HTMLElement>('.paginationjs-pages li > a[data-th-modern-arrow-upgraded="1"]').forEach(link => {
+            if (link.dataset.thModernOriginalArrow !== undefined) {
+                link.textContent = link.dataset.thModernOriginalArrow;
+                delete link.dataset.thModernOriginalArrow;
+            }
+            delete link.dataset.thModernArrowUpgraded;
+        });
     }
 
     private getPaginationPages(pagination: HTMLElement): { pages: HTMLElement[]; total: number; current: number } {
@@ -1731,11 +1888,33 @@ class NativeWorldInfoEnhancer {
             changed = true;
         }
 
+        let resizer = main.querySelector<HTMLElement>(':scope > .th-modern-wi-native-resizer');
+        if (!resizer) {
+            resizer = makeElement(this.document, 'div', 'th-modern-wi-native-resizer');
+            resizer.setAttribute('role', 'separator');
+            resizer.setAttribute('aria-orientation', 'vertical');
+            resizer.setAttribute('aria-label', '拖动调整世界书条目列表与编辑区宽度（双击重置）');
+            resizer.title = '拖动调整宽度（双击重置）';
+            resizer.tabIndex = 0;
+            main.insertBefore(resizer, editorPane);
+            changed = true;
+        }
+        this.bindResizerEvents(resizer);
+
+        const mainChanged = this.main !== main;
         this.worldbar = worldbar;
         this.toolbar = toolbar;
         this.main = main;
+        this.resizer = resizer;
         this.listPane = listPane;
         this.editorPane = editorPane;
+
+        if (mainChanged) {
+            this.resizeObserver?.disconnect();
+            const ResizeObserverCtor = (this.window as Window & { ResizeObserver?: typeof ResizeObserver }).ResizeObserver;
+            this.resizeObserver = ResizeObserverCtor ? new ResizeObserverCtor(() => this.applyListWidth()) : undefined;
+            this.resizeObserver?.observe(main);
+        }
 
         // 4. 确保 shell 子容器顺序：worldbar → toolbar → main
         const expectedOrder = [worldbar, toolbar, main];
@@ -1747,15 +1926,18 @@ class NativeWorldInfoEnhancer {
             changed = true;
         }
 
-        // 5. 确保 main 内部顺序：listPane → editorPane
-        if (listPane.nextElementSibling !== editorPane) {
-            main.append(listPane, editorPane);
+        // 5. 确保 main 内部顺序：listPane → resizer → editorPane
+        if (listPane.nextElementSibling !== resizer || resizer.nextElementSibling !== editorPane) {
+            main.insertBefore(listPane, editorPane);
+            main.insertBefore(resizer, editorPane);
             changed = true;
         }
+        this.applyListWidth();
 
-        // 6. 条目列表必须位于 listPane 内，杜绝直接散落在 popup 中导致撑满全屏排版错位
+        // 6. 条目列表必须位于 listPane 内且位于分页栏之前，杜绝散落或将分页栏顶到顶部
         if (list && list.parentElement !== listPane) {
-            moveNode(list, listPane, this.moved);
+            const beforeFooter = this.listFooter?.parentElement === listPane ? this.listFooter : null;
+            moveNode(list, listPane, this.moved, beforeFooter);
             changed = true;
         }
 
@@ -1809,6 +1991,81 @@ class NativeWorldInfoEnhancer {
         return changed;
     }
 
+    private clampListWidth(width: number, containerWidth?: number): number {
+        const total = containerWidth ?? this.main?.getBoundingClientRect().width ?? 0;
+        const max = total > WI_LIST_MIN_WIDTH + WI_EDITOR_MIN_WIDTH + WI_RESIZER_WIDTH
+            ? total - WI_EDITOR_MIN_WIDTH - WI_RESIZER_WIDTH
+            : Math.max(WI_LIST_MIN_WIDTH, width);
+        return Math.round(Math.min(max, Math.max(WI_LIST_MIN_WIDTH, width)));
+    }
+
+    private applyListWidth(containerWidth?: number): void {
+        if (!this.main) return;
+        if (this.listWidthPx === null) {
+            this.main.style.removeProperty('--th-modern-wi-custom-list-width');
+            return;
+        }
+        const clamped = this.clampListWidth(this.listWidthPx, containerWidth);
+        this.main.style.setProperty('--th-modern-wi-custom-list-width', `${clamped}px`);
+    }
+
+    private bindResizerEvents(resizer: HTMLElement): void {
+        if (resizer.dataset.thModernBound === '1') return;
+        resizer.dataset.thModernBound = '1';
+        resizer.addEventListener('pointerdown', this.handleResizerPointerDown);
+        resizer.addEventListener('dblclick', this.handleResizerDoubleClick);
+        resizer.addEventListener('keydown', this.handleResizerKeyDown);
+    }
+
+    private readonly handleResizerPointerDown = (event: PointerEvent): void => {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        if (!this.main || !this.listPane || !this.resizer) return;
+        event.preventDefault();
+        this.stopResize?.();
+        const startX = event.clientX;
+        const startWidth = this.listPane.getBoundingClientRect().width;
+        const mainWidth = this.main.getBoundingClientRect().width;
+        this.main.classList.add('is-resizing');
+        this.stopResize = trackHostPointerDrag({
+            target: this.resizer,
+            event,
+            cursor: 'col-resize',
+            onMove: moveEvent => {
+                const nextWidth = this.clampListWidth(startWidth + (moveEvent.clientX - startX), mainWidth);
+                this.listWidthPx = nextWidth;
+                this.applyListWidth(mainWidth);
+            },
+            onStop: () => {
+                this.main?.classList.remove('is-resizing');
+                this.stopResize = undefined;
+                if (this.listWidthPx !== null) {
+                    writeWiStorage(this.window, WI_LIST_WIDTH_STORAGE_KEY, String(this.listWidthPx));
+                }
+            },
+        });
+    };
+
+    private readonly handleResizerDoubleClick = (): void => {
+        this.listWidthPx = null;
+        this.applyListWidth();
+        writeWiStorage(this.window, WI_LIST_WIDTH_STORAGE_KEY, null);
+    };
+
+    private readonly handleResizerKeyDown = (event: KeyboardEvent): void => {
+        if (!this.listPane || !this.main) return;
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            event.preventDefault();
+            const current = this.listWidthPx ?? this.listPane.getBoundingClientRect().width;
+            const delta = event.key === 'ArrowLeft' ? -WI_RESIZER_KEY_STEP : WI_RESIZER_KEY_STEP;
+            this.listWidthPx = this.clampListWidth(current + delta);
+            this.applyListWidth();
+            writeWiStorage(this.window, WI_LIST_WIDTH_STORAGE_KEY, String(this.listWidthPx));
+        } else if (event.key === 'Home') {
+            event.preventDefault();
+            this.handleResizerDoubleClick();
+        }
+    };
+
     private observePopup(): void {
         const popup = this.findWorldPopup();
         if (!popup || this.observedPopup === popup) {
@@ -1825,6 +2082,7 @@ class NativeWorldInfoEnhancer {
                     if (node instanceof HTMLElement) {
                         if (
                             node.id === 'world_popup_entries_list' ||
+                            node.id === 'world_info_pagination' ||
                             node.id === 'world_create_button' ||
                             node.id === 'world_info_search' ||
                             node.classList.contains('th-modern-wi-native-shell') ||
@@ -2743,10 +3001,10 @@ export function mountWorldInfoEditor(store: Store): { destroy: () => void } {
         drawerRetries = [];
     };
 
-    const unmount = (): boolean => {
-        const didMount = controller?.destroy() ?? false;
+    const unmount = (): { wasMounted: boolean; worldName: string } => {
+        const result = controller?.destroy() ?? { wasMounted: false, worldName: '' };
         controller = undefined;
-        return didMount;
+        return result;
     };
 
     const syncWorldSelects = (enabled: boolean, selectorEnabled: boolean) => {
@@ -2782,8 +3040,11 @@ export function mountWorldInfoEditor(store: Store): { destroy: () => void } {
             controller.mount();
         } else if (shouldEnable) {
             controller?.closeMobileDetail();
-        } else if (unmount()) {
-            refreshOriginalEditor(hostDocument);
+        } else {
+            const { wasMounted, worldName } = unmount();
+            if (wasMounted) {
+                refreshOriginalEditor(hostDocument, worldName);
+            }
         }
         syncWorldSelects(shouldEnable, store.settings.modernWorldSelect);
     };
@@ -2823,10 +3084,11 @@ export function mountWorldInfoEditor(store: Store): { destroy: () => void } {
         'world_popup',
         'world_create_button',
         'world_popup_entries_list',
+        'world_info_pagination',
         'world_editor_select',
     ]);
     const WORLD_INFO_SELECTOR =
-        '#WorldInfo, #wi-holder, #wiTopBlock, #WIMultiSelector, #world_info, #world_popup, #world_create_button, #world_popup_entries_list, #world_editor_select';
+        '#WorldInfo, #wi-holder, #wiTopBlock, #WIMultiSelector, #world_info, #world_popup, #world_create_button, #world_popup_entries_list, #world_info_pagination, #world_editor_select';
     const nodeTouchesWorldInfo = (node: Node): boolean => {
         if (node.nodeType !== 1) return false;
         const element = node as HTMLElement;
@@ -2887,15 +3149,16 @@ export function mountWorldInfoEditor(store: Store): { destroy: () => void } {
             findWorldInfo()?.classList.remove(WORLD_INFO_ENABLED_CLASS);
             worldSelects?.destroy();
             worldSelects = undefined;
-            if (unmount()) {
-                refreshOriginalEditor(hostDocument);
+            const { wasMounted, worldName } = unmount();
+            if (wasMounted) {
+                refreshOriginalEditor(hostDocument, worldName);
             }
         },
     };
 }
 
-function refreshOriginalEditor(document: Document): void {
-    const worldName = getSelectedWorldName(document);
+function refreshOriginalEditor(document: Document, fallbackWorldName = ''): void {
+    const worldName = getSelectedWorldName(document) || fallbackWorldName;
     if (!worldName) {
         return;
     }

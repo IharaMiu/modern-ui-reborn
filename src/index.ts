@@ -791,10 +791,34 @@ function mountDrawerEnhancements(onDrawerOpen?: (drawerId: string) => void): { d
   const host_document = getHostDocument();
   const host_window = host_document.defaultView ?? window;
   const original_toggle_attributes = new Map<HTMLElement, { title: string | null; ariaLabel: string | null; written: string }>();
+  const created_labels = new Set<HTMLElement>();
+  const created_titlebars = new Set<HTMLElement>();
+  const hoisted_help_restores = new Map<Element, () => void>();
   let scheduled_reconcile = 0;
   let pending_drawer_switch: HTMLElement | undefined;
   let drawer_switch_timeout = 0;
   let active_drawer_content: HTMLElement | undefined;
+
+  const hoistHelpElement = (help_el: Element, actions_el: Element, mode: 'prepend' | 'append') => {
+    if (help_el.parentElement === actions_el) {
+      return;
+    }
+    hoisted_help_restores.get(help_el)?.();
+    const marker = help_el.ownerDocument.createComment('th-modern-drawer-help');
+    help_el.before(marker);
+    if (mode === 'prepend') {
+      actions_el.prepend(help_el);
+    } else {
+      actions_el.append(help_el);
+    }
+    hoisted_help_restores.set(help_el, () => {
+      if (marker.parentNode) {
+        marker.parentNode.insertBefore(help_el, marker);
+      }
+      marker.remove();
+      hoisted_help_restores.delete(help_el);
+    });
+  };
 
   const syncActiveDrawer = (open_contents: HTMLElement[], newly_opened?: HTMLElement) => {
     if (newly_opened?.classList.contains('openDrawer')) {
@@ -920,7 +944,10 @@ function mountDrawerEnhancements(onDrawerOpen?: (drawerId: string) => void): { d
       if (!label) {
         return;
       }
-      $('<span>').addClass(TOPBAR_LABEL_CLASS).text(label).appendTo($toggle);
+      const $label_el = $('<span>').addClass(TOPBAR_LABEL_CLASS).text(label).appendTo($toggle);
+      if ($label_el[0]) {
+        created_labels.add($label_el[0]);
+      }
     });
 
     const DRAWER_HELP_SELECTOR =
@@ -947,15 +974,20 @@ function mountDrawerEnhancements(onDrawerOpen?: (drawerId: string) => void): { d
       const $existing_titlebar = $existing_titlebars.first();
       $existing_titlebars.slice(1).remove();
       if ($existing_titlebar.length > 0) {
+        if ($existing_titlebar[0]) {
+          created_titlebars.add($existing_titlebar[0]);
+        }
         const $actions = $existing_titlebar.find(`.${DRAWER_ACTIONS_CLASS}`).first();
         if (!should_hoist_help) {
-          $actions.find(DRAWER_HELP_SELECTOR).remove();
+          $actions.find(DRAWER_HELP_SELECTOR).each((_, el) => {
+            hoisted_help_restores.get(el)?.();
+          });
         } else {
           const has_help = $actions.find(DRAWER_HELP_SELECTOR).length > 0;
-          if (!has_help) {
+          if (!has_help && $actions[0]) {
             const $native_help = findDrawerHelpButton($content);
-            if ($native_help.length > 0) {
-              $actions.prepend($native_help);
+            if ($native_help[0]) {
+              hoistHelpElement($native_help[0], $actions[0], 'prepend');
             }
           }
         }
@@ -964,14 +996,17 @@ function mountDrawerEnhancements(onDrawerOpen?: (drawerId: string) => void): { d
 
       const label = getDrawerLabel($content.closest('.drawer').children('.drawer-toggle').first());
       const $titlebar = $('<div>').addClass(DRAWER_TITLEBAR_CLASS);
+      if ($titlebar[0]) {
+        created_titlebars.add($titlebar[0]);
+      }
       $('<span>').addClass(DRAWER_TITLE_CLASS).text(label || '菜单').appendTo($titlebar);
       const $actions = $('<div>').addClass(DRAWER_ACTIONS_CLASS).appendTo($titlebar);
 
       // 提取原生帮助/注释按钮，避免被关闭按钮覆盖（排除 WorldInfo 与扩展集合面板 rm_extensions_block）
-      if (should_hoist_help) {
+      if (should_hoist_help && $actions[0]) {
         const $native_help = findDrawerHelpButton($content);
-        if ($native_help.length > 0) {
-          $actions.append($native_help);
+        if ($native_help[0]) {
+          hoistHelpElement($native_help[0], $actions[0], 'append');
         }
       }
 
@@ -1131,8 +1166,31 @@ function mountDrawerEnhancements(onDrawerOpen?: (drawerId: string) => void): { d
           content.classList.remove(DRAWER_ACTIVE_CLASS);
         });
       active_drawer_content = undefined;
-      $(`.${TOPBAR_LABEL_CLASS}`).remove();
-      $(`.${DRAWER_TITLEBAR_CLASS}`).remove();
+      [...hoisted_help_restores.values()].reverse().forEach(restore => restore());
+      hoisted_help_restores.clear();
+      const all_titlebars = new Set<HTMLElement>([
+        ...created_titlebars,
+        ...Array.from(host_document.querySelectorAll<HTMLElement>(`.${DRAWER_TITLEBAR_CLASS}`)),
+      ]);
+      all_titlebars.forEach(titlebar => {
+        const actions = titlebar.querySelector<HTMLElement>(`.${DRAWER_ACTIONS_CLASS}`);
+        const parent = titlebar.parentElement;
+        if (actions && parent) {
+          for (const child of Array.from(actions.children)) {
+            if (!child.classList.contains(DRAWER_FULLSCREEN_CLASS) && !child.classList.contains(DRAWER_CLOSE_CLASS)) {
+              parent.insertBefore(child, titlebar);
+            }
+          }
+        }
+        titlebar.remove();
+      });
+      created_titlebars.clear();
+      const all_labels = new Set<HTMLElement>([
+        ...created_labels,
+        ...Array.from(host_document.querySelectorAll<HTMLElement>(`.${TOPBAR_LABEL_CLASS}`)),
+      ]);
+      all_labels.forEach(label_el => label_el.remove());
+      created_labels.clear();
       original_toggle_attributes.forEach((original, toggle) => {
         if (toggle.getAttribute('title') === original.written) {
           if (original.title === null) {
@@ -1754,19 +1812,29 @@ function mountResizeHandles(store: ReturnType<typeof useModernLayoutStore>): { d
   };
 }
 
-function createMovedElementRestore(element: Element, target: Element, marker_label: string): () => void {
+function createMovedElementRestore(
+  element: Element,
+  target: Element,
+  marker_label: string,
+  mode: 'append' | 'prepend' = 'append',
+): () => void {
   if (element.parentElement === target) {
     return () => {};
   }
 
   const marker = element.ownerDocument.createComment(marker_label);
   element.before(marker);
-  target.append(element);
+  if (mode === 'prepend') {
+    target.prepend(element);
+  } else {
+    target.append(element);
+  }
 
   return () => {
     if (marker.parentNode) {
-      marker.replaceWith(element);
+      marker.parentNode.insertBefore(element, marker);
     }
+    marker.remove();
   };
 }
 
@@ -1778,6 +1846,9 @@ function mountApiPanelEnhancements(): { destroy: () => void } {
   const original_select_sizes = new Map<HTMLSelectElement, string | null>();
   const api_group_restores: Array<() => void> = [];
   const api_option_displays = new Map<HTMLOptionElement, string>();
+  const created_source_groups = new Set<HTMLElement>();
+  const created_main_titles = new Set<HTMLElement>();
+  const styled_footers = new Set<HTMLElement>();
   let active_source_restore: (() => void) | undefined;
   let active_source_selector: string | undefined;
   let scheduled_enhance_frame = 0;
@@ -1874,12 +1945,13 @@ function mountApiPanelEnhancements(): { destroy: () => void } {
       return;
     }
 
-    let source_group = main_api_block.querySelector(`.${API_SOURCE_GROUP_CLASS}`);
+    let source_group = main_api_block.querySelector<HTMLElement>(`.${API_SOURCE_GROUP_CLASS}`);
     if (!source_group) {
       source_group = host_document.createElement('div');
       source_group.className = API_SOURCE_GROUP_CLASS;
       main_api_block.append(source_group);
     }
+    created_source_groups.add(source_group);
 
     const source_select = source_config ? host_document.querySelector<HTMLSelectElement>(source_config.selector) : null;
     if (!source_config || !source_select) {
@@ -1969,6 +2041,7 @@ function mountApiPanelEnhancements(): { destroy: () => void } {
     );
     if (api_holder && api_footer && api_footer.parentElement !== api_holder) {
       api_footer.classList.add(API_FOOTER_CLASS);
+      styled_footers.add(api_footer);
       moved_restores.push(createMovedElementRestore(api_footer, api_holder, 'th-modern-api-footer'));
     }
 
@@ -1981,9 +2054,13 @@ function mountApiPanelEnhancements(): { destroy: () => void } {
     const openai_api = api_panel.querySelector<HTMLElement>('#openai_api');
     if (quicker_api && openai_api && quicker_api.parentElement !== openai_api) {
       // Quicker Api inserts after the source selector, which we move into the left column.
+      const chat_source = api_panel.querySelector<HTMLElement>('#chat_completion_source');
       openai_api.prepend(quicker_api);
       moved_restores.push(() => {
-        if (quicker_api.isConnected) host_document.querySelector('#chat_completion_source')?.after(quicker_api);
+        const source = chat_source?.parentNode ? chat_source : host_document.querySelector('#chat_completion_source');
+        if (quicker_api.parentNode && source?.parentNode) {
+          source.after(quicker_api);
+        }
       });
     }
 
@@ -1999,6 +2076,7 @@ function mountApiPanelEnhancements(): { destroy: () => void } {
         main_title.textContent = '接口模式';
         main_api_block.prepend(main_title);
       }
+      created_main_titles.add(main_title);
     }
   };
 
@@ -2073,9 +2151,21 @@ function mountApiPanelEnhancements(): { destroy: () => void } {
       desktop_query.removeEventListener('change', handleApiLayoutChange);
       clearApiSourceGroup();
       moved_restores.reverse().forEach(restore => restore());
-      host_document.querySelectorAll(`.${API_SOURCE_GROUP_CLASS}:empty`).forEach(element => element.remove());
-      host_document.querySelectorAll(`.${API_FOOTER_CLASS}`).forEach(element => element.classList.remove(API_FOOTER_CLASS));
-      host_document.querySelectorAll('.th-modern-api-main-title, .th-modern-api-hint-card').forEach(element => element.remove());
+      new Set<HTMLElement>([
+        ...created_source_groups,
+        ...Array.from(host_document.querySelectorAll<HTMLElement>(`.${API_SOURCE_GROUP_CLASS}`)),
+      ]).forEach(element => element.remove());
+      created_source_groups.clear();
+      new Set<HTMLElement>([
+        ...styled_footers,
+        ...Array.from(host_document.querySelectorAll<HTMLElement>(`.${API_FOOTER_CLASS}`)),
+      ]).forEach(element => element.classList.remove(API_FOOTER_CLASS));
+      styled_footers.clear();
+      new Set<HTMLElement>([
+        ...created_main_titles,
+        ...Array.from(host_document.querySelectorAll<HTMLElement>('.th-modern-api-main-title, .th-modern-api-hint-card')),
+      ]).forEach(element => element.remove());
+      created_main_titles.clear();
       api_group_restores.splice(0).reverse().forEach(restore => restore());
       api_option_displays.forEach((display, option) => { option.style.display = display; });
       api_option_displays.clear();
@@ -2306,13 +2396,14 @@ function mountActiveRuntime(store: ReturnType<typeof useModernLayoutStore>): { d
     cleanups.push(sidebar.destroy);
     recent_chats = mountRecentChats(sidebar.$list);
     cleanups.push(recent_chats.destroy);
-    const preset_editor = mountPresetEditor(store);
-    cleanups.push(preset_editor.destroy);
+    let preset_editor: ReturnType<typeof mountPresetEditor> | undefined;
     cleanups.push(mountDrawerEnhancements(drawerId => {
       if (drawerId === 'left-nav-panel') {
-        preset_editor.scheduleSync();
+        preset_editor?.scheduleSync();
       }
     }).destroy);
+    preset_editor = mountPresetEditor(store);
+    cleanups.push(preset_editor.destroy);
     cleanups.push(mountExtensionSettings(store).destroy);
     cleanups.push(mountMenuCleanerCompatibility().destroy);
     cleanups.push(mountSidebarNavSizer().destroy);
